@@ -888,8 +888,8 @@
           <IntroducedVersion>1.0.0.0</IntroducedVersion>
           <IsCustomizable>0</IsCustomizable>
           <EntityKeyAttributes>
-            <AttributeName>g5_contratto</AttributeName>
             <AttributeName>g5_riga</AttributeName>
+            <AttributeName>g5_contratto</AttributeName>
           </EntityKeyAttributes>
           <displaynames>
             <displayname description="KEY_riga_contratto" languagecode="1040" />

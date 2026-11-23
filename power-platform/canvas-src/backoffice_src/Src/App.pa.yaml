@@ -1,23 +1,35 @@
-# Generato da power-platform/canvas-src/genera_schermate.py
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
 App:
   Properties:
     Formulas: |-
-      =nfBlu = ColorValue("#0F172A");
-      nfBlu2 = ColorValue("#1E293B");
-      nfAccento = ColorValue("#7C3AED");
-      nfAccentoChiaro = ColorValue("#EDE9FE");
-      nfSfondo = ColorValue("#F1F5F9");
-      nfCard = ColorValue("#FFFFFF");
-      nfBordo = ColorValue("#E2E8F0");
-      nfTesto = ColorValue("#0F172A");
-      nfTestoSec = ColorValue("#64748B");
-      nfVerde = ColorValue("#16A34A");
-      nfVerdeChiaro = ColorValue("#DCFCE7");
-      nfRosso = ColorValue("#DC2626");
-      nfRossoChiaro = ColorValue("#FEE2E2");
-      nfAmbra = ColorValue("#D97706");
-      nfAmbraChiaro = ColorValue("#FEF3C7");
-      nfFont = Font.'Segoe UI';
+      =nfInchiostro = ColorValue("#1F1A17");
+      nfCrema = ColorValue("#F4EBD9");
+      nfMenu = ColorValue("#EADCC0");
+      nfGiallo = ColorValue("#F5B700");
+      nfBlu = ColorValue("#1B4F9C");
+      nfBlu2 = ColorValue("#D6E2F5");
+      nfAccento = ColorValue("#D7263D");
+      nfAccentoChiaro = ColorValue("#FFE08A");
+      nfSfondo = ColorValue("#F4EBD9");
+      nfCard = ColorValue("#FFFDF7");
+      nfBordo = ColorValue("#D9CBB0");
+      nfTesto = ColorValue("#1F1A17");
+      nfTestoSec = ColorValue("#5C5045");
+      nfVerde = ColorValue("#1E6B34");
+      nfVerdeChiaro = ColorValue("#B9E4C0");
+      nfRosso = ColorValue("#B3192E");
+      nfRossoChiaro = ColorValue("#F6A5AE");
+      nfAmbra = ColorValue("#8A5300");
+      nfAmbraChiaro = ColorValue("#FFE08A");
+      nfFont = Font.Verdana;
+      nfFontTitolo = Font.'Courier New';
     OnStart: |-
       =Set(gblAnno, "2026");
       ClearCollect(colContratti, AddColumns(Contratti,

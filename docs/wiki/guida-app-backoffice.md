@@ -2,6 +2,10 @@
 
 Come si genera, si apre e si corregge l'app *FUSIONWORK-BACKOFFICE Commerciale*. Perché la scriviamo da codice: [decisione 0009](decisioni/0009-app-scritta-da-codice.md).
 
+> **Dal 2026-11-23 l'app si modifica in Power Apps Studio.** La grafica attuale (tema crema e giallo, caratteri Verdana e Courier New) è stata rifatta in Studio; le correzioni di logica della verifica di BID sono state riportate dentro quella versione (v16, pubblicata nell'ambiente). I sorgenti in `power-platform/canvas-src/backoffice_src/` sono estratti dall'export della soluzione con `pac canvas unpack --layout SourceCode` e servono a leggere e confrontare le formule. `genera_schermate.py` resta come riferimento della prima versione e **non va più usato** per generare l'app: sovrascriverebbe la grafica.
+>
+> Dopo ogni modifica in Studio: Salva, Pubblica, poi export della soluzione e nuovo `unpack` dei sorgenti (procedura in [`README_STATO_BAD.md`](../../power-platform/README_STATO_BAD.md#esportare-la-soluzione-aggiornata)).
+
 ## Come è fatta
 
 - Un solo file sorgente: `power-platform/canvas-src/genera_schermate.py`. Scrive le schermate in `backoffice_src/Src/*.pa.yaml`.
@@ -47,7 +51,9 @@ Dal 2026-11-23 li assegna Dataverse, non l'app: le colonne `g5_id_contratto` e `
 | Contratti | *Preventivo PDF* | [FL-03](../../power-platform/power-automate/FL-03.md) | GUID del contratto selezionato | `esito` |
 | Rinnovi | *Invia inviti (N)*, con conferma | [FL-06](../../power-platform/power-automate/FL-06.md) | GUID degli espositori "da contattare" visibili con i filtri, separati da virgola; anno dell'edizione | `inviati` |
 
-Al primo caricamento di una versione con questi pulsanti, in Studio: pannello **Power Automate** → **Aggiungi flusso** → FL-03 e FL-06. Studio dà al flusso il nome visualizzato senza spazi; se è diverso da quello nelle costanti `FLUSSO_PDF` e `FLUSSO_INVITI` di `genera_schermate.py`, le formule dei pulsanti risultano in errore: si corregge la costante e si rigenera.
+I due flussi sono aggiunti all'app (pannello **Power Automate** in Studio) con i nomi `'ARCADE–FL-03–InviopreventivoPDF'` e `'ARCADE–FL-06–Invitoalrinnovoeprelazione'`.
+
+Per aggiungere un flusso all'app bisogna poter usare le connessioni dei suoi riferimenti di connessione. Dal 2026-11-23 i riferimenti `g5_dataverse_flussi`, `g5_office365_arcade` e `g5_onedriveforbusiness_arcade` usano le connessioni di Alessandro Terlingo: le email dei flussi partono dalla sua casella e gli export di FL-05 vanno nel suo OneDrive.
 
 ## Errori già incontrati e come si risolvono
 

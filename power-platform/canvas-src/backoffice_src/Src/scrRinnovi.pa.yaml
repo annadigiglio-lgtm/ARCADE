@@ -1,4 +1,11 @@
-# Generato da power-platform/canvas-src/genera_schermate.py
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
 Screens:
   scrRinnovi:
     Properties:
@@ -15,489 +22,374 @@ Screens:
                  && c.'Saldo pagato il' <= DateAdd(c.'Scadenza saldo', 30, TimeUnit.Days)}));
         ClearCollect(colRinn, AddColumns(colRinnBase, Punti, If(Fedele, 1, 0) + If(Puntuale, 1, 0) + If(ScoPrec <= 0.05, 1, 0)))
     Children:
-      - rn_recSidebar:
-          Control: Rectangle
+      - rn_recMarquee:
+          Control: Rectangle@2.3.0
           Properties:
-            X: =0
-            Y: =0
-            Width: =220
-            Height: =768
-            Fill: =nfBlu
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
-      - rn_lblLogo:
-          Control: Label
-          Properties:
-            Text: |-
-              ="ARCADE"
-            X: =24
-            Y: =24
-            Width: =172
-            Height: =36
-            Size: =20
-            Color: =Color.White
-            Font: =nfFont
-            FontWeight: =FontWeight.Semibold
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =48
+            Width: =1366
       - rn_lblLogoSub:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Back-office commerciale"
-            X: =24
-            Y: =58
-            Width: =172
-            Height: =20
-            Size: =10
-            Color: |-
-              =ColorValue("#94A3B8")
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
+            Color: =nfCrema
             FocusedBorderThickness: =2
-      - rn_recSep:
-          Control: Rectangle
-          Properties:
-            X: =24
-            Y: =96
-            Width: =172
-            Height: =1
-            Fill: =nfBlu2
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
-      - rn_btnNavHome:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Panoramica"
-            X: =12
-            Y: =116
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrHome, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavStand:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Planimetria stand"
-            X: =12
-            Y: =164
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrStand, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavEspositori:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Espositori"
-            X: =12
-            Y: =212
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrEspositori, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavContratti:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Contratti"
-            X: =12
-            Y: =260
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrContratti, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavNuovo:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Nuovo contratto"
-            X: =12
-            Y: =308
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrNuovo, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavScadenze:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Scadenze e incassi"
-            X: =12
-            Y: =356
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrScadenze, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavRinnovi:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Rinnovi e prelazione"
-            X: =12
-            Y: =404
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrRinnovi, ScreenTransition.None)
-            Fill: =nfAccento
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfAccento, -10%)
-            PressedFill: |-
-              =ColorFade(nfAccento, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavListino:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Listino 2026"
-            X: =12
-            Y: =452
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrListino, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
-      - rn_btnNavControlli:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Controlli dati"
-            X: =12
-            Y: =500
-            Width: =196
-            Height: =40
-            OnSelect: |-
-              =Navigate(scrControlli, ScreenTransition.None)
-            Fill: =nfBlu
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(nfBlu, -10%)
-            PressedFill: |-
-              =ColorFade(nfBlu, -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
-            Font: =nfFont
-            Size: =12
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            Align: =Align.Left
-            PaddingLeft: =16
-            DisplayMode: =DisplayMode.Edit
-            DisabledFill: =nfBlu
-            DisabledColor: |-
-              =ColorValue("#64748B")
+            Font: =nfFontTitolo
+            Size: =10
+            Text: ="MILANO · BACK-OFFICE"
+            Width: =260
+            X: =160
+            Y: =4
       - rn_lblUtente:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: =User().FullName
-            X: =24
-            Y: =712
-            Width: =172
+            Align: =Align.Right
+            Color: =nfCrema
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            Size: =9
+            Text: =Upper(User().FullName)
+            Width: =380
+            X: =640
+            Y: =4
+      - rn_recSidebar:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfMenu
+            Height: =720
+            Width: =220
+            Y: =48
+      - rn_recSideBordo:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =720
+            Width: =3
+            X: =217
+            Y: =48
+      - rn_btnNavHome:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("01  Panoramica")
+            Width: =190
+            X: =12
+            Y: =64
+      - rn_btnNavStand:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrStand, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("02  Planimetria")
+            Width: =190
+            X: =12
+            Y: =110
+      - rn_btnNavEspositori:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrEspositori, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("03  Espositori")
+            Width: =190
+            X: =12
+            Y: =156
+      - rn_btnNavContratti:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrContratti, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("04  Contratti")
+            Width: =190
+            X: =12
+            Y: =202
+      - rn_btnNavNuovo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrNuovo, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("05  Nuovo contratto")
+            Width: =190
+            X: =12
+            Y: =248
+      - rn_btnNavScadenze:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrScadenze, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("06  Scadenze")
+            Width: =190
+            X: =12
+            Y: =294
+      - rn_recNavOmbra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Width: =190
+            X: =15
+            Y: =343
+      - rn_btnNavRinnovi:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfGiallo, -10%)
+            OnSelect: =Navigate(scrRinnovi, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfGiallo, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("07  Rinnovi")
+            Width: =190
+            X: =12
+            Y: =340
+      - rn_btnNavListino:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrListino, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("08  Listino 2026")
+            Width: =190
+            X: =12
+            Y: =386
+      - rn_btnNavControlli:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrControlli, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("09  Controlli dati")
+            Width: =190
+            X: =12
+            Y: =432
+      - rn_lblEdizioneSide:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfInchiostro
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
             Height: =20
             Size: =10
-            Color: =Color.White
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
-      - rn_lblEdizioneSide:
-          Control: Label
+            Text: ="EDIZIONE " & gblAnno
+            Width: =190
+            X: =16
+            Y: =708
+      - rn_lblCrediti:
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Edizione " & gblAnno
-            X: =24
-            Y: =734
-            Width: =172
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
             Height: =18
-            Size: =9
-            Color: |-
-              =ColorValue("#94A3B8")
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
+            Size: =8
+            Text: ="FACTORY STUDIOS · CREDIT 01"
+            Width: =190
+            X: =16
+            Y: =730
       - rn_lblTitolo:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Rinnovi e prelazione"
-            X: =248
-            Y: =18
-            Width: =700
-            Height: =40
-            Size: =22
             Color: =nfTesto
-            Font: =nfFont
-            FontWeight: =FontWeight.Semibold
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
-      - rn_lblSottotitolo:
-          Control: Label
-          Properties:
-            Text: |-
-              ="Espositori " & Text(Value(gblAnno) - 1, "0") & " da riconfermare per il " & gblAnno & " · prelazione " & Coalesce(LookUp(colListino, Codice = "COND-PRELAZ").Note, "")
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            Size: =18
+            Text: =Upper("Rinnovi e prelazione")
+            Width: =700
             X: =248
-            Y: =56
-            Width: =800
-            Height: =22
-            Size: =11
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
-      - rn_btnInvita:
-          Control: Classic/Button
+            Y: =52
+      - rn_lblSottotitolo:
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              =If(locConfInv, "Conferma: invia " & CountRows(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) & " inviti", "Invia inviti (" & CountRows(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) & ")")
-            X: =648
-            Y: =20
-            Width: =300
-            Height: =36
-            OnSelect: |-
-              =If(locConfInv,
-                  IfError(
-                      Notify("Invio degli inviti in corso...", NotificationType.Information);
-                      Set(gblEsitoInv, 'ARCADE–FL-06–Invitoalrinnovoeprelazione'.Run(
-                          Concat(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))), Text(LookUp(Espositori, 'ID espositore' = IdEsp).Espositore), ","),
-                          gblAnno));
-                      UpdateContext({locConfInv: false});
-                      Notify("Inviti mandati: " & gblEsitoInv.inviati, NotificationType.Success),
-                      UpdateContext({locConfInv: false});
-                      Notify("Invio degli inviti non riuscito: " & FirstError.Message, NotificationType.Error)
-                  ),
-                  UpdateContext({locConfInv: true})
-              )
-            Fill: |-
-              =If(locConfInv, nfRosso, nfAccento)
-            Color: =Color.White
-            HoverFill: |-
-              =ColorFade(If(locConfInv, nfRosso, nfAccento), -10%)
-            PressedFill: |-
-              =ColorFade(If(locConfInv, nfRosso, nfAccento), -20%)
-            HoverColor: =Color.White
-            BorderThickness: =0
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
             Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            DisabledFill: =nfBordo
-            DisabledColor: =nfTestoSec
-            DisplayMode: |-
-              =If(CountRows(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) = 0, DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =16
+            Size: =9
+            Text: ="Espositori " & Text(Value(gblAnno) - 1, "0") & " da riconfermare per il " & gblAnno & " · prelazione " & Coalesce(LookUp(colListino, Codice = "COND-PRELAZ").Note, "")
+            Width: =700
+            X: =248
+            Y: =82
       - rn_lblEd:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Edizione"
-            X: =1060
-            Y: =26
-            Width: =90
-            Height: =40
-            Size: =11
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
             Align: =Align.Right
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
+            Color: =nfCrema
             FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            Size: =9
+            Text: ="EDIZIONE"
+            Width: =110
+            X: =1040
+            Y: =4
       - rn_ddEdizione:
-          Control: Classic/DropDown
+          Control: Classic/DropDown@2.3.1
           Properties:
-            Items: |-
-              =["2026", "2025"]
+            AccessibleLabel: ="Edizione"
+            BorderColor: =nfGiallo
+            ChevronBackground: =nfGiallo
+            ChevronFill: =nfInchiostro
+            Color: =nfInchiostro
             Default: =gblAnno
-            X: =1160
-            Y: =26
-            Width: =170
-            Height: =40
+            Fill: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =36
+            HoverFill: =nfGiallo
+            Items: =["2026", "2025"]
+            Items.Value: =Value
             OnChange: |-
               =Set(gblAnno, Self.Selected.Value);
               ClearCollect(colRinnBase, ForAll(Filter(colContratti, AnnoEd = Text(Value(gblAnno) - 1, "0") && StatoTxt <> "annullato") As c,
@@ -507,903 +399,922 @@ Screens:
                        && c.'Acconto pagato il' <= DateAdd(c.'Scadenza acconto', 30, TimeUnit.Days)
                        && c.'Saldo pagato il' <= DateAdd(c.'Scadenza saldo', 30, TimeUnit.Days)}));
               ClearCollect(colRinn, AddColumns(colRinnBase, Punti, If(Fedele, 1, 0) + If(Puntuale, 1, 0) + If(ScoPrec <= 0.05, 1, 0)))
-            Font: =nfFont
-            Size: =12
-            BorderColor: =nfBordo
-            Fill: =nfCard
-            ChevronBackground: =nfCard
-            ChevronFill: =nfTesto
-            AccessibleLabel: |-
-              ="Edizione"
+            SelectionColor: =nfGiallo
+            SelectionFill: =nfInchiostro
+            Size: =11
+            Width: =180
+            X: =1160
+            Y: =6
+      - rn_btnInvita:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =If(locConfInv, nfCard, nfInchiostro)
+            DisplayMode: =If(CountRows(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) = 0, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =If(locConfInv, nfRosso, nfGiallo)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =If(locConfInv, nfCard, nfInchiostro)
+            HoverFill: =ColorFade(If(locConfInv, nfRosso, nfGiallo), -10%)
+            OnSelect: |-
+              =If(locConfInv,
+              IfError(
+              Notify("Invio degli inviti in corso...", NotificationType.Information);
+              Set(gblEsitoInv, 'ARCADE–FL-06–Invitoalrinnovoeprelazione'.Run(
+              Concat(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))), Text(LookUp(Espositori, 'ID espositore' = IdEsp).Espositore), ","),
+              gblAnno));
+              UpdateContext({locConfInv: false});
+              Notify("Inviti mandati: " & gblEsitoInv.inviati, NotificationType.Success),
+              UpdateContext({locConfInv: false});
+              Notify("Invio degli inviti non riuscito: " & FirstError.Message, NotificationType.Error)
+              ),
+              UpdateContext({locConfInv: true})
+              )
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locConfInv, nfRosso, nfGiallo), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =9
+            Text: |-
+              =Upper(If(locConfInv, "Conferma: invia " & CountRows(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) & " inviti", "Invia inviti (" & CountRows(Filter(rn_galRinn.AllItems As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) & ")"))
+            Width: =380
+            X: =960
+            Y: =52
+      - rn_recKpi0Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =96
+            Width: =259
+            X: =253
+            Y: =105
       - rn_recKpi0:
-          Control: Rectangle
+          Control: Rectangle@2.3.0
           Properties:
-            X: =248
-            Y: =96
-            Width: =259
-            Height: =104
+            AccessibleLabel: ="Elemento grafico"
+            BorderColor: =nfInchiostro
+            BorderThickness: =2
             Fill: =nfCard
-            BorderColor: =nfBordo
-            BorderThickness: =1
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
+            Height: =96
+            Width: =259
+            X: =248
+            Y: =100
       - rn_recKpiBar0:
-          Control: Rectangle
+          Control: Rectangle@2.3.0
           Properties:
-            X: =248
-            Y: =96
-            Width: =259
-            Height: =4
+            AccessibleLabel: ="Elemento grafico"
             Fill: =nfBlu
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
+            Height: =6
+            Width: =255
+            X: =250
+            Y: =102
       - rn_lblKpiCap0:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Da riconfermare"
-            X: =268
-            Y: =110
-            Width: =219
-            Height: =20
-            Size: =11
             Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =9
+            Text: ="DA RICONFERMARE"
+            Width: =227
+            X: =264
+            Y: =112
       - rn_lblKpiVal0:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
+            Color: =nfTesto
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =36
+            Size: =20
             Text: =CountRows(colRinn)
-            X: =268
+            Width: =227
+            X: =264
             Y: =132
-            Width: =219
-            Height: =36
-            Size: =22
-            Color: =nfTesto
-            Font: =nfFont
-            FontWeight: =FontWeight.Semibold
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
       - rn_lblKpiSub0:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Contratti " & Text(Value(gblAnno) - 1, "0") & " non annullati"
-            X: =268
-            Y: =170
-            Width: =219
-            Height: =20
-            Size: =10
             Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFont
+            Height: =18
+            Size: =9
+            Text: ="Contratti " & Text(Value(gblAnno) - 1, "0") & " non annullati"
+            Width: =227
+            X: =264
+            Y: =170
+      - rn_recKpi1Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =96
+            Width: =259
+            X: =528
+            Y: =105
       - rn_recKpi1:
-          Control: Rectangle
+          Control: Rectangle@2.3.0
           Properties:
-            X: =523
-            Y: =96
-            Width: =259
-            Height: =104
+            AccessibleLabel: ="Elemento grafico"
+            BorderColor: =nfInchiostro
+            BorderThickness: =2
             Fill: =nfCard
-            BorderColor: =nfBordo
-            BorderThickness: =1
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
+            Height: =96
+            Width: =259
+            X: =523
+            Y: =100
       - rn_recKpiBar1:
-          Control: Rectangle
+          Control: Rectangle@2.3.0
           Properties:
-            X: =523
-            Y: =96
-            Width: =259
-            Height: =4
+            AccessibleLabel: ="Elemento grafico"
             Fill: =nfVerde
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
+            Height: =6
+            Width: =255
+            X: =525
+            Y: =102
       - rn_lblKpiCap1:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Già rinnovati"
-            X: =543
-            Y: =110
-            Width: =219
-            Height: =20
-            Size: =11
             Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =9
+            Text: ="GIÀ RINNOVATI"
+            Width: =227
+            X: =539
+            Y: =112
       - rn_lblKpiVal1:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              =CountRows(Filter(colRinn As r, !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))))
-            X: =543
-            Y: =132
-            Width: =219
-            Height: =36
-            Size: =22
             Color: =nfTesto
-            Font: =nfFont
-            FontWeight: =FontWeight.Semibold
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =36
+            Size: =20
+            Text: =CountRows(Filter(colRinn As r, !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))))
+            Width: =227
+            X: =539
+            Y: =132
       - rn_lblKpiSub1:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              =Text(CountRows(Filter(colRinn As r, !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) / Max(1, CountRows(colRinn)), "0%") & " del totale"
-            X: =543
-            Y: =170
-            Width: =219
-            Height: =20
-            Size: =10
             Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFont
+            Height: =18
+            Size: =9
+            Text: =Text(CountRows(Filter(colRinn As r, !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) / Max(1, CountRows(colRinn)), "0%") & " del totale"
+            Width: =227
+            X: =539
+            Y: =170
+      - rn_recKpi2Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =96
+            Width: =259
+            X: =803
+            Y: =105
       - rn_recKpi2:
-          Control: Rectangle
+          Control: Rectangle@2.3.0
           Properties:
-            X: =798
-            Y: =96
-            Width: =259
-            Height: =104
+            AccessibleLabel: ="Elemento grafico"
+            BorderColor: =nfInchiostro
+            BorderThickness: =2
             Fill: =nfCard
-            BorderColor: =nfBordo
-            BorderThickness: =1
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
+            Height: =96
+            Width: =259
+            X: =798
+            Y: =100
       - rn_recKpiBar2:
-          Control: Rectangle
+          Control: Rectangle@2.3.0
           Properties:
-            X: =798
-            Y: =96
-            Width: =259
-            Height: =4
+            AccessibleLabel: ="Elemento grafico"
             Fill: =nfAmbra
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
+            Height: =6
+            Width: =255
+            X: =800
+            Y: =102
       - rn_lblKpiCap2:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Da contattare"
-            X: =818
-            Y: =110
-            Width: =219
-            Height: =20
-            Size: =11
             Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =9
+            Text: ="DA CONTATTARE"
+            Width: =227
+            X: =814
+            Y: =112
       - rn_lblKpiVal2:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              =CountRows(Filter(colRinn As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))))
-            X: =818
-            Y: =132
-            Width: =219
-            Height: =36
-            Size: =22
             Color: =nfTesto
-            Font: =nfFont
-            FontWeight: =FontWeight.Semibold
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =36
+            Size: =20
+            Text: =CountRows(Filter(colRinn As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))))
+            Width: =227
+            X: =814
+            Y: =132
       - rn_lblKpiSub2:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              =CountRows(Filter(Filter(colRinn As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))), Punti = 3)) & " con indice di rinnovo alto"
-            X: =818
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFont
+            Height: =18
+            Size: =9
+            Text: =CountRows(Filter(Filter(colRinn As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))), Punti = 3)) & " con indice di rinnovo alto"
+            Width: =227
+            X: =814
             Y: =170
-            Width: =219
-            Height: =20
-            Size: =10
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
+      - rn_recKpi3Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =96
+            Width: =259
+            X: =1078
+            Y: =105
       - rn_recKpi3:
-          Control: Rectangle
+          Control: Rectangle@2.3.0
           Properties:
-            X: =1073
-            Y: =96
-            Width: =259
-            Height: =104
+            AccessibleLabel: ="Elemento grafico"
+            BorderColor: =nfInchiostro
+            BorderThickness: =2
             Fill: =nfCard
-            BorderColor: =nfBordo
-            BorderThickness: =1
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
-      - rn_recKpiBar3:
-          Control: Rectangle
-          Properties:
-            X: =1073
-            Y: =96
+            Height: =96
             Width: =259
-            Height: =4
+            X: =1073
+            Y: =100
+      - rn_recKpiBar3:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
             Fill: =nfAccento
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
+            Height: =6
+            Width: =255
+            X: =1075
+            Y: =102
       - rn_lblKpiCap3:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Valore da rinnovare"
-            X: =1093
-            Y: =110
-            Width: =219
-            Height: =20
-            Size: =11
             Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =9
+            Text: ="VALORE DA RINNOVARE"
+            Width: =227
+            X: =1089
+            Y: =112
       - rn_lblKpiVal3:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
+            Color: =nfTesto
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =36
+            Size: =20
             Text: |-
               =Text(Sum(Filter(colRinn As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))), ImpPrec), "[$-it-IT]€ #,##0")
-            X: =1093
+            Width: =227
+            X: =1089
             Y: =132
-            Width: =219
-            Height: =36
-            Size: =22
-            Color: =nfTesto
-            Font: =nfFont
-            FontWeight: =FontWeight.Semibold
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
       - rn_lblKpiSub3:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="imponibile dei contratti " & Text(Value(gblAnno) - 1, "0")
-            X: =1093
-            Y: =170
-            Width: =219
-            Height: =20
-            Size: =10
             Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
             FocusedBorderThickness: =2
+            Font: =nfFont
+            Height: =18
+            Size: =9
+            Text: ="imponibile dei contratti " & Text(Value(gblAnno) - 1, "0")
+            Width: =227
+            X: =1089
+            Y: =170
       - rn_txtCerca:
-          Control: Classic/TextInput
+          Control: Classic/TextInput@2.3.2
           Properties:
-            Default: |-
-              =""
-            HintText: |-
-              ="Cerca espositore o stand"
+            AccessibleLabel: ="Cerca espositore"
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Default: =""
             DelayOutput: =true
+            Fill: =nfCard
+            FocusedBorderColor: =nfBlu
+            Font: =nfFont
+            Height: =38
+            HintText: ="Cerca espositore o stand"
+            HoverBorderColor: =nfBlu
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Width: =280
             X: =248
             Y: =214
-            Width: =300
-            Height: =40
-            Font: =nfFont
-            Size: =12
-            BorderColor: =nfBordo
-            Fill: =nfCard
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            AccessibleLabel: |-
-              ="Cerca espositore"
-      - rn_btnFiltro0:
-          Control: Classic/Button
+      - rn_btnFiltro0Ombra:
+          Control: Rectangle@2.3.0
           Properties:
-            Text: |-
-              ="Da contattare"
-            X: =564
-            Y: =214
-            Width: =118
-            Height: =40
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Visible: =locRin = "Da contattare"
+            Width: =120
+            X: =547
+            Y: =217
+      - rn_btnFiltro0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =If(locRin = "Da contattare", nfGiallo, nfCard)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(If(locRin = "Da contattare", nfGiallo, nfCard), -10%)
             OnSelect: |-
               =UpdateContext({locRin: "Da contattare"})
-            Fill: |-
-              =If(locRin = "Da contattare", nfAccento, nfCard)
-            Color: |-
-              =If(locRin = "Da contattare", Color.White, nfTesto)
-            HoverFill: |-
-              =ColorFade(If(locRin = "Da contattare", nfAccento, nfCard), -10%)
-            PressedFill: |-
-              =ColorFade(If(locRin = "Da contattare", nfAccento, nfCard), -20%)
-            HoverColor: |-
-              =If(locRin = "Da contattare", Color.White, nfTesto)
-            BorderThickness: =1
-            Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            BorderColor: =nfBordo
-      - rn_btnFiltro1:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Rinnovati"
-            X: =688
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locRin = "Da contattare", nfGiallo, nfCard), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =9
+            Text: =Upper("Da contattare")
+            Width: =120
+            X: =544
             Y: =214
-            Width: =118
-            Height: =40
+      - rn_btnFiltro1Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Visible: =locRin = "Rinnovati"
+            Width: =120
+            X: =675
+            Y: =217
+      - rn_btnFiltro1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =If(locRin = "Rinnovati", nfGiallo, nfCard)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(If(locRin = "Rinnovati", nfGiallo, nfCard), -10%)
             OnSelect: |-
               =UpdateContext({locRin: "Rinnovati"})
-            Fill: |-
-              =If(locRin = "Rinnovati", nfAccento, nfCard)
-            Color: |-
-              =If(locRin = "Rinnovati", Color.White, nfTesto)
-            HoverFill: |-
-              =ColorFade(If(locRin = "Rinnovati", nfAccento, nfCard), -10%)
-            PressedFill: |-
-              =ColorFade(If(locRin = "Rinnovati", nfAccento, nfCard), -20%)
-            HoverColor: |-
-              =If(locRin = "Rinnovati", Color.White, nfTesto)
-            BorderThickness: =1
-            Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            BorderColor: =nfBordo
-      - rn_btnFiltro2:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Tutti"
-            X: =812
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locRin = "Rinnovati", nfGiallo, nfCard), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =9
+            Text: =Upper("Rinnovati")
+            Width: =120
+            X: =672
             Y: =214
-            Width: =118
-            Height: =40
+      - rn_btnFiltro2Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Visible: =locRin = "Tutti"
+            Width: =120
+            X: =803
+            Y: =217
+      - rn_btnFiltro2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =If(locRin = "Tutti", nfGiallo, nfCard)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(If(locRin = "Tutti", nfGiallo, nfCard), -10%)
             OnSelect: |-
               =UpdateContext({locRin: "Tutti"})
-            Fill: |-
-              =If(locRin = "Tutti", nfAccento, nfCard)
-            Color: |-
-              =If(locRin = "Tutti", Color.White, nfTesto)
-            HoverFill: |-
-              =ColorFade(If(locRin = "Tutti", nfAccento, nfCard), -10%)
-            PressedFill: |-
-              =ColorFade(If(locRin = "Tutti", nfAccento, nfCard), -20%)
-            HoverColor: |-
-              =If(locRin = "Tutti", Color.White, nfTesto)
-            BorderThickness: =1
-            Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            BorderColor: =nfBordo
-      - rn_btnFiltro3:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Indice alta"
-            X: =948
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locRin = "Tutti", nfGiallo, nfCard), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =9
+            Text: =Upper("Tutti")
+            Width: =120
+            X: =800
             Y: =214
-            Width: =104
-            Height: =40
+      - rn_btnFiltro3Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Visible: =locIdx = "Alta"
+            Width: =70
+            X: =943
+            Y: =217
+      - rn_btnFiltro3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =If(locIdx = "Alta", nfGiallo, nfCard)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(If(locIdx = "Alta", nfGiallo, nfCard), -10%)
             OnSelect: |-
               =UpdateContext({locIdx: "Alta"})
-            Fill: |-
-              =If(locIdx = "Alta", nfAccento, nfCard)
-            Color: |-
-              =If(locIdx = "Alta", Color.White, nfTesto)
-            HoverFill: |-
-              =ColorFade(If(locIdx = "Alta", nfAccento, nfCard), -10%)
-            PressedFill: |-
-              =ColorFade(If(locIdx = "Alta", nfAccento, nfCard), -20%)
-            HoverColor: |-
-              =If(locIdx = "Alta", Color.White, nfTesto)
-            BorderThickness: =1
-            Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            BorderColor: =nfBordo
-      - rn_btnFiltro4:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Indice media"
-            X: =1058
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locIdx = "Alta", nfGiallo, nfCard), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: =Upper("★★★")
+            Width: =70
+            X: =940
             Y: =214
-            Width: =104
-            Height: =40
+      - rn_btnFiltro4Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Visible: =locIdx = "Media"
+            Width: =70
+            X: =1021
+            Y: =217
+      - rn_btnFiltro4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =If(locIdx = "Media", nfGiallo, nfCard)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(If(locIdx = "Media", nfGiallo, nfCard), -10%)
             OnSelect: |-
               =UpdateContext({locIdx: "Media"})
-            Fill: |-
-              =If(locIdx = "Media", nfAccento, nfCard)
-            Color: |-
-              =If(locIdx = "Media", Color.White, nfTesto)
-            HoverFill: |-
-              =ColorFade(If(locIdx = "Media", nfAccento, nfCard), -10%)
-            PressedFill: |-
-              =ColorFade(If(locIdx = "Media", nfAccento, nfCard), -20%)
-            HoverColor: |-
-              =If(locIdx = "Media", Color.White, nfTesto)
-            BorderThickness: =1
-            Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            BorderColor: =nfBordo
-      - rn_btnFiltro5:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Indice bassa"
-            X: =1168
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locIdx = "Media", nfGiallo, nfCard), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: =Upper("★★☆")
+            Width: =70
+            X: =1018
             Y: =214
-            Width: =104
-            Height: =40
+      - rn_btnFiltro5Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Visible: =locIdx = "Bassa"
+            Width: =70
+            X: =1099
+            Y: =217
+      - rn_btnFiltro5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =If(locIdx = "Bassa", nfGiallo, nfCard)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(If(locIdx = "Bassa", nfGiallo, nfCard), -10%)
             OnSelect: |-
               =UpdateContext({locIdx: "Bassa"})
-            Fill: |-
-              =If(locIdx = "Bassa", nfAccento, nfCard)
-            Color: |-
-              =If(locIdx = "Bassa", Color.White, nfTesto)
-            HoverFill: |-
-              =ColorFade(If(locIdx = "Bassa", nfAccento, nfCard), -10%)
-            PressedFill: |-
-              =ColorFade(If(locIdx = "Bassa", nfAccento, nfCard), -20%)
-            HoverColor: |-
-              =If(locIdx = "Bassa", Color.White, nfTesto)
-            BorderThickness: =1
-            Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            BorderColor: =nfBordo
-      - rn_btnFiltro6:
-          Control: Classic/Button
-          Properties:
-            Text: |-
-              ="Ogni indice"
-            X: =1278
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locIdx = "Bassa", nfGiallo, nfCard), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: =Upper("★☆☆")
+            Width: =70
+            X: =1096
             Y: =214
-            Width: =104
-            Height: =40
+      - rn_btnFiltro6Ombra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Visible: =locIdx = "Tutti"
+            Width: =100
+            X: =1177
+            Y: =217
+      - rn_btnFiltro6:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =If(locIdx = "Tutti", nfGiallo, nfCard)
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(If(locIdx = "Tutti", nfGiallo, nfCard), -10%)
             OnSelect: |-
               =UpdateContext({locIdx: "Tutti"})
-            Fill: |-
-              =If(locIdx = "Tutti", nfAccento, nfCard)
-            Color: |-
-              =If(locIdx = "Tutti", Color.White, nfTesto)
-            HoverFill: |-
-              =ColorFade(If(locIdx = "Tutti", nfAccento, nfCard), -10%)
-            PressedFill: |-
-              =ColorFade(If(locIdx = "Tutti", nfAccento, nfCard), -20%)
-            HoverColor: |-
-              =If(locIdx = "Tutti", Color.White, nfTesto)
-            BorderThickness: =1
-            Font: =nfFont
-            Size: =11
-            FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            BorderColor: =nfBordo
-      - rn_recLista:
-          Control: Rectangle
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(If(locIdx = "Tutti", nfGiallo, nfCard), -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =9
+            Text: =Upper("Ogni indice")
+            Width: =100
+            X: =1174
+            Y: =214
+      - rn_recListaOmbra:
+          Control: Rectangle@2.3.0
           Properties:
-            X: =248
-            Y: =270
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =480
             Width: =1094
-            Height: =482
+            X: =253
+            Y: =273
+      - rn_recLista:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            BorderColor: =nfInchiostro
+            BorderThickness: =2
             Fill: =nfCard
-            BorderColor: =nfBordo
-            BorderThickness: =1
-            AccessibleLabel: |-
-              ="Elemento grafico"
-            TabIndex: =-1
-      - rn_lblH20:
-          Control: Label
+            Height: =480
+            Width: =1094
+            X: =248
+            Y: =268
+      - rn_lblCol0:
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Espositore"
-            X: =269
-            Y: =276
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =20
+            Size: =8
+            Text: ="ESPOSITORE"
             Width: =300
-            Height: =20
-            Size: =9
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
-      - rn_lblH330:
-          Control: Label
+            X: =269
+            Y: =274
+      - rn_lblCol1:
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Stand storico"
-            X: =579
-            Y: =276
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =20
+            Size: =8
+            Text: ="STAND STORICO"
             Width: =130
-            Height: =20
-            Size: =9
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
-      - rn_lblH470:
-          Control: Label
+            X: =579
+            Y: =274
+      - rn_lblCol2:
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Valore"
-            X: =719
-            Y: =276
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =20
+            Size: =8
+            Text: ="VALORE"
             Width: =110
-            Height: =20
-            Size: =9
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
-      - rn_lblH590:
-          Control: Label
+            X: =719
+            Y: =274
+      - rn_lblCol3:
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Indice di rinnovo"
-            X: =839
-            Y: =276
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =20
+            Size: =8
+            Text: ="INDICE DI RINNOVO"
             Width: =220
-            Height: =20
-            Size: =9
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
-      - rn_lblH840:
-          Control: Label
+            X: =839
+            Y: =274
+      - rn_lblCol4:
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Azione"
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =20
+            Size: =8
+            Text: ="AZIONE"
+            Width: =140
             X: =1089
-            Y: =276
-            Width: =200
-            Height: =20
-            Size: =9
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
-      - rn_lblConta:
-          Control: Label
+            Y: =274
+      - rn_recColLinea:
+          Control: Rectangle@2.3.0
           Properties:
-            Text: |-
-              =CountRows(Filter(colRinn As r, (locRin = "Tutti" || (locRin = "Da contattare" && IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))) || (locRin = "Rinnovati" && !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) && (locIdx = "Tutti" || Switch(r.Punti, 3, "Alta", 2, "Media", "Bassa") = locIdx) && (IsBlank(rn_txtCerca.Text) || rn_txtCerca.Text in r.RagSoc || rn_txtCerca.Text in r.IdEsp || rn_txtCerca.Text in r.StandPrec))) & " espositori"
-            X: =1138
-            Y: =276
-            Width: =180
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =3
+            Width: =1092
+            X: =249
+            Y: =296
+      - rn_lblConta:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =nfTesto
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
             Height: =20
             Size: =10
-            Color: =nfAccento
-            Font: =nfFont
-            FontWeight: =FontWeight.Semibold
-            Align: =Align.Right
-            VerticalAlign: =VerticalAlign.Middle
-            TabIndex: =-1
-            FocusedBorderThickness: =2
+            Text: =CountRows(Filter(colRinn As r, (locRin = "Tutti" || (locRin = "Da contattare" && IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))) || (locRin = "Rinnovati" && !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) && (locIdx = "Tutti" || Switch(r.Punti, 3, "Alta", 2, "Media", "Bassa") = locIdx) && (IsBlank(rn_txtCerca.Text) || rn_txtCerca.Text in r.RagSoc || rn_txtCerca.Text in r.IdEsp || rn_txtCerca.Text in r.StandPrec))) & " espositori"
+            Width: =180
+            X: =1138
+            Y: =274
       - rn_galRinn:
-          Control: Gallery
+          Control: Gallery@2.15.0
           Variant: BrowseLayout_Flexible_SocialFeed_ver5.0
           Properties:
-            Items: |-
-              =SortByColumns(Filter(colRinn As r, (locRin = "Tutti" || (locRin = "Da contattare" && IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))) || (locRin = "Rinnovati" && !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) && (locIdx = "Tutti" || Switch(r.Punti, 3, "Alta", 2, "Media", "Bassa") = locIdx) && (IsBlank(rn_txtCerca.Text) || rn_txtCerca.Text in r.RagSoc || rn_txtCerca.Text in r.IdEsp || rn_txtCerca.Text in r.StandPrec)), "Punti", SortOrder.Descending, "ImpPrec", SortOrder.Descending)
-            X: =249
-            Y: =300
-            Width: =1092
-            Height: =450
-            TemplateSize: =60
-            TemplatePadding: =0
-            ShowScrollbar: =true
+            AccessibleLabel: ="Espositori da riconfermare"
+            Height: =442
+            Items: =SortByColumns(Filter(colRinn As r, (locRin = "Tutti" || (locRin = "Da contattare" && IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))) || (locRin = "Rinnovati" && !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) && (locIdx = "Tutti" || Switch(r.Punti, 3, "Alta", 2, "Media", "Bassa") = locIdx) && (IsBlank(rn_txtCerca.Text) || rn_txtCerca.Text in r.RagSoc || rn_txtCerca.Text in r.IdEsp || rn_txtCerca.Text in r.StandPrec)), "Punti", SortOrder.Descending, "ImpPrec", SortOrder.Descending)
             TabIndex: =0
-            AccessibleLabel: |-
-              ="Espositori da riconfermare"
+            TemplatePadding: =0
+            TemplateSize: =60
+            Width: =1092
+            X: =249
+            Y: =302
           Children:
             - rn_recRiga:
-                Control: Rectangle
+                Control: Rectangle@2.3.0
                 Properties:
-                  X: =0
-                  Y: =0
-                  Width: =Parent.TemplateWidth
-                  Height: =Parent.TemplateHeight
+                  AccessibleLabel: ="Elemento grafico"
                   Fill: =nfCard
-                  AccessibleLabel: |-
-                    ="Elemento grafico"
-                  TabIndex: =-1
+                  Height: =Parent.TemplateHeight
+                  Width: =Parent.TemplateWidth
             - rn_lblRag:
-                Control: Label
+                Control: Label@2.5.1
                 Properties:
-                  Text: =ThisItem.RagSoc
-                  X: =20
-                  Y: =6
-                  Width: =300
-                  Height: =22
-                  Size: =12
                   Color: =nfTesto
+                  FocusedBorderThickness: =2
                   Font: =nfFont
                   FontWeight: =FontWeight.Semibold
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  TabIndex: =-1
-                  FocusedBorderThickness: =2
-            - rn_lblInfo:
-                Control: Label
-                Properties:
-                  Text: |-
-                    =ThisItem.IdEsp & " · " & If(ThisItem.Fedele, "presente anche nel " & Text(Value(gblAnno) - 2, "0"), "prima volta nel " & Text(Value(gblAnno) - 1, "0"))
-                  X: =20
-                  Y: =30
+                  Height: =22
+                  Size: =12
+                  Text: =ThisItem.RagSoc
                   Width: =300
+                  X: =20
+                  Y: =6
+            - rn_lblInfo:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfTestoSec
+                  FocusedBorderThickness: =2
+                  Font: =nfFont
                   Height: =20
                   Size: =10
-                  Color: =nfTestoSec
-                  Font: =nfFont
-                  FontWeight: =FontWeight.Normal
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  TabIndex: =-1
-                  FocusedBorderThickness: =2
+                  Text: =ThisItem.IdEsp & " · " & If(ThisItem.Fedele, "presente anche nel " & Text(Value(gblAnno) - 2, "0"), "prima volta nel " & Text(Value(gblAnno) - 1, "0"))
+                  Width: =300
+                  X: =20
+                  Y: =30
             - rn_lblStand:
-                Control: Label
+                Control: Label@2.5.1
                 Properties:
-                  Text: |-
-                    ="Stand " & ThisItem.StandPrec
+                  Color: =nfTesto
+                  FocusedBorderThickness: =2
+                  Font: =nfFontTitolo
+                  FontWeight: =FontWeight.Bold
+                  Height: =22
+                  Size: =11
+                  Text: ="STAND " & ThisItem.StandPrec
+                  Width: =130
                   X: =330
                   Y: =6
-                  Width: =130
-                  Height: =22
-                  Size: =12
-                  Color: =nfTesto
+            - rn_lblLibero:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =If(IsBlank(LookUp(colContratti, AnnoEd = gblAnno && CodStand = ThisItem.StandPrec && StatoTxt <> "annullato")), nfVerde, nfRosso)
+                  FocusedBorderThickness: =2
                   Font: =nfFont
                   FontWeight: =FontWeight.Semibold
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  TabIndex: =-1
-                  FocusedBorderThickness: =2
-            - rn_lblLibero:
-                Control: Label
-                Properties:
+                  Height: =20
+                  Size: =10
                   Text: |-
                     =If(IsBlank(LookUp(colContratti, AnnoEd = gblAnno && CodStand = ThisItem.StandPrec && StatoTxt <> "annullato")), "Libero: prelazione", "Già venduto")
+                  Width: =130
                   X: =330
                   Y: =30
-                  Width: =130
-                  Height: =20
-                  Size: =10
-                  Color: |-
-                    =If(IsBlank(LookUp(colContratti, AnnoEd = gblAnno && CodStand = ThisItem.StandPrec && StatoTxt <> "annullato")), nfVerde, nfRosso)
+            - rn_lblImp:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfTesto
+                  FocusedBorderThickness: =2
                   Font: =nfFont
                   FontWeight: =FontWeight.Semibold
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  TabIndex: =-1
-                  FocusedBorderThickness: =2
-            - rn_lblImp:
-                Control: Label
-                Properties:
-                  Text: |-
-                    =Text(ThisItem.ImpPrec, "[$-it-IT]€ #,##0")
-                  X: =470
-                  Y: =6
-                  Width: =110
                   Height: =22
                   Size: =12
-                  Color: =nfTesto
-                  Font: =nfFont
-                  FontWeight: =FontWeight.Semibold
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  TabIndex: =-1
-                  FocusedBorderThickness: =2
-            - rn_lblSco:
-                Control: Label
-                Properties:
                   Text: |-
-                    ="sconto " & Text(ThisItem.ScoPrec, "0%")
-                  X: =470
-                  Y: =30
+                    =Text(ThisItem.ImpPrec, "[$-it-IT]€ #,##0")
                   Width: =110
+                  X: =470
+                  Y: =6
+            - rn_lblSco:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfTestoSec
+                  FocusedBorderThickness: =2
+                  Font: =nfFont
                   Height: =20
                   Size: =10
-                  Color: =nfTestoSec
-                  Font: =nfFont
-                  FontWeight: =FontWeight.Normal
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  TabIndex: =-1
+                  Text: ="sconto " & Text(ThisItem.ScoPrec, "0%")
+                  Width: =110
+                  X: =470
+                  Y: =30
+            - rn_lblStelle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfAccento
                   FocusedBorderThickness: =2
+                  Font: =nfFont
+                  Height: =24
+                  Text: =Left("★★★", ThisItem.Punti) & Left("☆☆☆", 3 - ThisItem.Punti)
+                  Width: =60
+                  X: =590
+                  Y: =6
             - rn_lblIdx:
-                Control: Label
+                Control: Label@2.5.1
                 Properties:
-                  Text: |-
-                    =Switch(ThisItem.Punti, 3, "Alta", 2, "Media", "Bassa")
-                  X: =590
-                  Y: =8
-                  Width: =80
-                  Height: =22
-                  Size: =10
-                  Color: |-
-                    =Switch(ThisItem.Punti, 3, nfVerde, 2, nfAmbra, nfTestoSec)
-                  Font: =nfFont
-                  FontWeight: =FontWeight.Semibold
                   Align: =Align.Center
-                  VerticalAlign: =VerticalAlign.Middle
-                  Fill: |-
-                    =Switch(ThisItem.Punti, 3, nfVerdeChiaro, 2, nfAmbraChiaro, nfBordo)
-                  TabIndex: =-1
+                  BorderColor: =nfInchiostro
+                  BorderThickness: =2
+                  Color: =nfInchiostro
+                  Fill: =Switch(ThisItem.Punti, 3, nfVerdeChiaro, 2, nfAmbraChiaro, nfMenu)
                   FocusedBorderThickness: =2
+                  Font: =nfFontTitolo
+                  FontWeight: =FontWeight.Bold
+                  Height: =22
+                  Size: =9
+                  Text: =Upper(Switch(ThisItem.Punti, 3, "Alta", 2, "Media", "Bassa"))
+                  Width: =80
+                  X: =656
+                  Y: =8
             - rn_lblMotivi:
-                Control: Label
+                Control: Label@2.5.1
                 Properties:
-                  Text: |-
-                    =If(ThisItem.Fedele, "Fedele", "Nuovo") & " · " & If(ThisItem.Puntuale, "Puntuale", "Ritardi") & " · " & If(ThisItem.ScoPrec <= 0.05, "Sconto basso", "Sconto alto")
-                  X: =590
-                  Y: =32
-                  Width: =240
+                  Color: =nfTestoSec
+                  FocusedBorderThickness: =2
+                  Font: =nfFont
                   Height: =18
                   Size: =9
-                  Color: =nfTestoSec
-                  Font: =nfFont
-                  FontWeight: =FontWeight.Normal
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  TabIndex: =-1
-                  FocusedBorderThickness: =2
+                  Text: =If(ThisItem.Fedele, "Fedele", "Nuovo") & " · " & If(ThisItem.Puntuale, "Puntuale", "Ritardi") & " · " & If(ThisItem.ScoPrec <= 0.05, "Sconto basso", "Sconto alto")
+                  Width: =240
+                  X: =590
+                  Y: =32
             - rn_btnPrepara:
-                Control: Classic/Button
+                Control: Classic/Button@2.2.0
                 Properties:
-                  Text: |-
-                    ="Prepara preventivo"
-                  X: =840
-                  Y: =14
-                  Width: =200
+                  BorderColor: =nfInchiostro
+                  Color: =Color.White
+                  Fill: =nfAccento
+                  Font: =nfFontTitolo
+                  FontWeight: =FontWeight.Bold
                   Height: =32
+                  HoverBorderColor: =nfInchiostro
+                  HoverColor: =Color.White
+                  HoverFill: =ColorFade(nfAccento, -10%)
                   OnSelect: |-
                     =Set(gblEspIniz, LookUp(Espositori, 'ID espositore' = ThisItem.IdEsp));
                     Set(gblStandIniz, LookUp(colStand, 'Codice stand' = ThisItem.StandPrec));
                     Navigate(scrNuovo, ScreenTransition.None)
-                  Fill: =nfAccento
-                  Color: =Color.White
-                  HoverFill: |-
-                    =ColorFade(nfAccento, -10%)
-                  PressedFill: |-
-                    =ColorFade(nfAccento, -20%)
-                  HoverColor: =Color.White
-                  BorderThickness: =0
-                  Font: =nfFont
-                  Size: =11
-                  FontWeight: =FontWeight.Semibold
-                  RadiusTopLeft: =8
-                  RadiusTopRight: =8
-                  RadiusBottomLeft: =8
-                  RadiusBottomRight: =8
-                  Visible: |-
-                    =gblAnno = "2026" && IsBlank(LookUp(colContratti, IdEsp = ThisItem.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))
-            - rn_lblRinn:
-                Control: Label
-                Properties:
-                  Text: |-
-                    ="Rinnovato · " & LookUp(colContratti, IdEsp = ThisItem.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato").'ID contratto'
+                  PressedBorderColor: =nfInchiostro
+                  PressedFill: =ColorFade(nfAccento, -20%)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: =9
+                  Text: =Upper("Prepara preventivo")
+                  Visible: =gblAnno = "2026" && IsBlank(LookUp(colContratti, IdEsp = ThisItem.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))
+                  Width: =200
                   X: =840
                   Y: =14
-                  Width: =220
-                  Height: =32
-                  Size: =11
+            - rn_lblRinn:
+                Control: Label@2.5.1
+                Properties:
                   Color: =nfVerde
+                  FocusedBorderThickness: =2
                   Font: =nfFont
                   FontWeight: =FontWeight.Semibold
-                  Align: =Align.Left
-                  VerticalAlign: =VerticalAlign.Middle
-                  Visible: |-
-                    =!IsBlank(LookUp(colContratti, IdEsp = ThisItem.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))
-                  TabIndex: =-1
-                  FocusedBorderThickness: =2
+                  Height: =32
+                  Size: =11
+                  Text: ="Rinnovato · " & LookUp(colContratti, IdEsp = ThisItem.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato").'ID contratto'
+                  Visible: =!IsBlank(LookUp(colContratti, IdEsp = ThisItem.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))
+                  Width: =220
+                  X: =840
+                  Y: =14
             - rn_recRigaSep:
-                Control: Rectangle
+                Control: Rectangle@2.3.0
                 Properties:
-                  X: =0
-                  Y: =Parent.TemplateHeight - 1
-                  Width: =Parent.TemplateWidth
-                  Height: =1
+                  AccessibleLabel: ="Elemento grafico"
                   Fill: =nfBordo
-                  AccessibleLabel: |-
-                    ="Elemento grafico"
-                  TabIndex: =-1
+                  Height: =1
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - 1
       - rn_lblVuoto:
-          Control: Label
+          Control: Label@2.5.1
           Properties:
-            Text: |-
-              ="Nessun espositore con questi filtri"
-            X: =272
-            Y: =340
-            Width: =1046
-            Height: =40
-            Size: =12
-            Color: =nfTestoSec
-            Font: =nfFont
-            FontWeight: =FontWeight.Normal
             Align: =Align.Center
-            VerticalAlign: =VerticalAlign.Middle
-            Visible: |-
-              =IsEmpty(Filter(colRinn As r, (locRin = "Tutti" || (locRin = "Da contattare" && IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))) || (locRin = "Rinnovati" && !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) && (locIdx = "Tutti" || Switch(r.Punti, 3, "Alta", 2, "Media", "Bassa") = locIdx) && (IsBlank(rn_txtCerca.Text) || rn_txtCerca.Text in r.RagSoc || rn_txtCerca.Text in r.IdEsp || rn_txtCerca.Text in r.StandPrec)))
-            TabIndex: =-1
+            Color: =nfTestoSec
             FocusedBorderThickness: =2
+            Font: =nfFont
+            Size: =12
+            Text: ="Nessun espositore con questi filtri"
+            Visible: =IsEmpty(Filter(colRinn As r, (locRin = "Tutti" || (locRin = "Da contattare" && IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))) || (locRin = "Rinnovati" && !IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato")))) && (locIdx = "Tutti" || Switch(r.Punti, 3, "Alta", 2, "Media", "Bassa") = locIdx) && (IsBlank(rn_txtCerca.Text) || rn_txtCerca.Text in r.RagSoc || rn_txtCerca.Text in r.IdEsp || rn_txtCerca.Text in r.StandPrec)))
+            Width: =1046
+            X: =272
+            Y: =338
+      - hm_lblLogo_12:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =17
+            Text: |-
+              ="ARCADE
+              "
+            Width: =140
+            X: =16
+            Y: =6
+      - hm_lblLogo_13:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =12
+            Text: ="FusionWork"
+            Width: =140
+            X: =16
+            Y: =26
