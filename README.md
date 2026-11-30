@@ -49,6 +49,14 @@ Configurazione e aggiornamenti in [`docs/wiki/render.md`](docs/wiki/render.md).
 
 ## Team
 
+Aggiornamento integrazione **30 novembre 2026**: branch BAD unito a `main`
+con i commit originali; soluzione scompattata 1.0.0.10, sorgenti back-office v15,
+9 flussi e progetto Power BI a 7 pagine disponibili. C2026-0200 importato e
+reimportato su Supabase: 1 contratto, 4 righe, imponibile 10.838 euro, storico
+invariato. Riepilogo e confronto API verificati localmente sui dati condivisi;
+smoke test Render superato. Refresh/controllo numeri in Power BI e prove app
+in Studio restano aperti. Stato operativo in [Power Platform](docs/wiki/power-platform.md).
+
 Prossimo SAL: **4 dicembre 2026**, aggiornamento ricevuto il 9/11.
 [Programma](docs/wiki/programma.md), [verifica BAD](docs/wiki/verifica-bad-2026-11-09.md)
 e [import commerciale](power-platform/README.md).

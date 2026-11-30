@@ -1,5 +1,21 @@
 # Avvio Power BI — riscontro per BAD, 2026-11-09
 
+## Stato corrente — 30 novembre 2026
+
+21 viste leggibili dal ruolo BAD, comprese le quattro estensioni già pubblicate.
+Il modello Power BI ricevuto nel branch BAD usa 14 sorgenti SQL: tutte le
+colonne richieste risultano presenti e SELECT verificato in sola lettura.
+Non è una prova di login con password BAD o di refresh in Power BI Desktop.
+Host, database, utente e schema indicati nella sezione Connessione restano invariati.
+
+C2026-0200 è ora importato su Supabase: 4 righe, imponibile 10.838 euro,
+saldo registrato, nessun importo monetario incassato disponibile. Import e
+reimport superati; nessuna modifica ai 198 contratti storici.
+I CSV template in `power-platform/` restano vuoti; il pacchetto reale del
+23/11 ricevuto fuori da Git è stato usato per la prova.
+UUID scansioni già pubblicato; primo export reale scansioni ancora atteso.
+Le sezioni datate sotto sono riscontri storici, superati da questo aggiornamento.
+
 ## Pubblicazione verificata — 13 novembre 2026
 
 L'utente ha eseguito `db/pubblica_api_supabase.sql` nello SQL Editor.

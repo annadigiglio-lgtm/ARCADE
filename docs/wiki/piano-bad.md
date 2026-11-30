@@ -1,6 +1,9 @@
 # Piano BAD fino al SAL del 4 dicembre
 
-Aggiornato al 2026-11-23. Prossimo SAL: **venerdì 2026-12-04** ([programma](programma.md)); prova generale con BID **martedì 2026-12-01**. Obiettivo: chiudere tutto il lavoro BAD entro **lunedì 2026-11-30** e usare l'1–3/12 per prova generale, correzioni ed export finale. Le correzioni chieste da BID sono in [verifica-bad-2026-11-09.md](verifica-bad-2026-11-09.md).
+Aggiornamento integrazione al **30/11/2026**; attività e prove Power Platform
+riportate da BAD al 23/11. Prossimo SAL: **4 dicembre 2026** ([programma](programma.md)).
+La prova generale dell'1/12 e il calendario sotto sono il piano BAD, da
+confermare nel gruppo. Le correzioni iniziali sono nella [verifica del 9/11](verifica-bad-2026-11-09.md).
 
 Il lavoro rimasto è assegnato ad Alessandro; a fine settimana si spiega al resto del team cosa è stato fatto.
 
@@ -17,14 +20,14 @@ Il lavoro rimasto è assegnato ad Alessandro; a fine settimana si spiega al rest
 
 | Area | Fatto | Da fare |
 |---|---|---|
-| Soluzione Dataverse | 1.0.0.6 esportata e scompattata; 8 tabelle ([inventario](inventario-dataverse.md)) | export finale prima del 2026-12-15 (l'ambiente Developer viene sospeso) |
+| Soluzione Dataverse | 1.0.0.10 scompattata; 8 tabelle ([inventario](inventario-dataverse.md)) | export finale e verifica delle scadenze effettive dell'ambiente con il tutor |
 | Tabella scansioni | `g5_scansione_stand` ricreata il 2026-11-23 con 6 colonne e chiave ([procedura](../../power-platform/app-scansione/README.md#511-correzione-della-tabella-dellexport-1005)) | — |
 | Flussi | 9 flussi attivi (FL-00…FL-08), una scheda per flusso | prove registrate nelle schede; correzioni elencate in "Da sistemare" |
 | Report Power BI | `ARCADE-direzione.pbip` generato, si apre in Power BI Desktop | primo aggiornamento con la password di `bad_powerbi`, controllo dei numeri, pubblicazione |
 | Back-office | app nella soluzione (versione del 2026-11-04) | correzioni di BID, pulsanti per FL-03 e FL-06, schermata Report |
 | App di scansione | analisi e bozza grafica | tutta l'app |
-| Integrazione con BID | importatori di BID pronti (`importa_commerciale.py`, `importa_scansioni.py`) | C2026-0200 e scansioni in PostgreSQL |
-| Git | branch `bad/aggiornato-16-novembre` pubblicato, [pull request n. 1](https://github.com/annadigiglio-lgtm/ARCADE/pull/1) aperta | revisione e merge di BID |
+| Integrazione con BID | C2026-0200 in Supabase, import/reimport e viste/API verificati il 30/11 | export completo, scansioni reali e refresh/confronto Power BI |
+| Git | branch `bad/aggiornato-16-novembre` integrato in `main` il 30/11 con i commit originali | nessuna riscrittura degli autori |
 
 ## Elenco del lavoro, in ordine
 
@@ -35,8 +38,9 @@ Ogni voce si chiude con una verifica scritta qui (data ed esito).
 - [x] Chiarire i 206 contratti in Dataverse (attesi 201: 198 storici + C2026-0199, 0200, 0201). 2026-11-23: i 5 in più erano prove (C2026-9996…9999 dei flussi, C2026-10000 creato dall'app con la numerazione "massimo + 1"); annullati. Nessuno stand con due contratti non annullati nella stessa edizione.
 - [x] FL-05: esportare solo i contratti e le righe dal 2026 (l'importatore di BID rifiuta lo storico) ([FL-05](../../power-platform/power-automate/FL-05.md)). 2026-11-23: filtri `anno ge '2026'` salvati nel flusso, provati sulla Web API (8 contratti, 36 righe).
 - [x] CSV di C2026-0200 e delle sue righe nel [formato di scambio](../../power-platform/README.md#formato-proposto); validazione con `importa_commerciale.py`. 2026-11-23: letti da Dataverse (1 contratto, 4 righe, somma righe 10.838 = imponibile a listino), file in `power-platform/data/` (fuori da Git), validazione senza connessione superata.
-- [ ] Import in PostgreSQL con Anna; secondo import senza duplicati
-- [ ] C2026-0200 visibile in PB-04 e nel web
+- [x] Import e reimport locale e su Supabase il 30/11: 1 contratto, 4 righe, 10.838 euro; impronta dei 198 contratti storici invariata.
+- [x] C2026-0200 disponibile nelle viste SQL e in riepilogo/confronto API locale per ESP057.
+- [ ] Aggiornare PB-04 dal DB e confrontare il contratto nel report Power BI.
 
 ### 2. Back-office
 

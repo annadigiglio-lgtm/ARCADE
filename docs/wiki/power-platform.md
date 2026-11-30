@@ -1,21 +1,39 @@
 # Power Platform (BAD)
 
-Stato della parte BAD: ambiente, soluzione, dati, app, flussi e report. Aggiornato al 2026-11-16. Prossimo SAL: 2026-12-04 ([piano](piano-bad.md)).
+Stato della parte BAD: ambiente, soluzione, dati, app, flussi e report.
+Aggiornato al **30 novembre 2026**, prossimo SAL 4 dicembre ([piano](piano-bad.md)).
 
 ## In breve
 
 | Elemento | Stato |
 |---|---|
-| Ambiente `ARCADE-Milano-BAD-G5` (Developer) | attivo |
-| Soluzione **ARCADE BAD** (`ARCADEBAD`, editore Gruppo5BAD, prefisso `g5`) 1.0.0.4 | esportata in `power-platform/solution-build/` |
-| 7 tabelle Dataverse, uguali alle tabelle commerciali di [`schema.sql`](../../db/schema.sql) | fatte, dati caricati e verificati |
-| App back-office *FUSIONWORK-BACKOFFICE Commerciale* (9 schermate) | fatta, aperta in Studio senza errori |
+| Ambiente `ARCADE-Milano-BAD-G5` (Developer) | ultimo riscontro BAD 23/11; non interrogato live in questa verifica |
+| Soluzione **ARCADE BAD** (`ARCADEBAD`, editore Gruppo5BAD, prefisso `g5`) | 1.0.0.10 scompattata nel repository; ZIP 1.0.0.4 storico |
+| Tabelle Dataverse | 7 commerciali e tabella scansioni; XML verificati, dati live Dataverse non riletti |
+| App back-office *FUSIONWORK-BACKOFFICE Commerciale* (9 schermate) | v15 generata con correzioni; caricamento e prove in Studio ancora aperti |
 | App di scansione allo stand | da fare ([analisi](../../power-platform/app-scansione/README.md)) |
-| Flussi Power Automate | da fare ([elenco](../../power-platform/power-automate/README.md)) |
-| Report Power BI | da fare ([pagine](../../power-platform/powerbi/README.md)) |
-| Sincronizzazione Dataverse → PostgreSQL | da concordare con Anna ([decisione 0005](decisioni/0005-dataverse-sincronizzato-con-postgresql.md)) |
+| Flussi Power Automate | 9 definizioni valide; prove BAD registrate il 23/11 ([elenco](../../power-platform/power-automate/README.md)), non rieseguite qui |
+| Report Power BI | progetto a 7 pagine, 16 tabelle; 14 sorgenti SQL compatibili, refresh e confronto numeri aperti |
+| Sincronizzazione Dataverse → PostgreSQL | C2026-0200 importato e reimportato il 30/11, 4 righe e 10.838 euro; export completo e scansioni ancora aperti |
 
-## Tabelle e dati
+Il branch `bad/aggiornato-16-novembre` è stato integrato in `main` con
+fast-forward, conservando i 19 commit e gli autori. I controlli statici sono
+ripetibili con `power-platform/verifica_integrazione.py`; `--live` confronta
+le colonne del report con Supabase e controlla i permessi in sola lettura.
+
+Il pacchetto reale `ARCADE-BAD-per-BID_2026-11-23` resta fuori da Git.
+Import e reimport locale superati prima dell'applicazione su Supabase;
+conteggi e impronta dei 198 contratti storici invariati dopo il caricamento.
+Su Supabase il contratto compare nelle viste incassi, saturazione e ricavo/mq;
+riepilogo e confronto verificati tramite istanza API locale per ESP057.
+Smoke test Render con gli account demo superato; nessun nuovo account condiviso.
+Il report PB-04 necessita ancora di refresh per leggere il contratto.
+
+## Tabelle e dati storici
+
+I conteggi della tabella seguente conservano il riscontro BAD iniziale del
+4 novembre. Non sono un inventario live: su Supabase, dopo il caricamento
+del 30/11, risultano 199 contratti (198 storici e C2026-0200).
 
 Le tabelle hanno gli stessi nomi di `schema.sql` con il prefisso `g5_` (es. `g5_voce_listino`). Specifica in [schema-dataverse.md](schema-dataverse.md), inventario della soluzione esportata in [inventario-dataverse.md](inventario-dataverse.md), corrispondenza con PostgreSQL in [mappatura-dataverse.md](mappatura-dataverse.md).
 

@@ -1,5 +1,11 @@
 # Verifica della consegna BAD — 2026-11-09
 
+Nota archivio al 30/11: la cartella originale del 6 novembre è stata
+archiviata localmente in `.tools/archivio/ARCADE-BAD_2026-11-06.zip` e rimossa
+dall'area di lavoro su richiesta dell'utente. Il branch BAD aggiornato è ora
+in main e C2026-0200 è stato importato. Questa pagina conserva la revisione
+storica del 9/11; stato corrente in [Power Platform](power-platform.md).
+
 ## Esito e perimetro
 
 Calendario aggiornato su indicazione dell’utente: **prossimo SAL 2026-12-04**;

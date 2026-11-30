@@ -1,5 +1,13 @@
 # Pacchetto BAD per BID
 
+**Ricezione e integrazione del 30/11/2026:** branch unito a main; pacchetto
+privato del 23/11 ricevuto, C2026-0200 validato e importato due volte su
+Supabase (4 righe, imponibile 10.838 euro), senza duplicati e senza modificare
+i 198 contratti storici. Visibile nelle viste e in riepilogo/confronto API
+locale. I punti 1–3 sotto conservano la richiesta originale: il confronto
+in Power BI resta aperto fino al refresh del report. Ancora attesi export
+completo FL-05 e scansioni reali; i CSV non vengono aggiunti a Git.
+
 Aggiornato al 2026-11-23. Referente BAD: Alessandro Terlingo. Lo stesso contenuto è nella [pull request n. 1](https://github.com/annadigiglio-lgtm/ARCADE/pull/1); questo pacchetto raccoglie solo quello che serve per l'integrazione con PostgreSQL.
 
 ## Cosa c'è

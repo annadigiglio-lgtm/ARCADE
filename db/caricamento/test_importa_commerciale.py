@@ -21,6 +21,19 @@ class ImportCommercialeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             valida([], [])
 
+    def test_numerazione_dataverse_oltre_9999(self):
+        for cid in ('C2026-10000', 'C2026-999999'):
+            with self.subTest(cid=cid):
+                self.c[0]['id_contratto'] = cid
+                self.r[0]['id_contratto'] = cid
+                valida(self.c, self.r)
+
+    def test_numero_contratto_oltre_lunghezza_sql(self):
+        self.c[0]['id_contratto'] = 'C2026-1000000'
+        self.r[0]['id_contratto'] = 'C2026-1000000'
+        with self.assertRaises(ValueError):
+            valida(self.c, self.r)
+
     def test_duplicato(self):
         with self.assertRaises(ValueError):
             valida(self.c, self.r + self.r)

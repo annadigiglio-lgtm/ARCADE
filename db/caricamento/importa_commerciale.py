@@ -52,7 +52,7 @@ def valida(contratti, righe):
     ids, occupati, totali, chiavi = {}, set(), {}, set()
     for c in contratti:
         cid = c['id_contratto']
-        if not re.fullmatch(r'C\d{4}-\d{4}', cid) or cid in ids:
+        if not re.fullmatch(r'C\d{4}-\d{4,6}', cid) or cid in ids:
             raise ValueError('Codice contratto invalido o duplicato')
         if not re.fullmatch(r'\d{4}', c['edizione']) or int(c['edizione']) < 2026 or cid[1:5] != c['edizione']:
             raise ValueError('Import consentito solo per edizioni dal 2026, coerenti con il codice')

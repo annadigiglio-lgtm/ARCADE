@@ -2,7 +2,18 @@
 
 Scansioni app: formato CSV, migrazione UUID e import senza duplicati disponibili
 nella [guida dedicata](../docs/wiki/import-scansioni.md). Implementazione BID
-verificata localmente; migrazione Supabase ed export reale ancora da completare.
+verificata localmente; migrazione UUID già pubblicata su Supabase. Export reale
+delle scansioni e prova dell'app ancora da completare.
+
+**Integrazione verificata il 30/11:** ricevuto il pacchetto privato
+`ARCADE-BAD-per-BID_2026-11-23`, validati e importati due volte su Supabase
+C2026-0200 e le sue 4 righe. Imponibile 10.838 euro, nessun duplicato e
+impronta dei 198 contratti storici invariata. I due CSV con intestazioni qui
+sotto restano template; i dati reali sono conservati fuori da Git.
+Il caricamento dell'export completo FL-05 e delle scansioni è ancora aperto.
+
+Numerazione contratti: `C<anno>-<numero>` con 4–6 cifre finali (massimo 12
+caratteri SQL), compreso il codice di prova BAD `C2026-10000`.
 
 Obiettivo prossimo SAL, **4 dicembre 2026** (calendario aggiornato il 9/11):
 un contratto 2026 creato in Power Apps deve comparire in PostgreSQL.
@@ -17,7 +28,7 @@ export già verificato di Dataverse e non contengono vendite inventate.
 3. Confrontare i nomi reali delle colonne con queste intestazioni e registrare
    la mappatura. I GUID Dataverse non entrano direttamente in `id_contratto`
    (massimo 12 caratteri): la mappatura ricevuta usa già il codice commerciale
-   `C<anno>-<nnnn>`, da conservare senza troncare i GUID.
+   `C<anno>-<numero>` (4–6 cifre finali), da conservare senza troncare i GUID.
 4. Verificare che espositore, stand ed edizione siano presenti in PostgreSQL.
    Per nuovi espositori servirà anche l'export anagrafico concordato.
 5. Provare lo script di importazione sotto su un database di prova: controlli

@@ -1,5 +1,25 @@
 # Cose da fare
 
+## Stato operativo al 30 novembre
+
+- [x] Integrare il branch BAD in main conservando commit e autori.
+- [x] Verificare struttura di soluzione 1.0.0.10, 9 flussi, modello e 7 pagine Power BI.
+- [x] Confrontare le 14 sorgenti SQL del modello con Supabase (colonne e SELECT BAD).
+- [x] Ricevere il pacchetto reale del 23/11; validare C2026-0200 e 4 righe.
+- [x] Import e reimport locale e Supabase: 10.838 euro, nessun duplicato, 198 contratti storici invariati.
+- [x] Verificare il contratto via API locale su Supabase e ripetere lo smoke test Render.
+- [x] Accettare numeri contratti a 4-6 cifre entro varchar(12), compreso C2026-10000; test superati.
+- [x] Archiviare la consegna obsoleta del 6/11 in `.tools/archivio/` e rimuovere la vecchia cartella di lavoro.
+- [ ] Login/refresh Power BI con la password dedicata e confronto PB-04 con i dati importati.
+- [ ] Ricevere e validare l'export completo FL-05; prima importazione scansioni reali.
+- [ ] Provare app back-office v15 in Studio, concorrenza e salvataggio parziale.
+- [ ] Verifica visiva desktop/mobile e prova generale del gruppo.
+- [ ] Confermare KPI, condizioni rinnovo, abbinamenti 2024 e importi pagamenti.
+
+Le sezioni datate sotto conservano il piano delle sessioni precedenti: le voci
+su CSV mancanti, primo import e merge sono superate dallo stato sopra.
+
+
 ## Revisione tecnica finale — 16 novembre
 
 - [x] Correggere riepilogo multi-stand, limite UTF-8 del login, valori nulli ed errori; 12 test Java e test frontend superati.

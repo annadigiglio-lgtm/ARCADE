@@ -57,7 +57,7 @@ Fonti: `db/schema.sql` (PostgreSQL) e `docs/bad/stato-dataverse.md` (inventario 
 | `g5_edizione` (lookup) | `edizione smallint` | anno → numero |
 | `g5_codice`, `g5_descrizione`, `g5_unita`, `g5_prezzo_unitario`, `g5_disponibilita`, `g5_note` | stesse colonne | `disponibilita` vuota = illimitata (non 0) |
 | **`g5_contratto`** | **`contratto`** | |
-| `g5_id_contratto` | `id_contratto` | codice commerciale `C<anno>-<nnnn>`, mai il GUID |
+| `g5_id_contratto` | `id_contratto` | codice commerciale `C<anno>-<numero>`, 4–6 cifre finali e massimo 12 caratteri; mai il GUID |
 | `g5_edizione`, `g5_espositore`, `g5_stand` (lookup) | `edizione`, `id_espositore`, `codice_stand` | codici |
 | `g5_stato` (scelta) | `stato text` | etichetta |
 | `g5_data_firma`, `g5_acconto_*`, `g5_saldo_*` | stesse colonne `date` | — |

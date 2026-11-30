@@ -1,5 +1,40 @@
 # Avanzamento
 
+## 2026-11-30 — Merge BAD e integrazione del contratto reale
+
+Branch `bad/aggiornato-16-novembre` integrato in main con fast-forward fino
+a 89a506b: 19 commit BAD originali e relativi autori conservati. Nessuna
+modifica a Java, frontend o schema SQL nel branch. Allineati README e wiki
+su soluzione scompattata 1.0.0.10, back-office v15 e stato dei prodotti.
+
+Verifica statica: 16 tabelle Power BI, 7 pagine, riferimenti campi coerenti,
+9 flussi JSON, XML soluzione e 5 archivi integri. Confrontate in sola lettura
+le 14 sorgenti SQL del modello: colonne presenti e permessi SELECT BAD.
+Script ripetibile `power-platform/verifica_integrazione.py`; non sostituisce
+refresh Power BI o esecuzione dei flussi in Power Platform.
+
+Ricevuto nella cartella accanto al repository il pacchetto reale
+`ARCADE-BAD-per-BID_2026-11-23`. Validati C2026-0200 e 4 righe; import/reimport
+prima su PostgreSQL locale con dimensioni sintetiche e poi su Supabase,
+dopo controllo delle FK e dello stand libero. Risultato: 1 contratto,
+4 righe, imponibile 10.838 euro; impronta e totale dei 198 contratti storici
+invariati. Il saldo risulta registrato ma l'importo incassato resta NULL.
+Viste saturazione: 1 stand e 48 mq venduti nel 2026; ricavo 10.838 euro.
+Riepilogo/confronto per ESP057 verificati tramite istanza API locale su Supabase,
+con token di test locale e senza creare account condivisi; smoke test Render
+con gli account demo superato. Il refresh PB-04 resta da eseguire.
+
+Corretta incompatibilità con i codici FL-05 oltre 9999: l'importatore accetta
+4–6 cifre finali entro varchar(12), mantenendo protezioni su anno e storico.
+17 test Python passati e un test DB scansioni opzionale non rieseguito;
+export reale provato separatamente su PostgreSQL. Nessun CSV reale pubblicato.
+
+Su richiesta dell'utente, cartella obsoleta `ARCADE-BAD_2026-11-06` rimossa
+dall'area di lavoro dopo archivio ZIP e verifica SHA-256 dei 190 file:
+`.tools/archivio/ARCADE-BAD_2026-11-06.zip`, locale e ignorato da Git.
+Pacchetto reale del 23/11 conservato. Restano aperti export completo, scansioni,
+prove Studio v15, refresh/confronto Power BI e verifica visiva desktop/mobile.
+
 ## 2026-11-16 — Revisione multi-stand verificata online
 
 Deploy eseguito dall'utente; verifica HTTPS su Render superata dopo l'attesa

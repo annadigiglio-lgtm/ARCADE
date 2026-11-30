@@ -1,5 +1,26 @@
 # Report Power BI
 
+## Stato verificato al 30 novembre
+
+Progetto `ARCADE-direzione.pbip` presente: 16 tabelle nel modello e 7 pagine.
+Verifica statica di JSON, riferimenti campi e compatibilità con le 14 sorgenti
+SQL completata; tutte le colonne richieste sono presenti su Supabase e il ruolo
+BAD ha SELECT. Non equivale a refresh eseguito con la password BAD o a collaudo
+visivo in Power BI Desktop. C2026-0200 è ora disponibile nel DB: 4 righe,
+imponibile 10.838 euro. Aprire il progetto e aggiornare PB-04 per verificarlo.
+
+Le quattro viste richieste sotto sono **già pubblicate**. `v_incassi_contratto`
+espone date e stato dei pagamenti: non calcola importi versati né ritardi.
+`importo_incassato` resta NULL per mancanza dei movimenti monetari; non
+interpretare l'imponibile come incassato. La misura di conversione e i rapporti
+mostrati con MAX richiedono attenzione alla selezione di più edizioni: il
+confronto puntuale va fatto con un'edizione alla volta.
+
+Verifica ripetibile dalla radice: `python power-platform/verifica_integrazione.py`.
+Con `--live --psql "C:\Program Files\PostgreSQL\18\bin\psql.exe"` usa
+`.env.docker.local` privato e controlla Supabase in transazione READ ONLY;
+non esegue flussi, refresh o scritture DB e non stampa password o record personali.
+
 Responsabili: **Cristian Provenzano** e **Yenje Boum Durand**. Consultati: Anna (viste e accesso al DB), Daniel (stessi numeri nel web).
 
 Il report che la direzione usa per rispondere alle sei domande del brief e leggere i KPI. Qui c'è cosa costruire, da quali dati, in che ordine e come si verifica.
@@ -61,14 +82,15 @@ Valori attesi per controllare il report (da [kpi.md](../../docs/wiki/kpi.md)):
 | Imponibile contratti | 706.310,35 € | 821.730,60 € |
 | Costo per contatto | — | 391 € |
 
-## Viste da chiedere ad Anna
+## Viste disponibili su Supabase
 
-Senza queste, PB-03, PB-04 e PB-05 andrebbero calcolate in DAX, cosa che non facciamo. I nomi sono una proposta: li decide Anna.
+Le viste sono state pubblicate e i permessi BAD verificati. Le definizioni
+restano proposte da confermare, come indicato nella wiki KPI.
 
 | Vista | Contenuto | Serve a |
 |---|---|---|
 | `v_kpi_rinnovo` | espositori tornati, persi e nuovi per edizione | PB-03 |
-| `v_incassi_contratto` | per contratto: acconto e saldo calcolati, pagati sì/no, giorni di ritardo | PB-04 |
+| `v_incassi_contratto` | per contratto: imponibile, date e stato dei pagamenti; importi incassati non disponibili | PB-04 |
 | `v_vendite_biglietti_giorno` | biglietti e persone per giorno di acquisto e canale | PB-05 |
 | `v_kpi_conversione` | biglietti entrati / venduti per edizione | PB-05 |
 
