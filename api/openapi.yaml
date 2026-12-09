@@ -228,18 +228,33 @@ paths:
     get:
       tags: [Portale espositore]
       operationId: getVisiteEspositore
-      summary: Visite al proprio stand aggregate per giorno e ora
+      summary: Visite al proprio stand aggregate per giorno e ora, con filtri opzionali
       x-required-role: ESPOSITORE
-      description: L'identificativo espositore viene sempre ricavato dal JWT.
+      description: >-
+        L'identificativo espositore viene sempre ricavato dal JWT. Giorno e
+        codiceStand sono filtri opzionali combinabili: non cambiano l'identità
+        e non espongono dati di altri account. Un filtro valido senza risultati
+        risponde 200 con array vuoto; un giorno malformato o non appartenente
+        all'edizione e un codice stand vuoto o troppo lungo rispondono 400.
       security:
         - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/Edizione'
+        - name: giorno
+          in: query
+          required: false
+          description: Giorno dell'edizione nel formato AAAA-MM-GG.
+          schema: { type: string, format: date }
+        - name: codiceStand
+          in: query
+          required: false
+          description: Uno dei propri stand; spazi iniziali e finali vengono ignorati. Uno stand di un altro espositore restituisce un array vuoto.
+          schema: { type: string, minLength: 1, maxLength: 10 }
       responses:
         '503':
           $ref: '#/components/responses/Unavailable'
         '200':
-          description: Serie delle visite
+          description: Serie delle visite, eventualmente vuota
           content:
             application/json:
               schema:

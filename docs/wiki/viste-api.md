@@ -31,7 +31,7 @@ Esempio: `SELECT * FROM presenze_al('2025-12-20 11:55+01')` → P1 11.307, P2 3.
 | Endpoint | Fonte | Colonne | Mostra |
 |---|---|---|---|
 | `GET /espositore/me/riepilogo?edizione=` | `v_espositore_riepilogo` | `id_espositore`, `edizione`, `ragione_sociale`, `codice_stand`, `padiglione`, `nome_padiglione`, `mq`, `posizione`, `imponibile`, `visite`, `contatti`, `contatti_con_consenso`, `costo_per_contatto`, `ora_di_punta`, `media_visite_padiglione` | Riepilogo di fine fiera, con la media del padiglione come termine di paragone |
-| `GET /espositore/me/visite?edizione=` | `v_espositore_visite_ora` | `id_espositore`, `edizione`, `codice_stand`, `giorno`, `ora`, `scansioni` | Visite al proprio stand per giorno e ora |
+| `GET /espositore/me/visite?edizione=&giorno=&codiceStand=` | `v_espositore_visite_ora` | `id_espositore`, `edizione`, `codice_stand`, `giorno`, `ora`, `scansioni` | Visite al proprio stand per giorno e ora, con filtri opzionali per giorno e stand |
 | `GET /espositore/me/contatti?edizione=&page=&size=` | `v_contatti_espositore` | `id_contatto`, `id_espositore`, `edizione`, `codice_stand`, `raccolto_il`, `email`, `fascia_eta`, `provincia`, `interesse` | Contatti raccolti (paginati) |
 | `GET /espositore/me/confronto` | `v_espositore_confronto` | `id_espositore`, `edizione`, `codice_stand`, `padiglione`, `mq`, `imponibile`, `visite`, `contatti`, `ingressi_padiglione` | Confronto tra edizioni |
 | `GET /espositore/me/rinnovo` | `v_espositore_rinnovo` | `id_espositore`, `edizione_rinnovo`, `codice_stand`, `padiglione`, `mq`, `posizione`, `prezzo_area_stimato`, `prelazione_fino_al`, `gia_rinnovato` | Proposta di rinnovo sullo stesso stand |

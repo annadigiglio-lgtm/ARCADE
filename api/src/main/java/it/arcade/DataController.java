@@ -2,6 +2,7 @@ package it.arcade;
 
 import java.sql.*;
 import java.time.*;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -35,18 +36,25 @@ class DataController {
         return db.query("SELECT * FROM arcade."+function+"(?)",ROW,instant);
     }
     @GetMapping("/espositore/me/visite")
-    List<Map<String,Object>> visite(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione) {
+    List<Map<String,Object>> visite(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione,
+            @RequestParam(required=false) String giorno,@RequestParam(required=false) String codiceStand) {
         checkEdition(edizione);
-        return db.query("SELECT edizione,codice_stand,giorno,ora,scansioni FROM arcade.v_espositore_visite_ora WHERE id_espositore = ? AND edizione = ? ORDER BY giorno,ora,codice_stand",ROW,exhibitor(jwt),edizione);
+        LocalDate day=checkGiorno(giorno,edizione);
+        String stand=checkStand(codiceStand);
+        var args=new ArrayList<Object>(List.of(exhibitor(jwt),edizione));
+        var sql=new StringBuilder("SELECT edizione,codice_stand,giorno,ora,scansioni FROM arcade.v_espositore_visite_ora WHERE id_espositore = ? AND edizione = ?");
+        if(day!=null) { sql.append(" AND giorno = ?"); args.add(day); }
+        if(stand!=null) { sql.append(" AND codice_stand = ?"); args.add(stand); }
+        sql.append(" ORDER BY giorno,ora,codice_stand");
+        return db.query(sql.toString(),ROW,args.toArray());
     }
     @GetMapping("/espositore/me/riepilogo")
     Map<String,Object> riepilogo(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione,
             @RequestParam(required=false) String codiceStand) {
         checkEdition(edizione);
-        if(codiceStand!=null && (codiceStand.isBlank() || codiceStand.length()>10))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Codice stand non valido");
-        var rows=codiceStand==null ? riepiloghi(jwt,edizione) :
-            db.query("SELECT * FROM arcade.v_espositore_riepilogo WHERE id_espositore = ? AND edizione = ? AND codice_stand = ?",ROW,exhibitor(jwt),edizione,codiceStand);
+        String stand=checkStand(codiceStand);
+        var rows=stand==null ? riepiloghi(jwt,edizione) :
+            db.query("SELECT * FROM arcade.v_espositore_riepilogo WHERE id_espositore = ? AND edizione = ? AND codice_stand = ?",ROW,exhibitor(jwt),edizione,stand);
         if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Nessun risultato per questa edizione");
         if(rows.size()>1) throw new ResponseStatusException(HttpStatus.CONFLICT,"Sono presenti più stand: seleziona lo stand per il riepilogo");
         return rows.getFirst();
@@ -83,6 +91,24 @@ class DataController {
     }
     private static void checkEdition(int edition) {
         if(edition<2024 || edition>2026) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Edizione non valida");
+    }
+    /** Optional day filter: ISO date belonging to the requested edition. */
+    private static LocalDate checkGiorno(String giorno,int edizione) {
+        if(giorno==null) return null;
+        try {
+            LocalDate day=LocalDate.parse(giorno);
+            if(day.getYear()!=edizione) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Il giorno non appartiene all'edizione richiesta");
+            return day;
+        } catch(DateTimeParseException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Giorno non valido: usare AAAA-MM-GG");
+        }
+    }
+    /** Optional stand filter: trimmed, at most 10 characters, never used as an identity. */
+    private static String checkStand(String codiceStand) {
+        if(codiceStand==null) return null;
+        String stand=codiceStand.trim();
+        if(stand.isEmpty() || stand.length()>10) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Codice stand non valido");
+        return stand;
     }
     static final RowMapper<Map<String,Object>> ROW=(rs,index) -> {
         Map<String,Object> row=new LinkedHashMap<>();

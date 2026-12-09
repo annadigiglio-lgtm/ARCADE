@@ -134,6 +134,36 @@ class AccessTest {
         mvc.perform(get("/espositore/me/riepiloghi?edizione=2025").header("Authorization","Bearer "+token("STAFF",null))).andExpect(status().isForbidden());
         verify(db).query(eq(single),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("P1-A02"));
     }
+    @Test void visitFiltersAreValidatedAndNeverChangeIdentity() throws Exception {
+        String base="SELECT edizione,codice_stand,giorno,ora,scansioni FROM arcade.v_espositore_visite_ora WHERE id_espositore = ? AND edizione = ?";
+        String both=base+" AND giorno = ? AND codice_stand = ? ORDER BY giorno,ora,codice_stand";
+        String dayOnly=base+" AND giorno = ? ORDER BY giorno,ora,codice_stand";
+        String standOnly=base+" AND codice_stand = ? ORDER BY giorno,ora,codice_stand";
+        var day=java.time.LocalDate.parse("2025-12-20");
+        when(db.query(eq(both),eq(DataController.ROW),eq("ESP001"),eq(2025),eq(day),eq("P1-C01")))
+            .thenReturn(List.of(Map.of("codiceStand","P1-C01","scansioni",7)));
+        when(db.query(eq(dayOnly),eq(DataController.ROW),eq("ESP001"),eq(2025),eq(day))).thenReturn(List.of());
+        when(db.query(eq(standOnly),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("P2-Z99"))).thenReturn(List.of());
+        String auth="Bearer "+token("ESPOSITORE","ESP001");
+        mvc.perform(get("/espositore/me/visite?edizione=2025&giorno=2025-12-20&codiceStand=P1-C01&idEspositore=ESP002").header("Authorization",auth))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].scansioni").value(7));
+        // Valid filters without rows return an empty collection, not an error.
+        mvc.perform(get("/espositore/me/visite?edizione=2025&giorno=2025-12-20").header("Authorization",auth))
+            .andExpect(status().isOk()).andExpect(content().json("[]"));
+        // A stand of another exhibitor simply matches nothing: identity is still the token.
+        mvc.perform(get("/espositore/me/visite?edizione=2025&codiceStand=P2-Z99").header("Authorization",auth))
+            .andExpect(status().isOk()).andExpect(content().json("[]"));
+        // Whitespace around a valid code is ignored.
+        mvc.perform(get("/espositore/me/visite").param("edizione","2025").param("giorno","2025-12-20").param("codiceStand"," P1-C01 ").header("Authorization",auth))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].scansioni").value(7));
+        for(String query:List.of("edizione=2025&giorno=20-12-2025","edizione=2025&giorno=2025-13-01",
+                "edizione=2025&giorno=2024-12-20","edizione=2025&codiceStand=","edizione=2025&codiceStand=TOO-LONG-CODE"))
+            mvc.perform(get("/espositore/me/visite?"+query).header("Authorization",auth)).andExpect(status().isBadRequest());
+        verify(db,times(2)).query(eq(both),eq(DataController.ROW),eq("ESP001"),eq(2025),eq(day),eq("P1-C01"));
+        verify(db).query(eq(dayOnly),eq(DataController.ROW),eq("ESP001"),eq(2025),eq(day));
+        verify(db).query(eq(standOnly),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("P2-Z99"));
+        verifyNoMoreInteractions(db);
+    }
     @Test void unicodePasswordsRespectBcryptByteLimit() throws Exception {
         mvc.perform(post("/auth/login").contentType("application/json").content("{\"username\":\"unknown\",\"password\":\""+"è".repeat(37)+"\"}"))
             .andExpect(status().isBadRequest());
