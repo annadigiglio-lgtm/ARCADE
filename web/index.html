@@ -1,33 +1,207 @@
 <!doctype html>
 <html lang="it">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCADE · Area riservata</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101212">
+  <title>ARCADE · Area riservata</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
 <body>
-  <header><a class="brand" href="/">ARCADE<span>MILANO</span></a><div class="header-right"><span id="identity">Area riservata</span><button id="logout" class="secondary" hidden>Esci</button></div></header>
+  <header>
+    <a class="brand" href="/">ARCADE<span>MILANO</span></a>
+    <div class="header-right">
+      <span id="identity">Area riservata</span>
+      <button id="logout" class="secondary" hidden>Esci</button>
+    </div>
+  </header>
   <main>
     <section id="login-panel" class="login-panel">
-      <p class="eyebrow">IL FESTIVAL, IN NUMERI</p><h1>Benvenuto<br>in ARCADE.</h1><p class="intro">Accedi al cruscotto staff o ai risultati del tuo stand.</p>
-      <form id="login-form"><label for="username">Nome utente</label><input id="username" name="username" autocomplete="username" required maxlength="100"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72"><button id="login-button" type="submit">Accedi <span aria-hidden="true">↗</span></button></form>
+      <p class="eyebrow">IL FESTIVAL, IN NUMERI</p>
+      <h1>Benvenuto<br>in ARCADE.</h1>
+      <p class="intro">Accedi al cruscotto staff o ai risultati del tuo stand.</p>
+      <form id="login-form">
+        <label for="username">Nome utente</label>
+        <input id="username" name="username" autocomplete="username" required maxlength="100">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72">
+        <button id="login-button" type="submit">Accedi <span aria-hidden="true">↗</span></button>
+      </form>
     </section>
     <p id="message" role="status" aria-live="polite"></p>
     <section id="workspace" hidden>
-      <div class="page-heading"><div><p class="eyebrow" id="area-label"></p><h1 id="page-title"></h1></div><button id="refresh" class="secondary">Aggiorna dati</button></div>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" id="area-label"></p>
+          <h1 id="page-title"></h1>
+        </div>
+        <button id="refresh" class="secondary">Aggiorna dati</button>
+      </div>
       <p id="timestamp" class="muted"></p>
+
       <section id="staff" hidden>
-        <fieldset class="demo-controls"><legend>Esplora la giornata storica</legend>
+        <div id="demo-banner" class="demo-banner" role="status" hidden>
+          <strong>Simulazione storica</strong>
+          <span id="demo-banner-text"></span>
+        </div>
+        <fieldset class="demo-controls">
+          <legend>Esplora la giornata storica</legend>
           <p class="muted">Simulazione sui dati del 20 dicembre 2025: ogni passo avanza di 15 minuti, senza modificare i dati.</p>
           <label for="demo-time">Ora italiana <input id="demo-time" type="time" value="11:55" min="09:00" max="19:00" step="60"></label>
-          <button id="demo-apply" class="secondary">Mostra questo istante</button><button id="demo-play" class="secondary">Avvia simulazione</button><button id="demo-reset" class="secondary">Usa ora del servizio</button>
+          <button id="demo-apply" class="secondary" type="button">Mostra questo istante</button>
+          <button id="demo-play" class="secondary" type="button">Avvia simulazione</button>
+          <button id="demo-reset" class="secondary" type="button">Usa ora del servizio</button>
           <p id="demo-status" class="muted" role="status">Ora configurata dal servizio.</p>
-        </fieldset><div class="section-heading"><h2>Presenze per padiglione</h2><span class="badge">Presenze stimate</span></div><div id="pavilions" class="cards"></div><h2>La giornata</h2><div id="summary" class="cards compact"></div><h2>Andamento delle presenze</h2><p class="muted">Dall’apertura all’istante mostrato, ogni cinque minuti.</p><div id="trend" class="chart-panel"></div><h2>Ingressi per ora e padiglione</h2><div class="table-wrap"><table><thead><tr><th scope="col">Ora</th><th scope="col">Padiglione</th><th scope="col">Ingressi</th><th scope="col">Persone</th></tr></thead><tbody id="entries"></tbody></table></div></section>
-      <section id="exhibitor" hidden><h2>Il confronto tra edizioni</h2><p class="muted">I tuoi contratti firmati, una riga per stand ed edizione. Le visite e i contatti non rilevati sono indicati con un trattino. Gli ingressi al padiglione misurano un traffico diverso dalle visite allo stand.</p><p id="comparison-empty" hidden>Nessun contratto firmato disponibile per il confronto.</p><div class="table-wrap"><table><caption class="muted">Risultati dei tuoi stand nelle edizioni disponibili</caption><thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie (mq)</th><th scope="col">Imponibile</th><th scope="col">Visite stand</th><th scope="col">Contatti</th><th scope="col">Ingressi padiglione</th></tr></thead><tbody id="comparison"></tbody></table></div><div class="section-heading"><h2>Visite al tuo stand</h2><label class="edition-label" for="edition">Edizione <select id="edition"><option>2025</option><option>2024</option><option>2026</option></select></label></div><h3>Riepilogo degli stand nell'edizione selezionata</h3><p id="summaries-empty" hidden>Nessun contratto firmato disponibile per questa edizione.</p><div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Imponibile</th><th scope="col">Visite</th><th scope="col">Contatti totali</th><th scope="col">Contatti utilizzabili</th><th scope="col">Costo per contatto</th></tr></thead><tbody id="stand-summaries"></tbody></table></div><p class="muted">Costo per contatto calcolato sui contatti totali; il dettaglio mostra solo quelli utilizzabili.</p><p id="empty" hidden></p><div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Giorno</th><th scope="col">Ora</th><th scope="col">Visite</th></tr></thead><tbody id="visits"></tbody></table></div>
-        <h2>Contatti utilizzabili</h2><p class="muted">Solo contatti maggiorenni con consenso marketing ed email disponibile, per l'edizione selezionata. I minori restano nei soli conteggi aggregati.</p>
-        <p id="contacts-empty" hidden>Nessun contatto utilizzabile per questa edizione.</p>
-        <div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Raccolto il</th><th scope="col">Email</th><th scope="col">Interesse</th></tr></thead><tbody id="contacts"></tbody></table></div>
-        <div class="pagination"><button id="contacts-prev" class="secondary">Precedente</button><span id="contacts-page" role="status"></span><button id="contacts-next" class="secondary">Successiva</button></div>
-        <h2>Valuta la prossima edizione</h2><p class="muted">Stima indicativa per lo stesso stand nell'edizione successiva all'ultimo contratto firmato. Solo area e posizione, prima di sconti e senza extra. Prezzi e prelazione sono proposte da confermare: questa pagina non prenota e non conclude contratti.</p>
-        <p id="renewal-empty" hidden>Nessuna stima disponibile: potrebbe mancare il listino dell'edizione successiva.</p>
-        <div class="table-wrap"><table><thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Area stimata</th><th scope="col">Prelazione proposta</th><th scope="col">Stato</th></tr></thead><tbody id="renewal"></tbody></table></div>
+        </fieldset>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Presenze per padiglione</h2>
+            <span class="badge">Presenze stimate</span>
+          </div>
+          <div id="pavilions" class="cards"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>La giornata</h2>
+            <span class="badge">Fino all'istante mostrato</span>
+          </div>
+          <div id="summary" class="cards compact"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Andamento delle presenze</h2>
+            <span class="badge">Ogni 5 minuti</span>
+          </div>
+          <p class="muted">Dall’apertura all’istante mostrato, ogni cinque minuti.</p>
+          <div id="trend" class="chart-panel"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Ingressi per ora e padiglione</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Ora</th><th scope="col">Padiglione</th><th scope="col">Ingressi</th><th scope="col">Persone</th></tr></thead>
+              <tbody id="entries"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="exhibitor" hidden>
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">RIEPILOGO</p>
+            <h2 id="hero-title">Edizione</h2>
+            <p id="hero-subtitle" class="muted"></p>
+          </div>
+          <div id="hero-kpis" class="hero-kpis"></div>
+        </div>
+
+        <section class="panel" aria-labelledby="comparison-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">STORICO</p>
+              <h2 id="comparison-title">Confronto tra edizioni</h2>
+            </div>
+            <span class="badge">Contratti firmati</span>
+          </div>
+          <p class="muted">I tuoi contratti firmati, una riga per stand ed edizione. Le visite e i contatti non rilevati sono indicati con un trattino. Gli ingressi al padiglione misurano un traffico diverso dalle visite allo stand.</p>
+          <p id="comparison-empty" class="empty-state" hidden>Nessun contratto firmato disponibile per il confronto.</p>
+          <div class="table-wrap">
+            <table id="comparison-table">
+              <caption class="muted">Risultati dei tuoi stand nelle edizioni disponibili</caption>
+              <thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie (mq)</th><th scope="col">Imponibile</th><th scope="col">Visite stand</th><th scope="col">Contatti</th><th scope="col">Ingressi padiglione</th></tr></thead>
+              <tbody id="comparison"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="visits-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AFFLUENZA</p>
+              <h2 id="visits-title">Visite al tuo stand</h2>
+            </div>
+            <label class="edition-label" for="edition">Edizione <select id="edition"><option>2025</option><option>2024</option><option>2026</option></select></label>
+          </div>
+          <p class="muted">Scansioni valide per giorno e ora. Scegli un giorno o uno stand per restringere i risultati: i filtri non cambiano i dati a cui hai accesso.</p>
+          <div class="filters" role="group" aria-label="Filtri delle visite">
+            <label for="visit-day">Giorno <select id="visit-day"><option value="">Tutti i giorni</option></select></label>
+            <label for="visit-stand">Stand <select id="visit-stand"><option value="">Tutti gli stand</option></select></label>
+            <button id="visit-clear" class="secondary" type="button">Azzera filtri</button>
+          </div>
+          <p id="visits-summary" class="muted" role="status"></p>
+
+          <h3>Riepilogo per stand</h3>
+          <p id="summaries-empty" class="empty-state" hidden>Nessun contratto firmato disponibile per questa edizione.</p>
+          <div class="table-wrap">
+            <table id="stand-summaries-table">
+              <thead><tr><th scope="col">Stand</th><th scope="col">Imponibile</th><th scope="col">Visite</th><th scope="col">Contatti totali</th><th scope="col">Contatti utilizzabili</th><th scope="col">Costo per contatto</th></tr></thead>
+              <tbody id="stand-summaries"></tbody>
+            </table>
+          </div>
+          <p class="muted">Costo per contatto calcolato sui contatti totali; il dettaglio mostra solo quelli utilizzabili.</p>
+
+          <h3>Dettaglio per giorno e ora</h3>
+          <p id="empty" class="empty-state" hidden></p>
+          <div class="table-wrap">
+            <table id="visits-table">
+              <thead><tr><th scope="col">Stand</th><th scope="col">Giorno</th><th scope="col">Ora</th><th scope="col">Visite</th></tr></thead>
+              <tbody id="visits"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="contacts-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">NETWORKING</p>
+              <h2 id="contacts-title">Contatti utilizzabili</h2>
+            </div>
+            <span id="contacts-count" class="badge"></span>
+          </div>
+          <p class="muted">Solo contatti maggiorenni con consenso marketing ed email disponibile, per l'edizione selezionata. I minori restano nei soli conteggi aggregati.</p>
+          <p id="contacts-empty" class="empty-state" hidden>Nessun contatto utilizzabile per questa edizione.</p>
+          <div class="table-wrap">
+            <table id="contacts-table">
+              <thead><tr><th scope="col">Stand</th><th scope="col">Raccolto il</th><th scope="col">Email</th><th scope="col">Interesse</th></tr></thead>
+              <tbody id="contacts"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <button id="contacts-prev" class="secondary" type="button">Precedente</button>
+            <span id="contacts-page" role="status"></span>
+            <button id="contacts-next" class="secondary" type="button">Successiva</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="renewal-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PROSSIMA EDIZIONE</p>
+              <h2 id="renewal-title">Valuta la prossima edizione</h2>
+            </div>
+            <span class="badge">Proposta da confermare</span>
+          </div>
+          <p class="muted">Stima indicativa per lo stesso stand nell'edizione successiva all'ultimo contratto firmato. Solo area e posizione, prima di sconti e senza extra. Prezzi e prelazione sono proposte da confermare: questa pagina non prenota e non conclude contratti.</p>
+          <p id="renewal-empty" class="empty-state" hidden>Nessuna stima disponibile: potrebbe mancare il listino dell'edizione successiva.</p>
+          <div class="table-wrap">
+            <table id="renewal-table">
+              <thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Area stimata</th><th scope="col">Prelazione proposta</th><th scope="col">Stato</th></tr></thead>
+              <tbody id="renewal"></tbody>
+            </table>
+          </div>
+        </section>
       </section>
     </section>
-  </main><footer>ARCADE Milano · Laboratorio Integrato</footer>
-</body></html>
+  </main>
+  <footer>ARCADE Milano · Laboratorio Integrato</footer>
+</body>
+</html>
