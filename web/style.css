@@ -100,3 +100,47 @@
 .renewal-metrics dt{color:var(--muted);font-size:13px;line-height:1.55}
 .renewal-metrics dd{margin:6px 0 0;overflow-wrap:anywhere;font-weight:650}
 .renewal-metrics>div:first-child dd{color:var(--accent);font-size:clamp(20px,2.4vw,27px);font-variant-numeric:tabular-nums}
+
+/* Daniel Quattrone's Obsidian palette, applied to the existing portal layout. */
+:root{
+  --bg:#05060d;
+  --surface:#0b1022;
+  --line:rgba(125,150,255,.25);
+  --ink:#eef3ff;
+  --muted:#aab8d9;
+  --accent:#7bb1ff;
+  --violet:#a07bff;
+  --accent-ink:#040a18;
+}
+body{
+  background:
+    radial-gradient(1100px 680px at 6% 0,rgba(59,130,246,.20),transparent 62%),
+    radial-gradient(900px 640px at 102% 2%,rgba(139,92,246,.18),transparent 64%),
+    linear-gradient(rgba(130,160,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(130,160,255,.035) 1px,transparent 1px),
+    var(--bg);
+  background-size:auto,auto,72px 72px,72px 72px,auto;
+}
+header{
+  background:linear-gradient(180deg,rgba(6,8,18,.96),rgba(11,16,34,.86));
+  border-bottom-color:rgba(125,160,255,.32);
+}
+.brand{color:var(--ink);letter-spacing:.08em;text-shadow:0 0 24px rgba(91,157,255,.22)}
+.brand span{color:var(--accent)}
+button{color:var(--accent-ink)}
+.page-heading h1{font-family:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+.demo-controls,.exhibitor-panel,.card,.chart-panel{
+  background:linear-gradient(145deg,rgba(17,22,48,.94),rgba(11,16,34,.92));
+  box-shadow:0 22px 54px -40px rgba(0,0,0,.9);
+}
+.exhibitor-overview{
+  background:radial-gradient(ellipse at 100% 0,rgba(160,123,255,.18),transparent 62%),
+    linear-gradient(135deg,#101833,#0b1022);
+}
+.exhibitor-comparison .current-edition{background:rgba(91,157,255,.09)}
+#exhibitor-trend-heading{margin-bottom:14px}
+.visit-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px}
+.visit-filters label{display:grid;gap:6px;max-width:100%}
+.visit-filters select{max-width:100%}
+.visit-filters button{padding:9px 14px}
+.chart-legend{flex-wrap:wrap;gap:8px 18px}

@@ -1,5 +1,14 @@
 # Cose da fare
 
+## Aggiornamento 9 dicembre — portale espositori e API visite
+
+- [x] API `GET /espositore/me/visite`: filtri `giorno` e `codiceStand`, identità sempre dal token, 400 sui parametri non validi; 13 test Java superati.
+- [x] Supporto a più stand per lo stesso espositore e filtri limitati ai propri giorni/stand.
+- [x] Contratto OpenAPI e wiki aggiornati; 22 controlli HTTP su Supabase reale superati (filtri, isolamento ESP001/ESP002, ruoli).
+- [x] Portale espositore: riepilogo iniziale, sezioni separate (confronto, visite, contatti, rinnovo), filtri visita, stati di caricamento/errore/dati mancanti.
+- [x] Revisione visiva desktop e telefono con schede impilate; screenshot prima/dopo in `docs/verifica/2026-12-09/`.
+- [ ] Deploy Render della revisione e nuova verifica HTTPS.
+
 ## Stato operativo al 30 novembre
 
 - [x] Integrare il branch BAD in main conservando commit e autori.
