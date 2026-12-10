@@ -907,6 +907,11 @@ $('login-form').addEventListener('submit',async event=>{
 });
 $('logout').addEventListener('click',logout);
 const sectionMenu=$('section-menu');
+const portalHeading=$('page-title').closest('.page-heading');
+const sectionMenuObserver=new IntersectionObserver(([entry])=>{
+  sectionMenu.classList.toggle('section-menu-compact',entry.boundingClientRect.bottom<=18);
+},{rootMargin:'-18px 0px 0px'});
+sectionMenuObserver.observe(portalHeading);
 sectionMenu.addEventListener('click',event=>{
   const link=event.target.closest('a');
   if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
