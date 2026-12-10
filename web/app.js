@@ -379,8 +379,31 @@ function drawTimeChart(container,rows,groupLabel,valueLabel,detailLabel='Leggi i
     const label=document.createElement('span');label.style.color=color;label.textContent=group;legend.append(label);
   });
   const time=value=>new Date(value).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
-  element('text',{x:65,y:255,fill:'var(--muted)','font-size':12},time(start));
-  element('text',{x:775,y:255,fill:'var(--muted)','font-size':12,'text-anchor':'end'},time(end));
+  const minute=60*1000;
+  const [startHour,startMinute]=time(start).split(':').map(Number);
+  const localMidnight=Math.floor(start/minute)*minute-(startHour*60+startMinute)*minute;
+  for(const [layout,maxIntervals] of [['regular',10],['compact',3]]) {
+    const axis=document.createElementNS(ns,'g');
+    axis.setAttribute('class',`time-axis time-axis-${layout}`);
+    axis.setAttribute('fill','var(--muted)');
+    const span=end-start;
+    const steps=[15,30,60,120,180,360,720].map(minutes=>minutes*minute);
+    const step=steps.find(interval=>span<=interval*maxIntervals) ?? steps.at(-1);
+    const ticks=[start];
+    for(let tick=localMidnight+Math.ceil((start-localMidnight)/step)*step;tick<end;tick+=step) {
+      if(tick-start>=step/2 && end-tick>=step/2) ticks.push(tick);
+    }
+    if(end!==start) ticks.push(end);
+    for(const tick of ticks) {
+      const label=document.createElementNS(ns,'text');
+      label.setAttribute('x',x(tick));
+      label.setAttribute('y',255);
+      label.setAttribute('text-anchor',tick===start ? 'start' : tick===end ? 'end' : 'middle');
+      label.textContent=time(tick);
+      axis.append(label);
+    }
+    svg.append(axis);
+  }
   container.append(legend,svg);
   const details=document.createElement('details'); const summary=document.createElement('summary');summary.textContent=detailLabel;details.append(summary);
   const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');

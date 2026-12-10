@@ -107,6 +107,16 @@ const run=s=>vm.runInContext(s,context);
    instant:Date.parse("2025-12-20T10:11:00+01:00")
  }`);
  const trendValues=()=>els.trend.children[2].children[1].children[0].children[1].children.map(row=>row.children.map(cell=>cell.textContent));
+
+ run(`drawTimeChart($('trend'),[
+   {time:Date.parse('2025-12-20T09:00:00+01:00'),group:'P1',value:1},
+   {time:Date.parse('2025-12-20T18:00:00+01:00'),group:'P1',value:2}
+ ],'Padiglione','Presenze')`);
+ const ticks=()=>els.trend.children[1].children.filter(node=>node.tag==='g').map(axis=>axis.children.map(label=>label.textContent));
+ assert.deepEqual(ticks()[0],['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00']);
+ assert.deepEqual(ticks()[1],['09:00','12:00','15:00','18:00']);
+ run(`drawTimeChart($('trend'),[{time:Date.parse('2025-12-20T09:00:00+01:00'),group:'P1',value:1}],'Padiglione','Presenze')`);
+ assert.deepEqual(ticks(),[['09:00'],['09:00']]);
  run('drawTrend()');
  assert.deepEqual(trendValues(),[['10:00','P1','12']]);
  els['trend-group'].value='varco';

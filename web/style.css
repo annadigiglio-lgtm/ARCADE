@@ -150,3 +150,10 @@ button{color:var(--accent-ink)}
 .visit-filters select{max-width:100%}
 .visit-filters button,.contact-filters button{padding:9px 14px}
 .chart-legend{flex-wrap:wrap;gap:8px 18px}
+
+.time-axis{font-size:12px}
+.time-axis-compact{display:none}
+@media(max-width:680px){
+  .time-axis-regular{display:none}
+  .time-axis-compact{display:inline;font-size:19px}
+}
