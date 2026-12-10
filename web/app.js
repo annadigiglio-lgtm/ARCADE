@@ -547,6 +547,31 @@ async function filterContacts(page=0) {
     if(contactRequest===controller) contactRequest=null;
   }
 }
+function drawRenewal(rows) {
+  $('renewal-empty').hidden=rows.length>0;
+  $('renewal').replaceChildren(...rows.map(row=>{
+    const article=document.createElement('article');
+    article.className='renewal-card';
+    const header=document.createElement('div'); header.className='renewal-card-heading';
+    const stand=document.createElement('h3'); stand.textContent=`Stand ${row.codiceStand}`;
+    const status=document.createElement('span'); status.className='badge';
+    status.textContent=row.giaRinnovato ? 'Contratto o preventivo presente' : 'Da valutare';
+    header.append(stand,status);
+    const edition=document.createElement('p'); edition.className='muted'; edition.textContent=`Edizione ${row.edizioneRinnovo}`;
+    const metrics=document.createElement('dl'); metrics.className='renewal-metrics';
+    const price=row.prezzoAreaStimato==null ? 'Non disponibile' : euro.format(row.prezzoAreaStimato);
+    const deadline=row.prelazioneFinoAl ? readableDay.format(new Date(row.prelazioneFinoAl+'T12:00:00Z')) : 'Da confermare';
+    for(const [label,value] of [['Costo stimato dello spazio',price],['Scadenza proposta per la prelazione',deadline]]) {
+      const field=document.createElement('div');
+      const term=document.createElement('dt'); term.textContent=label;
+      const description=document.createElement('dd'); description.textContent=value;
+      field.append(term,description);
+      metrics.append(field);
+    }
+    article.append(header,edition,metrics);
+    return article;
+  }));
+}
 function openContact(row) {
   const collected=new Date(row.raccoltoIl);
   const fields=[
@@ -674,11 +699,7 @@ async function refresh() {
       drawComparison(comparison,edition);
       drawExhibitorOverview(summaries);
       drawContacts(summaries,contacts,unusable,facets);
-      tableRows('renewal',renewal.map(r=>[r.edizioneRinnovo,r.codiceStand,
-        r.prezzoAreaStimato==null?'Non disponibile':euro.format(r.prezzoAreaStimato),
-        r.prelazioneFinoAl ? new Date(`${r.prelazioneFinoAl}T12:00:00+01:00`).toLocaleDateString('it-IT',{timeZone:'Europe/Rome'}) : 'Da confermare',
-        r.giaRinnovato?'Contratto o preventivo già presente':'Da valutare']));
-      $('renewal-empty').hidden=renewal.length>0;
+      drawRenewal(renewal);
       exhibitorVisits=rows;
       const days=[...new Set(rows.map(row=>row.giorno))].sort();
       const daySelect=$('visit-day');

@@ -113,11 +113,11 @@
         </section>
         <section class="exhibitor-panel exhibitor-comparison" aria-labelledby="comparison-heading">
           <h2 id="comparison-heading">Confronto tra edizioni</h2>
-          <p class="muted">Una riga per stand con contratto firmato. Il trattino indica un dato non rilevato.</p>
+          <p class="muted">Le visite allo stand e gli ingressi al padiglione sono totali per l&rsquo;intera edizione. Il trattino indica un dato non rilevato.</p>
           <p id="comparison-empty" class="muted" hidden>Nessun contratto firmato disponibile per il confronto.</p>
           <div id="comparison-table" class="table-wrap" hidden>
             <table aria-labelledby="comparison-heading">
-              <thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie</th><th scope="col">Costo IVA esclusa</th><th scope="col">Visite stand</th><th scope="col">Contatti raccolti</th><th scope="col">Ingressi al padiglione</th></tr></thead>
+              <thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie</th><th scope="col">Costo IVA esclusa</th><th scope="col">Visite totali allo stand</th><th scope="col">Contatti raccolti</th><th scope="col">Ingressi totali al padiglione</th></tr></thead>
               <tbody id="comparison"></tbody>
             </table>
           </div>
@@ -182,9 +182,12 @@
             <dl id="contact-details" class="contact-details"></dl>
           </dialog>
         </section>
-        <h2>Valuta la prossima edizione</h2><p class="muted">Stima indicativa per lo stesso stand nell'edizione successiva all'ultimo contratto firmato. Solo area e posizione, prima di sconti e senza extra. Prezzi e prelazione sono proposte da confermare: questa pagina non prenota e non conclude contratti.</p>
-        <p id="renewal-empty" hidden>Nessuna stima disponibile: potrebbe mancare il listino dell'edizione successiva.</p>
-        <div class="table-wrap"><table><thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Area stimata</th><th scope="col">Prelazione proposta</th><th scope="col">Stato</th></tr></thead><tbody id="renewal"></tbody></table></div>
+        <section class="exhibitor-panel" aria-labelledby="renewal-heading">
+          <h2 id="renewal-heading">Valuta la prossima edizione</h2>
+          <p class="muted">Stima per lo stesso stand, basata su area e posizione prima di sconti ed extra. Prezzo e prelazione sono da confermare.</p>
+          <p id="renewal-empty" class="muted" hidden>Nessuna stima disponibile per l&rsquo;edizione successiva.</p>
+          <div id="renewal" class="renewal-grid"></div>
+        </section>
       </section>
     </section>
   </main><footer>ARCADE Milano · Laboratorio Integrato</footer>

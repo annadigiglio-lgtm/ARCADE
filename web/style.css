@@ -88,3 +88,15 @@
 .exhibitor-comparison .current-edition td:first-child{color:var(--accent);font-weight:700}
 .exhibitor-comparison thead th{background:var(--surface)}
 #exhibitor-trend-heading{margin-bottom:0}
+
+.renewal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.renewal-grid:empty{display:none}
+.renewal-card{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.renewal-card-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.renewal-card-heading h3,.renewal-card>p{margin:0}
+.renewal-card-heading .badge{max-width:none}
+.renewal-card>p{margin-top:4px;font-size:13px}
+.renewal-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 24px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.renewal-metrics dt{color:var(--muted);font-size:13px;line-height:1.55}
+.renewal-metrics dd{margin:6px 0 0;overflow-wrap:anywhere;font-weight:650}
+.renewal-metrics>div:first-child dd{color:var(--accent);font-size:clamp(20px,2.4vw,27px);font-variant-numeric:tabular-nums}
