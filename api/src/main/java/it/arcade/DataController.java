@@ -48,9 +48,27 @@ class DataController {
     @GetMapping("/affluenza/padiglioni") List<Map<String,Object>> presenze(@RequestParam(required=false) OffsetDateTime istante) { return at("presenze_al",istante); }
     @GetMapping("/affluenza/andamento") List<Map<String,Object>> andamento(@RequestParam(required=false) OffsetDateTime istante) { return at("andamento_al",istante); }
     @GetMapping("/affluenza/ingressi") List<Map<String,Object>> ingressi(@RequestParam(required=false) OffsetDateTime istante) { return at("ingressi_al",istante); }
+    @GetMapping("/affluenza/ingressi-varchi")
+    List<Map<String,Object>> ingressiVarchi(@RequestParam(required=false) OffsetDateTime istante,
+            @RequestParam(defaultValue="false") boolean cinqueMinuti) {
+        var instant=affluenzaInstant(istante);
+        var start=instant.atZoneSameInstant(ROME).toLocalDate().atStartOfDay(ROME).toOffsetDateTime();
+        return db.query("""
+            SELECT CASE WHEN ? THEN date_bin(INTERVAL '5 minutes', i.rilevato_il, TIMESTAMPTZ '2000-01-01 00:00:00+00')
+                   ELSE date_trunc('hour', i.rilevato_il, 'Europe/Rome') END AS ora,
+                   v.padiglione, v.codice AS codice_varco, count(i.rilevato_il) AS ingressi,
+                   coalesce(sum(i.persone), 0) AS persone
+            FROM arcade.varco v
+            LEFT JOIN arcade.v_ingresso i ON i.codice_varco = v.codice
+                AND i.rilevato_il >= ? AND i.rilevato_il <= ?
+            GROUP BY 1, 2, 3
+            ORDER BY 1, 2, 3
+            """,ROW,cinqueMinuti,start,instant);
+    }
     @GetMapping("/affluenza/passaggi")
     List<Map<String,Object>> passaggi(@RequestParam OffsetDateTime ora, @RequestParam OffsetDateTime istante,
-            @RequestParam(required=false) String padiglione, @RequestParam(defaultValue="0") int page) {
+            @RequestParam(required=false) String padiglione, @RequestParam(required=false) String varco,
+            @RequestParam(defaultValue="0") int page) {
         var hour=ora.atZoneSameInstant(ROME);
         if(page<0 || hour.getMinute()!=0 || hour.getSecond()!=0 || hour.getNano()!=0
                 || !hour.toLocalDate().equals(istante.atZoneSameInstant(ROME).toLocalDate()) || ora.isAfter(istante))
@@ -65,6 +83,10 @@ class DataController {
             sql+=" AND padiglione = ?";
             parameters.add(padiglione);
         }
+        if(varco!=null) {
+            sql+=" AND codice_varco = ?";
+            parameters.add(varco);
+        }
         parameters.add(50L*page);
         return db.query(sql+" ORDER BY rilevato_il, id LIMIT 51 OFFSET ?",ROW,parameters.toArray());
     }
@@ -74,11 +96,14 @@ class DataController {
         return rows.getFirst();
     }
     private List<Map<String,Object>> at(String function, OffsetDateTime requested) {
+        return db.query("SELECT * FROM arcade."+function+"(?)",ROW,affluenzaInstant(requested));
+    }
+    private OffsetDateTime affluenzaInstant(OffsetDateTime requested) {
         var instant=requested!=null ? requested : demoInstant==null ? now() : demoInstant;
         if(requested!=null && (requested.getYear()<2024 || requested.getYear()>2026)
                 && !requested.atZoneSameInstant(ROME).toLocalDate().equals(LocalDate.now(ROME)))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Istante demo fuori dalle edizioni disponibili");
-        return db.query("SELECT * FROM arcade."+function+"(?)",ROW,instant);
+        return instant;
     }
     @GetMapping("/espositore/me/visite")
     List<Map<String,Object>> visite(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione) {

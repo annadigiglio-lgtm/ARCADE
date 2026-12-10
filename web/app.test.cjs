@@ -8,12 +8,12 @@ assert.equal(new Set(ids).size,ids.length,'HTML ids must be unique');
 function element(tag='div') {
  return {tag,children:[],textContent:'',value:'',hidden:false,disabled:false,style:{},listeners:{},
  append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},
- setAttribute(){},focus(){},addEventListener(name,fn){this.listeners[name]=fn;}};
+ setAttribute(){},focus(){},showModal(){},close(){},addEventListener(name,fn){this.listeners[name]=fn;}};
 }
 const els=Object.fromEntries(ids.map(id=>[id,element()]));
 els['demo-time'].value='11:55'; els.edition.value='2025';
 let scheduled;
-const context={Intl,Date,URLSearchParams,AbortController,AbortSignal,console,
+const context={Option:function(text,value){this.textContent=text;this.value=value;},Intl,Date,URLSearchParams,AbortController,AbortSignal,console,
  setTimeout(fn){scheduled=fn;return 1;},clearTimeout(){scheduled=null;},
  document:{getElementById(id){assert.ok(els[id],`Unknown HTML id ${id}`);return els[id];},createElement:element,createElementNS:(_,tag)=>element(tag)},
  fetch:async path=>({ok:true,status:200,json:async()=>path.includes('/giornata')?{visitatori:0,ingressi:0,piccoPresenti:0}:[]})};
@@ -30,10 +30,59 @@ const run=s=>vm.runInContext(s,context);
  assert.equal(els.contacts.children[0].children[3].textContent,'\u2014');
  els['demo-time'].value='25:00';assert.throws(()=>run('selectedDemoTime()'));
  els['demo-time'].value='18:55';
- run('session={ruolo:"STAFF",accessToken:"test"}; demoTime="18:55";demoRunning=true');
+ run('session={ruolo:"STAFF",accessToken:"test"}; historicalDay={giorno:"2025-12-20",apertura:"09:00",chiusura:"19:00",offset:"+01:00"}; historicalDays=new Map();demoTime="18:55";demoRunning=true');
  await run('refresh()');assert.equal(typeof scheduled,'function');
  await scheduled(); // advances to 19:00, then stops
  assert.equal(run('demoTime'),'19:00');assert.equal(run('demoRunning'),false);
+ // The graph uses occupancy for pavilions and valid reads for gates.
+ run(`trendData={
+   pavilions:[{istante:"2025-12-20T10:00:00+01:00",padiglione:"P1",presenti:12}],
+   gates:[
+     {ora:"2025-12-20T10:00:00+01:00",codiceVarco:"P1-Nord",ingressi:3},
+     {ora:"2025-12-20T10:10:00+01:00",codiceVarco:"P1-Sud",ingressi:2},
+     {ora:null,codiceVarco:"P2-Ovest",ingressi:0}
+   ],
+   instant:Date.parse("2025-12-20T10:11:00+01:00")
+ }`);
+ const trendValues=()=>els.trend.children[2].children[1].children[1].children.map(row=>row.children.map(cell=>cell.textContent));
+ run('drawTrend()');
+ assert.deepEqual(trendValues(),[['10:00','P1','12']]);
+ els['trend-group'].value='varco';
+ els['trend-group'].listeners.change();
+ assert.deepEqual(trendValues().slice(0,4),[
+   ['10:00','P1 Nord','3'],['10:00','P1 Sud','0'],['10:00','P2 Ovest','0'],['10:05','P1 Nord','0']
+ ]);
+ assert.deepEqual(trendValues().slice(-2),[['10:10','P1 Sud','2'],['10:10','P2 Ovest','0']]);
+ // The same hourly traffic can be grouped by pavilion or gate.
+ let detailUrl;
+ context.fetch=async path=>{
+   detailUrl=new URL(path,'http://localhost');
+   return {ok:true,status:200,json:async()=>[]};
+ };
+ run(`hourlyData={
+   pavilions:[{padiglione:"P1",nomePadiglione:"Console"}],
+   instant:Date.parse("2025-12-20T10:30:00+01:00"),
+   entries:[
+     {ora:"2025-12-20T10:00:00+01:00",padiglione:"P1",codiceVarco:"P1-Nord",ingressi:2,persone:5},
+     {ora:"2025-12-20T10:00:00+01:00",padiglione:"P1",codiceVarco:"P1-Sud",ingressi:3,persone:4},
+     {ora:null,padiglione:"P1",codiceVarco:"P1-Est",ingressi:0,persone:0}
+   ]
+ }`);
+ const hourlyValues=()=>els.entries.children[0].children.slice(1).map(cell=>cell.children[0]?.textContent ?? cell.textContent);
+ els['hourly-metric'].value='ingressi';
+ run('drawHourly()');
+ assert.deepEqual(hourlyValues(),['5','5']);
+ els.entries.children[0].children[1].children[0].listeners.click();
+ assert.equal(detailUrl.searchParams.get('padiglione'),'P1');
+ els['hourly-group'].value='varco';
+ els['hourly-metric'].value='persone';
+ els['hourly-group'].listeners.change();
+ assert.deepEqual(hourlyValues(),['0','5','4','9']);
+ els.entries.children[0].children[2].children[0].listeners.click();
+ assert.equal(detailUrl.searchParams.get('varco'),'P1-Nord');
+ assert.equal(detailUrl.searchParams.has('padiglione'),false);
+ els.entries.children[0].children[4].children[0].listeners.click();
+ assert.equal(detailUrl.searchParams.has('varco'),false);
  run('logout()');assert.equal(els.contacts.children.length,0);assert.equal(els.renewal.children.length,0);
  // Multiple summaries keep missing measurements distinct from a measured zero.
  context.fetch=async path=>({ok:true,status:200,json:async()=>{

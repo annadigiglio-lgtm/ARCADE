@@ -38,9 +38,27 @@
           <p id="summary-period" class="muted"></p>
           <p class="muted">Il riepilogo usa le letture ai varchi dei padiglioni: P1 Nord e Sud, P2 Ovest e P3 Est. La biglietteria registra le vendite separatamente. Le presenze sono stimate dai passaggi, perch&eacute; i varchi non registrano le uscite.</p>
           <div id="summary" class="cards compact"></div>
-        </section><h2>Andamento delle presenze</h2><p class="muted">Dall’apertura all’istante mostrato, ogni cinque minuti.</p><div id="trend" class="chart-panel"></div><section aria-labelledby="hourly-heading">
+        </section><section aria-labelledby="trend-heading">
           <div class="section-heading hourly-heading">
-            <h2 id="hourly-heading">Traffico ai varchi per fascia oraria</h2>
+            <h2 id="trend-heading">Andamento delle presenze</h2>
+            <label for="trend-group">Raggruppa
+              <select id="trend-group">
+                <option value="padiglione">Per padiglione</option>
+                <option value="varco">Per varco</option>
+              </select>
+            </label>
+          </div>
+          <p id="trend-help" class="muted" aria-live="polite"></p>
+          <div id="trend" class="chart-panel"></div>
+        </section><section aria-labelledby="hourly-heading">
+          <div class="section-heading hourly-heading">
+            <h2 id="hourly-heading">Traffico per fascia oraria</h2>
+            <label for="hourly-group">Raggruppa
+              <select id="hourly-group">
+                <option value="padiglione">Per padiglione</option>
+                <option value="varco">Per varco</option>
+              </select>
+            </label>
             <label for="hourly-metric">Mostra
               <select id="hourly-metric">
                 <option value="ingressi">Passaggi</option>

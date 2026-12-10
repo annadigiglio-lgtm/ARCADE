@@ -28,6 +28,7 @@ let historicalDay = null;
 let demoTime = null;
 let demoRunning = false;
 let hourlyData = null;
+let trendData = null;
 let passageDetail = null;
 let passagesRequest = null;
 function stopDemo() { demoRunning=false; $('demo-play').textContent='Riproduci la giornata'; }
@@ -145,23 +146,31 @@ function drawHourly() {
   if(!hourlyData) return;
   const {entries,pavilions,instant}=hourlyData;
   const metric=$('hourly-metric').value;
+  const byGate=$('hourly-group').value==='varco';
+  const columns=byGate
+    ? [...new Set(entries.map(row=>row.codiceVarco))].sort().map(gate=>({key:gate,label:gate.replace('-', ' ')}))
+    : pavilions.map(row=>({key:row.padiglione,label:`${row.padiglione} · ${row.nomePadiglione}`}));
+  const hasEntries=entries.some(row=>row.ora!=null);
   $('hourly-help').textContent=metric==='ingressi'
     ? 'Ogni lettura valida conta un passaggio. Per esempio, un biglietto famiglia da quattro persone vale un passaggio. Seleziona un numero per vedere le letture.'
     : 'Un biglietto famiglia da quattro persone conta quattro persone a ogni lettura. Chi passa più volte può essere contato più volte. Seleziona un numero per vedere le letture.';
-  $('hourly-empty').hidden=entries.length>0;
-  $('hourly-table').hidden=!entries.length;
+  $('hourly-empty').hidden=hasEntries;
+  $('hourly-table').hidden=!hasEntries;
 
   const header=document.createElement('tr');
-  for(const label of ['Fascia oraria',...pavilions.map(row=>`${row.padiglione} · ${row.nomePadiglione}`),'Totale']) {
+  for(const label of ['Fascia oraria',...columns.map(column=>column.label),'Totale']) {
     const th=document.createElement('th'); th.scope='col'; th.textContent=label; header.append(th);
   }
   $('entries-head').replaceChildren(header);
 
   const hours=new Map();
   for(const row of entries) {
+    if(row.ora==null) continue;
     const start=Date.parse(row.ora);
     if(!hours.has(start)) hours.set(start,new Map());
-    hours.get(start).set(row.padiglione,Number(row[metric]));
+    const key=byGate ? row.codiceVarco : row.padiglione;
+    const counts=hours.get(start);
+    counts.set(key,(counts.get(key) ?? 0)+Number(row[metric]));
   }
   $('entries').replaceChildren(...Array.from(hours,([start,counts])=>{
     const tr=document.createElement('tr');
@@ -174,17 +183,18 @@ function drawHourly() {
       const note=document.createElement('small'); note.textContent='Fascia parziale'; label.append(note);
     }
     tr.append(label);
-    const values=pavilions.map(row=>counts.get(row.padiglione) ?? 0);
+    const values=columns.map(column=>counts.get(column.key) ?? 0);
     const totals=[...values,values.reduce((sum,count)=>sum+count,0)];
     for(const [index,value] of totals.entries()) {
       const td=document.createElement('td');
-      const pavilion=pavilions[index]?.padiglione;
+      const column=columns[index];
       const formatted=hourlyNumber.format(value);
       if(value>0) {
         const button=document.createElement('button');
         button.type='button'; button.className='hourly-count'; button.textContent=formatted;
-        button.setAttribute('aria-label',`Dettaglio ${pavilion ?? 'di tutti i padiglioni'}, ${interval}, ${formatted} ${metric==='ingressi' ? 'passaggi' : 'persone nei passaggi'}`);
-        button.addEventListener('click',()=>openPassages({start,instant,pavilion,interval}));
+        button.setAttribute('aria-label',`Dettaglio ${column?.label ?? 'di tutti i padiglioni'}, ${interval}, ${formatted} ${metric==='ingressi' ? 'passaggi' : 'persone nei passaggi'}`);
+        const filter=column ? {[byGate ? 'varco' : 'padiglione']:column.key} : {};
+        button.addEventListener('click',()=>openPassages({start,instant,filter,interval,label:column?.label}));
         td.append(button);
       } else {
         td.textContent=formatted;
@@ -197,7 +207,7 @@ function drawHourly() {
 function openPassages(detail) {
   clearTimeout(timer);
   passageDetail=detail;
-  $('passages-period').textContent=`${readableDay.format(detail.start)} · ${detail.interval} · ${detail.pavilion ?? 'Tutti i padiglioni'}`;
+  $('passages-period').textContent=`${readableDay.format(detail.start)} · ${detail.interval} · ${detail.label ?? 'Tutti i padiglioni'}`;
   $('passages-dialog').showModal();
   loadPassages(0);
 }
@@ -208,7 +218,7 @@ async function loadPassages(page) {
   const controller=new AbortController();
   passagesRequest=controller;
   const query=new URLSearchParams({ora:new Date(detail.start).toISOString(),istante:new Date(detail.instant).toISOString(),page});
-  if(detail.pavilion) query.set('padiglione',detail.pavilion);
+  for(const [key,value] of Object.entries(detail.filter)) query.set(key,value);
   $('passages-prev').disabled=true;
   $('passages-next').disabled=true;
   $('passages-status').textContent='Caricamento…';
@@ -231,17 +241,43 @@ async function loadPassages(page) {
     $('passages-next').disabled=detail.page===undefined;
   }
 }
-function drawTrend(rows) {
+function drawTrend() {
+  if(!trendData) return;
+  const byGate=$('trend-group').value==='varco';
+  const {pavilions,gates,instant}=trendData;
+  const groupLabel=byGate ? 'Varco' : 'Padiglione';
+  const valueLabel=byGate ? 'Passaggi' : 'Presenze stimate';
+  $('trend-help').textContent=byGate
+    ? 'Letture valide dei biglietti per varco, in fasce di cinque minuti. L’ultima fascia conta le letture fino all’orario mostrato.'
+    : 'Presenze stimate per padiglione, dall’apertura all’istante mostrato, ogni cinque minuti.';
+  let rows=pavilions.map(row=>({time:Date.parse(row.istante),group:row.padiglione,value:row.presenti}));
+  if(byGate) {
+    const gateNames=[...new Set(gates.map(row=>row.codiceVarco))].sort();
+    const counts=new Map();
+    for(const row of gates) {
+      if(row.ora==null) continue;
+      const time=Date.parse(row.ora);
+      if(!counts.has(time)) counts.set(time,new Map());
+      counts.get(time).set(row.codiceVarco,row.ingressi);
+    }
+    const step=5*60*1000;
+    rows=[];
+    for(let time=Math.min(...counts.keys());time<=instant;time+=step) {
+      for(const gate of gateNames) {
+        rows.push({time,group:gate.replace('-', ' '),value:counts.get(time)?.get(gate) ?? 0});
+      }
+    }
+  }
   const container=$('trend'); container.replaceChildren();
   if(!rows.length) { container.textContent='Nessun dato di andamento disponibile.'; return; }
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 800 280'); svg.setAttribute('role','img');
-  svg.setAttribute('aria-label','Andamento delle presenze stimate per padiglione');
-  const start=Math.min(...rows.map(r=>Date.parse(r.istante)));
-  const end=Math.max(...rows.map(r=>Date.parse(r.istante)));
-  const max=Math.max(1,...rows.map(r=>r.presenti));
-  const x=value=>65+(Date.parse(value)-start)/Math.max(1,end-start)*710;
+  svg.setAttribute('aria-label',`${valueLabel} per ${groupLabel.toLowerCase()}`);
+  const start=Math.min(...rows.map(r=>r.time));
+  const end=Math.max(...rows.map(r=>r.time));
+  const max=Math.max(1,...rows.map(r=>r.value));
+  const x=value=>65+(value-start)/Math.max(1,end-start)*710;
   const y=value=>225-value/max*200;
   const element=(name,attrs,text)=>{const el=document.createElementNS(ns,name);for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);if(text!=null) el.textContent=text;svg.append(el);return el;};
   for(const fraction of [0,.5,1]) {
@@ -249,13 +285,13 @@ function drawTrend(rows) {
     element('text',{x:55,y:y(max*fraction)+5,'text-anchor':'end',fill:'#b0b8ae','font-size':12},number.format(Math.round(max*fraction)));
   }
   const legend=document.createElement('div');legend.className='chart-legend';
-  const colors=['#d2ff5a','#86cfff','#ffb38a'];
-  [...new Set(rows.map(r=>r.padiglione))].sort().forEach((pavilion,index)=>{
-    const points=rows.filter(r=>r.padiglione===pavilion).sort((a,b)=>Date.parse(a.istante)-Date.parse(b.istante));
+  const colors=['#d2ff5a','#86cfff','#ffb38a','#e7a9ff'];
+  [...new Set(rows.map(r=>r.group))].sort().forEach((group,index)=>{
+    const points=rows.filter(r=>r.group===group).sort((a,b)=>a.time-b.time);
     const color=colors[index%colors.length];
-    element('polyline',{points:points.map(r=>`${x(r.istante)},${y(r.presenti)}`).join(' '),fill:'none',stroke:color,'stroke-width':3,'stroke-linejoin':'round'});
-    if(points.length===1) element('circle',{cx:x(points[0].istante),cy:y(points[0].presenti),r:4,fill:color});
-    const label=document.createElement('span');label.style.color=color;label.textContent=pavilion;legend.append(label);
+    element('polyline',{points:points.map(r=>`${x(r.time)},${y(r.value)}`).join(' '),fill:'none',stroke:color,'stroke-width':3,'stroke-linejoin':'round'});
+    if(points.length===1) element('circle',{cx:x(points[0].time),cy:y(points[0].value),r:4,fill:color});
+    const label=document.createElement('span');label.style.color=color;label.textContent=group;legend.append(label);
   });
   const time=value=>new Date(value).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
   element('text',{x:65,y:255,fill:'#b0b8ae','font-size':12},time(start));
@@ -263,16 +299,17 @@ function drawTrend(rows) {
   container.append(legend,svg);
   const details=document.createElement('details'); const summary=document.createElement('summary');summary.textContent='Leggi i dati del grafico';details.append(summary);
   const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');
-  for(const title of ['Ora','Padiglione','Presenze']) { const th=document.createElement('th');th.scope='col';th.textContent=title;tr.append(th); }head.append(tr);table.append(head);
+  for(const title of ['Ora italiana',groupLabel,valueLabel]) { const th=document.createElement('th');th.scope='col';th.textContent=title;tr.append(th); }head.append(tr);table.append(head);
   const body=document.createElement('tbody');
-  rows.forEach(row=>{const tr=document.createElement('tr');[time(row.istante),row.padiglione,number.format(row.presenti)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});body.append(tr);});
+  rows.forEach(row=>{const tr=document.createElement('tr');[time(row.time),row.group,number.format(row.value)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});body.append(tr);});
   table.append(body);details.append(table);container.append(details);
 }
 function logout() {
   passagesRequest?.abort(); passagesRequest=null; passageDetail=null;
   $('passages-dialog').close();
   $('passages-rows').replaceChildren();
-  hourlyData=null; $('hourly-metric').value='ingressi';
+  trendData=null; $('trend-group').value='padiglione';
+  hourlyData=null; $('hourly-metric').value='ingressi'; $('hourly-group').value='padiglione';
   stopDemo(); historicalDays=null; historicalDay=null; demoTime=null; contactsPage=0; clearPrivateData();
   $('staff-day').replaceChildren(new Option('Oggi',''));
   $('historical-controls').hidden=true;
@@ -291,6 +328,7 @@ async function refresh() {
   const controller=new AbortController(); pending=controller;
   const currentSession=session;
   $('refresh').disabled=true; message('');
+  trendData=null;
   // Remove previous values so errors cannot leave old data looking current.
   $('pavilions').replaceChildren(); $('summary').replaceChildren(); $('visits').replaceChildren(); $('trend').replaceChildren(); $('entries').replaceChildren(); $('empty').hidden=true;
   $('timestamp').textContent='Caricamento…';
@@ -313,7 +351,10 @@ async function refresh() {
         : (await api('/affluenza/adesso',{},controller.signal)).istante;
       if(session!==currentSession || pending!==controller) return;
       const suffix=`?istante=${encodeURIComponent(instant)}`;
-      const [rows,summary,trend,entries]=await Promise.all(['padiglioni','giornata','andamento','ingressi'].map(endpoint=>api(`/affluenza/${endpoint}${suffix}`,{},controller.signal)));
+      const [rows,summary,trend,entries,gateTrend]=await Promise.all([
+        ...['padiglioni','giornata','andamento','ingressi-varchi'].map(endpoint=>api(`/affluenza/${endpoint}${suffix}`,{},controller.signal)),
+        api(`/affluenza/ingressi-varchi${suffix}&cinqueMinuti=true`,{},controller.signal)
+      ]);
       if(session!==currentSession || pending!==controller) return;
       const shown=new Date(instant);
       $('staff-timestamp').textContent=`${day ? 'Storico' : 'Oggi'} · ${readableDay.format(shown)} · ore ${romeTime.format(shown)}${demoRunning ? ' · Riproduzione in corso' : ''}`;
@@ -333,7 +374,8 @@ async function refresh() {
           'Massimo numero stimato di persone presenti nello stesso momento nei tre padiglioni insieme. La stima viene calcolata ogni 5 minuti.'
           +(summary.piccoIstante ? ` Picco alle ${romeTime.format(new Date(summary.piccoIstante))}.` : ''))
       );
-      drawTrend(trend);
+      trendData={pavilions:trend,gates:gateTrend,instant:shown.getTime()};
+      drawTrend();
       hourlyData={entries,pavilions:rows,instant:shown.getTime()};
       drawHourly();
     } else {
@@ -410,6 +452,8 @@ $('login-form').addEventListener('submit',async event=>{
 $('logout').addEventListener('click',logout);
 $('refresh').addEventListener('click',refresh);
 $('hourly-metric').addEventListener('change',drawHourly);
+$('hourly-group').addEventListener('change',drawHourly);
+$('trend-group').addEventListener('change',drawTrend);
 $('passages-prev').addEventListener('click',()=>loadPassages(passageDetail.page-1));
 $('passages-next').addEventListener('click',()=>loadPassages(passageDetail.page+1));
 $('passages-dialog').addEventListener('close',()=>{
