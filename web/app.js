@@ -134,6 +134,7 @@ function clearPrivateData() {
   unusableContacts=[];
   contactFacets=[];
   $('contact-type').value='all';
+  $('contact-clear').disabled=true;
   for(const id of ['contact-stand','contact-age','contact-interest']) $(id).replaceChildren();
   $('contacts-filter-help').hidden=true;
   $('contact-filters').hidden=true;
@@ -401,7 +402,7 @@ function drawExhibitorVisits() {
     return;
   }
   $('visit-status').hidden=true;
-  const total=!selectedStand && $('visit-group').value==='total';
+  const total=!$('visit-group').disabled && !selectedStand && $('visit-group').value==='total';
   const stands=total ? ['Tutti gli stand'] : [...new Set(rows.map(row=>row.codiceStand))].sort();
   const hourMs=60*60*1000;
   const hourOfDay=time=>Number(romeTime.format(time).slice(0,2));
@@ -453,13 +454,22 @@ function readVisits(edition,filters,signal) {
   for(const [key,value] of Object.entries(filters)) if(value) params.set(key,value);
   return api('/espositore/me/visite?'+params,{},signal);
 }
+function updateVisitControls() {
+  const stand=$('visit-stand');
+  const multipleStands=stand.children.length>2;
+  const showGrouping=multipleStands && !stand.value;
+  $('visit-stand-filter').hidden=!multipleStands;
+  stand.disabled=!multipleStands;
+  $('visit-group-filter').hidden=!showGrouping;
+  $('visit-group').disabled=!showGrouping;
+  $('visit-clear').disabled=!($('visit-day').value || stand.value);
+}
 async function applyVisitFilters() {
   visitsRequest?.abort();
   visitsRequest=null;
   const giorno=$('visit-day').value;
   const codiceStand=$('visit-stand').value;
-  $('visit-group').disabled=Boolean(codiceStand);
-  $('visit-clear').disabled=!(giorno || codiceStand);
+  updateVisitControls();
   if(!giorno && !codiceStand) {
     visibleVisits=exhibitorVisits;
     drawExhibitorVisits();
@@ -521,7 +531,9 @@ function updateContactFacets() {
     select.value=values.includes(previous) ? previous : '';
     select.disabled=type==='unusable' || values.length===0;
   }
-  $('contacts-filter-help').hidden=type!=='unusable' && !(type==='all' && ($('contact-age').value || $('contact-interest').value));
+  const hasDemographicFilter=Boolean($('contact-age').value || $('contact-interest').value);
+  $('contact-clear').disabled=!(type!=='all' || stand || hasDemographicFilter);
+  $('contacts-filter-help').hidden=type!=='unusable' && !(type==='all' && hasDemographicFilter);
 }
 function drawUnusableContacts() {
   const type=$('contact-type').value;
@@ -770,8 +782,7 @@ async function refresh() {
       if(days.length) {
         daySelect.value=edition===previousEdition && (!previousDay || days.includes(previousDay)) ? previousDay : days[0];
         standSelect.value=edition===previousEdition && stands.includes(previousStand) ? previousStand : '';
-        $('visit-group').disabled=Boolean(standSelect.value);
-        $('visit-clear').disabled=!(daySelect.value || standSelect.value);
+        updateVisitControls();
         visibleVisits=exhibitorVisits.filter(row=>(!daySelect.value || row.giorno===daySelect.value)
           && (!standSelect.value || row.codiceStand===standSelect.value));
         drawExhibitorVisits();
@@ -840,6 +851,11 @@ $('contact-dialog').addEventListener('close',()=>$('contact-details').replaceChi
 for(const id of ['contact-type','contact-stand','contact-age','contact-interest']) {
   $(id).addEventListener('change',()=>filterContacts());
 }
+$('contact-clear').addEventListener('click',()=>{
+  $('contact-type').value='all';
+  for(const id of ['contact-stand','contact-age','contact-interest']) $(id).value='';
+  return filterContacts();
+});
 for(const id of ['contacts-prev','contacts-next']) {
   $(id).addEventListener('click',()=>{
     $('contact-type').focus({preventScroll:true});

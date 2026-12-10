@@ -127,8 +127,8 @@
           <h2 id="exhibitor-trend-heading">Andamento delle visite</h2>
           <div class="visit-filters">
             <label for="visit-day">Giornata <select id="visit-day"></select></label>
-            <label for="visit-stand">Stand <select id="visit-stand"></select></label>
-            <label for="visit-group">Raggruppa
+            <label id="visit-stand-filter" for="visit-stand" hidden>Stand <select id="visit-stand"></select></label>
+            <label id="visit-group-filter" for="visit-group" hidden>Raggruppa
               <select id="visit-group">
                 <option value="stand">Per stand</option>
                 <option value="total">Totale stand</option>
@@ -160,6 +160,7 @@
             <label for="contact-stand">Stand <select id="contact-stand"></select></label>
             <label for="contact-age">Fascia d&rsquo;et&agrave; <select id="contact-age"></select></label>
             <label for="contact-interest">Interesse <select id="contact-interest"></select></label>
+            <button type="button" class="secondary" id="contact-clear" disabled>Azzera filtri</button>
             <p id="contacts-filter-help" class="muted" hidden>Fascia d&rsquo;et&agrave; e interesse si applicano solo ai contatti utilizzabili.</p>
           </div>
           <section id="contact-finder" class="contact-list-section" aria-labelledby="usable-heading" hidden>

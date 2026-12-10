@@ -58,7 +58,7 @@
   .contact-email{grid-column:1/-1}
 }
 
-.contact-filters{display:flex;flex-wrap:wrap;gap:12px 20px;margin:20px 0}
+.contact-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin:20px 0}
 .contact-filters label{display:grid;gap:6px;min-width:min(100%,170px);max-width:100%}
 .contact-filters select{max-width:100%}
 .contact-filters option,.contact-filters select{overflow:hidden;text-overflow:ellipsis}
@@ -148,5 +148,5 @@ button{color:var(--accent-ink)}
 .visit-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px}
 .visit-filters label{display:grid;gap:6px;max-width:100%}
 .visit-filters select{max-width:100%}
-.visit-filters button{padding:9px 14px}
+.visit-filters button,.contact-filters button{padding:9px 14px}
 .chart-legend{flex-wrap:wrap;gap:8px 18px}
