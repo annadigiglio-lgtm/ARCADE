@@ -217,10 +217,10 @@ button{color:var(--accent-ink)}
 #workspace{overflow-anchor:none}
 #workspace :is(h2,fieldset)[id]{scroll-margin-top:76px}
 @media(min-width:1320px){
-  main:has(#workspace:not([hidden])){max-width:1512px;padding-inline:32px 260px}
+  main:has(#workspace:not([hidden])){max-width:1512px;padding-inline:260px 32px}
   .section-nav-docked{position:relative;top:auto;height:var(--section-nav-height)}
   .section-nav-docked details{
-    position:fixed;inset-block-start:18px;inset-inline-end:max(16px,calc((100% - 1512px)/2 + 16px));width:228px
+    position:fixed;inset-block-start:18px;inset-inline-start:max(16px,calc((100% - 1512px)/2 + 16px));width:228px
   }
   .section-nav-docked summary{width:100%;justify-content:space-between}
   .section-nav-docked .section-menu-links{max-height:calc(100dvh - 92px);padding:8px}
