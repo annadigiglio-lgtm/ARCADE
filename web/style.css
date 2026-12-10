@@ -111,10 +111,11 @@
   --accent:#abc3df;
   --accent-ink:#182431;
   --warm:#ecc58d;
+  --violet:#a07bff;
 }
 body{
   background:
-    radial-gradient(800px 460px at 85% 0,rgba(132,157,191,.13),transparent 72%),
+    radial-gradient(800px 460px at 85% 0,color-mix(in srgb,var(--violet) 16%,transparent),transparent 72%),
     radial-gradient(620px 420px at 0 0,rgba(211,162,100,.07),transparent 68%),
     var(--bg);
 }
@@ -134,7 +135,9 @@ button{color:var(--accent-ink)}
   box-shadow:0 12px 30px -24px rgba(0,0,0,.7);
 }
 .exhibitor-overview{
-  background:linear-gradient(120deg,#282e37,#22262e 68%);
+  background:
+    radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--violet) 13%,transparent),transparent 66%),
+    linear-gradient(120deg,#282e37,#22262e 68%);
 }
 .exhibitor-metrics dd:not(.exhibitor-metric-note),.visit-highlights dd,.renewal-metrics>div:first-child dd{
   color:var(--ink);
