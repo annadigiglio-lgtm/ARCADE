@@ -217,12 +217,14 @@ button{color:var(--accent-ink)}
 #workspace :is(h2,fieldset)[id]{scroll-margin-top:76px}
 @media(min-width:1320px){
   main:has(#workspace:not([hidden])){max-width:1512px;padding-inline:16px 32px}
-  #workspace{display:grid;grid-template-columns:228px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px}
-  #workspace>.page-heading{grid-area:1/2}
-  #workspace>#timestamp{grid-area:2/2}
-  #staff,#exhibitor{grid-area:3/2}
-  #workspace>.section-nav{grid-area:1/1/4;align-self:start;top:18px;width:100%;margin:0}
-  .section-nav summary{width:100%;justify-content:space-between}
+  #workspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 60px auto 1fr}
+  #workspace:has(#section-menu[open]){grid-template-columns:228px minmax(0,1fr);column-gap:16px}
+  #workspace>.page-heading{grid-row:1;grid-column:1/-1}
+  #workspace>#timestamp{grid-row:3;grid-column:-2/-1}
+  #staff,#exhibitor{grid-row:4;grid-column:-2/-1}
+  #workspace>.section-nav{grid-area:2/1/5;align-self:start;justify-self:start;top:18px;margin:0}
+  #workspace>.section-nav:has([open]),.section-nav [open]>summary{width:100%}
+  .section-nav [open]>summary{justify-content:space-between}
   .section-menu-links{max-height:calc(100dvh - 92px);padding:8px}
   .section-menu-links ul{grid-template-columns:1fr}
   .section-menu-links li:nth-child(n){grid-column:auto}
