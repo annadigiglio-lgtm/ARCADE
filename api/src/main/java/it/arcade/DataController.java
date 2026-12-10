@@ -139,13 +139,17 @@ class DataController {
     @GetMapping("/espositore/me/contatti")
     Map<String,Object> contatti(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="50") int size,
-            @RequestParam(defaultValue="") String q) {
+            @RequestParam(defaultValue="") String q,@RequestParam(required=false) String stand) {
         checkEdition(edizione);
         if(page<0 || size<1 || size>200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Paginazione non valida");
         String query=q.strip();
         if(query.length()>120) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Ricerca troppo lunga");
         String from=" FROM arcade.v_contatti_espositore WHERE id_espositore = ? AND edizione = ?";
         var parameters=new ArrayList<Object>(List.of(exhibitor(jwt),edizione));
+        if(stand!=null && !stand.isBlank()) {
+            from+=" AND codice_stand = ?";
+            parameters.add(stand);
+        }
         if(!query.isEmpty()) {
             from+=" AND strpos(lower(concat_ws(' ', email, codice_stand, interesse)), lower(?)) > 0";
             parameters.add(query);
@@ -157,6 +161,35 @@ class DataController {
             +from+" ORDER BY raccolto_il,id_contatto LIMIT ? OFFSET ?",ROW,parameters.toArray());
         long count=total==null?0:total;
         return Map.of("content",rows,"page",page,"size",size,"totalElements",count,"totalPages",(count+size-1)/size);
+    }
+    @GetMapping("/espositore/me/contatti/non-utilizzabili")
+    List<Map<String,Object>> contattiNonUtilizzabili(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione) {
+        checkEdition(edizione);
+        // Return only aggregate reasons for the exhibitor's signed stands.
+        return db.query("""
+            WITH classificati AS (
+                SELECT k.codice_stand,
+                       CASE
+                           WHEN f.minorenne IS TRUE THEN 'minorenni'
+                           WHEN f.minorenne IS NULL THEN 'eta_non_disponibile'
+                           WHEN NOT k.consenso_marketing THEN 'senza_consenso'
+                           WHEN k.email IS NULL THEN 'senza_email'
+                       END AS motivo
+                FROM arcade.contatto_stand k
+                LEFT JOIN arcade.fascia_eta f ON f.codice = k.fascia_eta
+                WHERE k.id_espositore = ? AND k.edizione = ?
+                  AND EXISTS (
+                      SELECT 1 FROM arcade.contratto c
+                      WHERE c.id_espositore = k.id_espositore AND c.edizione = k.edizione
+                        AND c.codice_stand = k.codice_stand AND c.stato = 'firmato'
+                  )
+            )
+            SELECT codice_stand, motivo, count(*) AS totale
+            FROM classificati
+            WHERE motivo IS NOT NULL
+            GROUP BY codice_stand, motivo
+            ORDER BY codice_stand, motivo
+            """,ROW,exhibitor(jwt),edizione);
     }
     private static String exhibitor(Jwt jwt) {
         String id=jwt.getClaimAsString("idEspositore");

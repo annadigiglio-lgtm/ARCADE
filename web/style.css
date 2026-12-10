@@ -58,12 +58,13 @@
   .contact-email{grid-column:1/-1}
 }
 
-.contact-finder{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.contact-finder>summary{cursor:pointer;font-weight:650}
-.contact-finder[open]>summary{margin-bottom:16px}
-.contact-search{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
-.contact-search label{grid-column:1/-1}
-.contact-search input{margin:0;min-width:0}
-.contact-search button{padding:10px 12px}
-.contact-finder .pagination{justify-content:space-between;margin-bottom:0}
-@media(max-width:540px){.contact-search{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-search input{grid-column:1/-1}}
+.contact-filters{display:flex;flex-wrap:wrap;gap:12px 20px;margin:20px 0}
+.contact-filters label{display:grid;gap:6px;min-width:min(100%,170px)}
+.contact-list-section{margin-top:20px}
+.contact-list-section .pagination{justify-content:space-between;margin-bottom:0}
+.contact-list-section h3{margin-bottom:6px}
+.contact-aggregate{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 20px;padding:14px 16px}
+@media(max-width:540px){
+  .contact-aggregate{grid-template-columns:minmax(0,1fr) auto}
+  .contact-aggregate>span:first-child{grid-column:1/-1}
+}

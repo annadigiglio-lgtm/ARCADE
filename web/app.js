@@ -21,7 +21,7 @@ const hourlyNumber = new Intl.NumberFormat('it-IT', {useGrouping:'always'});
 let session = null;
 let timer = null;
 let pending = null;
-let contactQuery = '';
+let unusableContacts = [];
 let contactRequest = null;
 const contactsPageSize = 5;
 let historicalDays = null;
@@ -70,12 +70,14 @@ function clearPrivateData() {
   ['comparison-empty','contacts-empty','renewal-empty','summaries-empty'].forEach(id=>$(id).hidden=true);
   contactRequest?.abort();
   contactRequest=null;
-  contactQuery='';
-  $('contact-query').value='';
-  $('contact-finder').open=false;
+  unusableContacts=[];
+  $('contact-type').value='all';
+  $('contact-stand').replaceChildren();
+  $('contact-filters').hidden=true;
   $('contact-finder').hidden=true;
+  $('contacts-unusable').hidden=true;
+  $('unusable-list').replaceChildren();
   $('contact-results').textContent='';
-  $('contact-reset').hidden=true;
   $('contacts-summary').hidden=true;
   $('contact-dialog').close();
   $('contact-details').replaceChildren();
@@ -370,15 +372,46 @@ function drawExhibitorVisits() {
     return item;
   }));
 }
-function drawContacts(summaries,contacts) {
+function drawContacts(summaries,contacts,unusable) {
   const reported=summaries.filter(row=>row.contatti!=null);
   const collected=reported.reduce((sum,row)=>sum+Number(row.contatti),0);
   $('contacts-summary').hidden=false;
   $('collected-count').textContent=reported.length ? number.format(collected) : 'Non rilevati';
   $('usable-count').textContent=reported.length || contacts.totalElements ? number.format(contacts.totalElements) : 'Non rilevati';
-  $('contact-finder').hidden=contacts.totalElements===0;
-  $('contacts-empty').hidden=contacts.totalElements>0;
+  unusableContacts=unusable;
+  const stands=[...new Set(reported.map(row=>row.codiceStand))].sort();
+  const select=$('contact-stand');
+  select.replaceChildren(new Option('Tutti gli stand',''),...stands.map(stand=>new Option(stand,stand)));
+  select.value='';
+  select.disabled=stands.length<2;
+  $('contact-filters').hidden=!reported.length && !contacts.totalElements;
+  $('contacts-empty').hidden=!$('contact-filters').hidden;
+  $('contact-finder').hidden=$('contact-filters').hidden;
+  drawUnusableContacts();
   drawContactResults(contacts);
+}
+function drawUnusableContacts() {
+  const type=$('contact-type').value;
+  const stand=$('contact-stand').value;
+  const rows=unusableContacts.filter(row=>!stand || row.codiceStand===stand);
+  const reasons={
+    minorenni:'Minorenni',
+    eta_non_disponibile:'Età non disponibile',
+    senza_consenso:'Senza consenso marketing',
+    senza_email:'Senza email'
+  };
+  $('contacts-unusable').hidden=$('contact-filters').hidden || type==='usable' || (type==='all' && !rows.length);
+  $('unusable-empty').hidden=rows.length>0;
+  $('unusable-list').replaceChildren(...rows.map(row=>{
+    const item=document.createElement('li');
+    item.className='contact-aggregate';
+    const reason=document.createElement('span'); reason.textContent=reasons[row.motivo] ?? 'Motivo non disponibile';
+    const name=document.createElement('span'); name.className='contact-stand'; name.textContent=`Stand ${row.codiceStand}`;
+    const count=document.createElement('strong');
+    count.textContent=`${number.format(row.totale)} ${Number(row.totale)===1 ? 'contatto' : 'contatti'}`;
+    item.append(reason,name,count);
+    return item;
+  }));
 }
 function drawContactResults(contacts) {
   $('contacts').replaceChildren(...contacts.content.map(row=>{
@@ -398,7 +431,7 @@ function drawContactResults(contacts) {
     const last=first+contacts.content.length-1;
     $('contact-results').textContent=`Contatti ${number.format(first)}–${number.format(last)} di ${number.format(contacts.totalElements)}`;
   } else {
-    $('contact-results').textContent=contactQuery ? 'Nessun contatto corrisponde alla ricerca.' : 'Nessun contatto utilizzabile.';
+    $('contact-results').textContent='Nessun contatto utilizzabile per la selezione.';
   }
   $('contacts-page').textContent=`Pagina ${contacts.page+1} di ${contacts.totalPages}`;
   $('contacts-prev').dataset.page=contacts.page-1;
@@ -406,23 +439,25 @@ function drawContactResults(contacts) {
   $('contacts-prev').disabled=contacts.page<=0;
   $('contacts-next').disabled=contacts.page+1>=contacts.totalPages;
 }
-function readContacts(edition,page,query,signal) {
+function readContacts(edition,page,stand,signal) {
   const params=new URLSearchParams({edizione:edition,page,size:contactsPageSize});
-  if(query) params.set('q',query);
+  if(stand) params.set('stand',stand);
   return api('/espositore/me/contatti?'+params,{},signal);
 }
-async function searchContacts(query,page=0) {
-  if(!session || $('contact-finder').hidden) return;
+async function filterContacts(page=0) {
+  if(!session || $('contact-filters').hidden) return;
   contactRequest?.abort();
+  contactRequest=null;
+  drawUnusableContacts();
+  $('contact-finder').hidden=$('contact-type').value==='unusable';
+  if($('contact-finder').hidden) return;
   const controller=new AbortController();
   contactRequest=controller;
-  contactQuery=query;
-  $('contact-reset').hidden=!query;
   $('contacts').replaceChildren();
   $('contacts-pagination').hidden=true;
-  $('contact-results').textContent='Ricerca in corso…';
+  $('contact-results').textContent='Caricamento contatti…';
   try {
-    const results=await readContacts($('edition').value,page,query,controller.signal);
+    const results=await readContacts($('edition').value,page,$('contact-stand').value,controller.signal);
     if(contactRequest===controller) drawContactResults(results);
   } catch(error) {
     if(contactRequest===controller && error.name!=='AbortError') $('contact-results').textContent=error.message;
@@ -547,11 +582,12 @@ async function refresh() {
         return;
       }
       select.value=edition;
-      const [rows,contacts,renewal,summaries]=await Promise.all([
+      const [rows,contacts,renewal,summaries,unusable]=await Promise.all([
         api(`/espositore/me/visite?edizione=${edition}`,{},controller.signal),
         readContacts(edition,0,'',controller.signal),
         api('/espositore/me/rinnovo',{},controller.signal),
-        api(`/espositore/me/riepiloghi?edizione=${edition}`,{},controller.signal)
+        api(`/espositore/me/riepiloghi?edizione=${edition}`,{},controller.signal),
+        api(`/espositore/me/contatti/non-utilizzabili?edizione=${edition}`,{},controller.signal)
       ]);
       if(session!==currentSession || pending!==controller) return;
       drawComparison(comparison);
@@ -560,7 +596,7 @@ async function refresh() {
         ...[r.visite,r.contatti,r.contattiConConsenso].map(value=>value==null?'—':number.format(value)),
         r.costoPerContatto==null?'—':euro.format(r.costoPerContatto)]));
       $('summaries-empty').hidden=summaries.length>0;
-      drawContacts(summaries,contacts);
+      drawContacts(summaries,contacts,unusable);
       tableRows('renewal',renewal.map(r=>[r.edizioneRinnovo,r.codiceStand,
         r.prezzoAreaStimato==null?'Non disponibile':euro.format(r.prezzoAreaStimato),
         r.prelazioneFinoAl ? new Date(`${r.prelazioneFinoAl}T12:00:00+01:00`).toLocaleDateString('it-IT',{timeZone:'Europe/Rome'}) : 'Da confermare',
@@ -631,19 +667,12 @@ $('edition').addEventListener('change',refresh);
 $('visit-day').addEventListener('change',drawExhibitorVisits);
 $('visit-group').addEventListener('change',drawExhibitorVisits);
 $('contact-dialog').addEventListener('close',()=>$('contact-details').replaceChildren());
-$('contact-search').addEventListener('submit',event=>{
-  event.preventDefault();
-  searchContacts($('contact-query').value.trim());
-});
-$('contact-reset').addEventListener('click',()=>{
-  $('contact-query').value='';
-  $('contact-query').focus();
-  searchContacts('');
-});
+$('contact-type').addEventListener('change',()=>filterContacts());
+$('contact-stand').addEventListener('change',()=>filterContacts());
 for(const id of ['contacts-prev','contacts-next']) {
   $(id).addEventListener('click',()=>{
-    $('contact-query').focus();
-    searchContacts(contactQuery,Number($(id).dataset.page));
+    $('contact-type').focus({preventScroll:true});
+    filterContacts(Number($(id).dataset.page));
   });
 }
 $('demo-apply').addEventListener('click',()=>applyDemoTime());

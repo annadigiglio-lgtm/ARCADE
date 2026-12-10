@@ -111,8 +111,18 @@ class AccessTest {
         verify(db).query(eq(select),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("Beta"),eq(5),eq(5L));
         verifyNoMoreInteractions(db);
     }
+    @Test void unusableContactReasonsUseTokenIdentity() throws Exception {
+        when(db.query(contains("GROUP BY codice_stand, motivo"),eq(DataController.ROW),eq("ESP001"),eq(2025)))
+            .thenReturn(List.of(Map.of("codiceStand","P1-A13","motivo","minorenni","totale",2)));
+        mvc.perform(get("/espositore/me/contatti/non-utilizzabili?edizione=2025&idEspositore=ESP002")
+                .header("Authorization","Bearer "+token("ESPOSITORE","ESP001")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].motivo").value("minorenni"))
+            .andExpect(jsonPath("$[0].totale").value(2)).andExpect(jsonPath("$[0].email").doesNotExist());
+        verify(db).query(contains("GROUP BY codice_stand, motivo"),eq(DataController.ROW),eq("ESP001"),eq(2025));
+        verifyNoMoreInteractions(db);
+    }
     @Test void privateEndpointsRejectInvalidRequestsBeforeDatabase() throws Exception {
-        for(String path:List.of("/espositore/me/rinnovo","/espositore/me/contatti?edizione=2025")) {
+        for(String path:List.of("/espositore/me/rinnovo","/espositore/me/contatti?edizione=2025","/espositore/me/contatti/non-utilizzabili?edizione=2025")) {
             mvc.perform(get(path)).andExpect(status().isUnauthorized());
             mvc.perform(get(path).header("Authorization","Bearer "+token("STAFF",null))).andExpect(status().isForbidden());
             mvc.perform(get(path).header("Authorization","Bearer "+token("ESPOSITORE",null))).andExpect(status().isForbidden());

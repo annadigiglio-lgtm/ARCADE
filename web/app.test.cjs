@@ -25,11 +25,20 @@ const run=s=>vm.runInContext(s,context);
  assert.equal(els.comparison.children[0].children[6].textContent,'0');
  assert.equal(els.comparison.children[0].children[1].textContent,'<script>');
  run('drawComparison([])');assert.equal(els['comparison-empty'].hidden,false);
- run(`drawContacts([{contatti:14},{contatti:null}],{totalElements:11,totalPages:2,page:0,content:[
+ run(`drawContacts([{codiceStand:'TEST',contatti:14,contattiConConsenso:11},{codiceStand:'OLD',contatti:null}],{totalElements:11,totalPages:2,page:0,content:[
    {codiceStand:"TEST",raccoltoIl:"2025-12-20T10:00:00+01:00",email:"<img src=x>",provincia:"TO"}
- ]})`);
+ ]},[{codiceStand:"TEST",motivo:"minorenni",totale:2},{codiceStand:"TEST",motivo:"senza_consenso",totale:1}])`);
  assert.equal(els['collected-count'].textContent,'14');
  assert.equal(els['usable-count'].textContent,'11');
+ assert.deepEqual(els['contact-stand'].children.map(option=>option.value),['','TEST']);
+ assert.equal(els['unusable-list'].children[0].children[0].textContent,'Minorenni');
+ assert.equal(els['unusable-list'].children[0].children[2].textContent,'2 contatti');
+ assert.equal(els['unusable-list'].children[1].children[0].textContent,'Senza consenso marketing');
+ assert.equal(els['unusable-list'].children[1].children[2].textContent,'1 contatto');
+ els['contact-type'].value='usable'; run('drawUnusableContacts()');
+ assert.equal(els['contacts-unusable'].hidden,true);
+ els['contact-type'].value='all'; run('drawUnusableContacts()');
+ assert.equal(els['contacts-unusable'].hidden,false);
  assert.equal(els['contacts-pagination'].hidden,false);
  assert.equal(els['contacts-prev'].disabled,true);
  const contact=els.contacts.children[0].children[0];
@@ -106,7 +115,7 @@ const run=s=>vm.runInContext(s,context);
    if(path.includes('/riepiloghi')) return [
     {codiceStand:'TEST1',imponibile:100,visite:null,contatti:0,contattiConConsenso:0,costoPerContatto:null},
     {codiceStand:'TEST2',imponibile:200,visite:0,contatti:2,contattiConConsenso:1,costoPerContatto:100}];
-   if(path.includes('/contatti')) return {content:[],page:0,totalPages:0,totalElements:0};
+   if(path.includes('/contatti?')) return {content:[],page:0,totalPages:0,totalElements:0};
    return [];
  }});
  run('session={accessToken:"test",ruolo:"ESPOSITORE"}'); await run('refresh()');

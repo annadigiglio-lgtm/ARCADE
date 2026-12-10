@@ -116,16 +116,20 @@
             <div><dt>Contatti raccolti</dt><dd id="collected-count"></dd></div>
             <div><dt>Contatti utilizzabili</dt><dd id="usable-count"></dd></div>
           </dl>
-          <p class="muted">Puoi aprire il dettaglio dei contatti maggiorenni con email e consenso marketing. Tutti gli altri compaiono solo nel totale dei raccolti.</p>
-          <p id="contacts-empty" hidden>Nessun contatto utilizzabile per questa edizione.</p>
-          <details id="contact-finder" class="contact-finder" hidden>
-            <summary>Cerca nei contatti utilizzabili</summary>
-            <form id="contact-search" class="contact-search">
-              <label for="contact-query">Email, stand o interesse</label>
-              <input id="contact-query" type="search" maxlength="120" placeholder="Es. P1-A13 o evento" autocomplete="off">
-              <button type="submit">Cerca</button>
-              <button id="contact-reset" class="secondary" type="button" hidden>Mostra tutti</button>
-            </form>
+          <p class="muted">Apri un contatto utilizzabile per vederne il dettaglio. Per gli altri trovi il motivo e il conteggio per stand. Ogni contatto viene contato una sola volta.</p>
+          <p id="contacts-empty" hidden>Nessun dato sui contatti per questa edizione.</p>
+          <div id="contact-filters" class="contact-filters" hidden>
+            <label for="contact-type">Tipo di contatto
+              <select id="contact-type">
+                <option value="all">Tutti</option>
+                <option value="usable">Utilizzabili</option>
+                <option value="unusable">Non utilizzabili</option>
+              </select>
+            </label>
+            <label for="contact-stand">Stand <select id="contact-stand"></select></label>
+          </div>
+          <section id="contact-finder" class="contact-list-section" aria-labelledby="usable-heading" hidden>
+            <h3 id="usable-heading">Utilizzabili</h3>
             <p id="contact-results" class="muted" role="status"></p>
             <ul id="contacts" class="contact-list" aria-label="Risultati della ricerca" role="list"></ul>
             <div id="contacts-pagination" class="pagination" hidden>
@@ -133,7 +137,12 @@
               <span id="contacts-page"></span>
               <button id="contacts-next" class="secondary">Successiva</button>
             </div>
-          </details>
+          </section>
+          <section id="contacts-unusable" class="contact-list-section" aria-labelledby="unusable-heading" hidden>
+            <h3 id="unusable-heading">Non utilizzabili</h3>
+            <p id="unusable-empty" class="muted" hidden>Nessun contatto non utilizzabile per la selezione.</p>
+            <ul id="unusable-list" class="contact-list" aria-labelledby="unusable-heading" role="list"></ul>
+          </section>
           <dialog id="contact-dialog" class="detail-dialog" aria-labelledby="contact-title">
             <div class="section-heading">
               <h2 id="contact-title">Dettaglio del contatto</h2>
