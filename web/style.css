@@ -177,7 +177,7 @@ button{color:var(--accent-ink)}
 #contact-day-options input{width:auto;margin:0;accent-color:var(--accent)}
 
 .section-nav{position:sticky;top:12px;z-index:5;width:max-content;max-width:100%;margin:12px 0 24px;scroll-margin-top:12px}
-.section-nav:has([open]){position:relative;top:auto;width:100%}
+.section-nav:has([open]){width:100%}
 .section-nav summary{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:11px 14px;cursor:pointer;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:700;box-shadow:0 4px 12px #0004}
 .section-nav summary::-webkit-details-marker{display:none}
 .section-nav summary::after{content:"";width:6px;height:6px;margin:0 2px 3px 4px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -186,7 +186,7 @@ button{color:var(--accent-ink)}
 .section-menu-icon{width:14px;height:12px;color:var(--accent);border-block:2px solid currentColor;position:relative}
 .section-menu-icon::before{content:"";position:absolute;inset:3px 0 auto;height:2px;background:currentColor}
 .section-menu-links{
-  width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);
+  width:100%;max-height:min(480px,45dvh);overflow:auto;margin-top:10px;padding:12px;border:1px solid var(--line);
   border-radius:16px;background:var(--bg);box-shadow:0 8px 20px #0004
 }
 @media(prefers-reduced-motion:no-preference){
@@ -213,4 +213,5 @@ button{color:var(--accent-ink)}
   .section-menu-links li,.section-menu-links li:nth-child(n+4){grid-column:auto}
   .section-menu-links li:last-child{grid-column:1/-1}
 }
+#workspace{overflow-anchor:none}
 #workspace :is(h2,fieldset)[id]{scroll-margin-top:76px}
