@@ -36,10 +36,11 @@ function selectStaffDay(day, time) {
   historicalDay=day;
   demoTime=day ? time ?? day.apertura : null;
   $('historical-controls').hidden=!day;
+  $('demo-time-hint').hidden=!day;
+  showTimeError();
   if(day) {
-    $('demo-time').min=day.apertura;
-    $('demo-time').max=day.chiusura;
-    $('demo-time').value=demoTime;
+    showDemoTime();
+    $('demo-time-hint').textContent=`Orario italiano · Dalle ${day.apertura} alle ${day.chiusura}`;
   }
   $('staff-day-help').textContent=day
     ? 'Scegli un’ora per vedere le presenze stimate e gli ingressi registrati fino a quel momento. La riproduzione avanza di 15 minuti per volta.'
@@ -73,11 +74,49 @@ function tableRows(id,rows) {
   }));
 }
 function selectedDemoTime() {
-  const value=$('demo-time').value;
-  if(!$('demo-time').validity.valid || !value) {
+  const parts=$('demo-time').value.trim().match(/^(\d{1,2})[:.](\d{2})$/);
+  const value=parts ? `${parts[1].padStart(2,'0')}:${parts[2]}` : '';
+  if(!value || Number(parts[2])>59 || value<historicalDay.apertura || value>historicalDay.chiusura) {
     throw new Error(`Scegli un orario fra le ${historicalDay.apertura} e le ${historicalDay.chiusura}.`);
   }
   return value;
+}
+function showTimeError(text='') {
+  $('demo-time-error').textContent=text;
+  $('demo-time-error').hidden=!text;
+  $('demo-time').setAttribute('aria-invalid',String(Boolean(text)));
+}
+function showDemoTime() {
+  $('demo-time').value=demoTime;
+  $('demo-earlier').disabled=demoTime<=historicalDay.apertura;
+  $('demo-later').disabled=demoTime>=historicalDay.chiusura;
+}
+function timeMinutes(value) {
+  const [hours,minutes]=value.split(':').map(Number);
+  return hours*60+minutes;
+}
+function shiftDemoTime(offset) {
+  if(!historicalDay) return;
+  const min=timeMinutes(historicalDay.apertura);
+  const max=timeMinutes(historicalDay.chiusura);
+  const next=Math.max(min,Math.min(timeMinutes(demoTime)+offset,max));
+  demoTime=`${String(Math.floor(next/60)).padStart(2,'0')}:${String(next%60).padStart(2,'0')}`;
+  showDemoTime();
+}
+function applyDemoTime(automatic=false) {
+  if(!historicalDay) return;
+  try {
+    const time=selectedDemoTime();
+    $('demo-time').value=time;
+    showTimeError();
+    if(time===demoTime && (automatic || pending)) return;
+    stopDemo();
+    demoTime=time;
+    showDemoTime();
+    refresh();
+  } catch(error) {
+    showTimeError(error.message);
+  }
 }
 function message(text='') { $('message').textContent=text; }
 async function api(path, options={}, signal) {
@@ -237,6 +276,8 @@ function logout() {
   stopDemo(); historicalDays=null; historicalDay=null; demoTime=null; contactsPage=0; clearPrivateData();
   $('staff-day').replaceChildren(new Option('Oggi',''));
   $('historical-controls').hidden=true;
+  $('demo-time-hint').hidden=true;
+  showTimeError();
   $('staff-day-help').textContent='';
   $('comparison').replaceChildren(); $('comparison-empty').hidden=true;
   session=null; clearTimeout(timer); pending?.abort();
@@ -342,12 +383,8 @@ async function refresh() {
       pending=null; $('refresh').disabled=false;
       if(session?.ruolo==='STAFF' && (demoRunning || !historicalDay)) timer=setTimeout(()=>{
         if(demoRunning) {
-          const minutes=value=>{const [h,m]=value.split(':').map(Number);return h*60+m;};
-          const closing=minutes(historicalDay.chiusura);
-          const next=Math.min(minutes(demoTime)+15,closing);
-          demoTime=`${String(Math.floor(next/60)).padStart(2,'0')}:${String(next%60).padStart(2,'0')}`;
-          $('demo-time').value=demoTime;
-          if(next===closing) stopDemo();
+          shiftDemoTime(15);
+          if(demoTime===historicalDay.chiusura) stopDemo();
         }
         refresh();
       },demoRunning?5000:30000);
@@ -383,10 +420,40 @@ $('passages-dialog').addEventListener('close',()=>{
 $('edition').addEventListener('change',()=>{contactsPage=0;refresh();});
 $('contacts-prev').addEventListener('click',()=>{if(contactsPage>0) { contactsPage--; refresh(); }});
 $('contacts-next').addEventListener('click',()=>{contactsPage++; refresh();});
-$('demo-apply').addEventListener('click',()=>{try { demoTime=selectedDemoTime();stopDemo();refresh(); } catch(error) { message(error.message); }});
+$('demo-apply').addEventListener('click',()=>applyDemoTime());
+for(const [id,offset] of [['demo-earlier',-15],['demo-later',15]]) {
+  $(id).addEventListener('click',()=>{
+    stopDemo();
+    shiftDemoTime(offset);
+    showTimeError();
+    refresh();
+  });
+}
+$('demo-time').addEventListener('input',()=>{
+  if(demoRunning) {
+    stopDemo();
+    clearTimeout(timer);
+  }
+  showTimeError();
+});
+$('demo-time').addEventListener('change',()=>applyDemoTime(true));
+$('demo-time').addEventListener('keydown',event=>{
+  if(event.key==='Enter') {
+    event.preventDefault();
+    applyDemoTime();
+  }
+});
 $('demo-play').addEventListener('click',()=>{
   if(demoRunning) {stopDemo();refresh();return;}
-  try {demoTime=selectedDemoTime();if(demoTime===historicalDay.chiusura) {demoTime=historicalDay.apertura;$('demo-time').value=demoTime;}demoRunning=true;$('demo-play').textContent='Metti in pausa';refresh();} catch(error) {message(error.message);}
+  try {
+    demoTime=selectedDemoTime();
+    if(demoTime===historicalDay.chiusura) demoTime=historicalDay.apertura;
+    showDemoTime();
+    showTimeError();
+    demoRunning=true;
+    $('demo-play').textContent='Metti in pausa';
+    refresh();
+  } catch(error) {showTimeError(error.message);}
 });
 $('staff-day').addEventListener('change',()=>{
   selectStaffDay(historicalDays.get($('staff-day').value));

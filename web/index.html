@@ -17,10 +17,19 @@
           <label for="staff-day">Giornata <select id="staff-day"><option value="">Oggi</option></select></label>
           <p id="staff-day-help" class="muted"></p>
           <div id="historical-controls" class="historical-controls" hidden>
-            <label for="demo-time">Ora italiana <input id="demo-time" type="time" step="60"></label>
-            <button id="demo-apply" class="secondary">Mostra a quest’ora</button>
-            <button id="demo-play" class="secondary">Riproduci la giornata</button>
+            <label for="demo-time" class="time-label">Ora da visualizzare</label>
+            <div class="time-actions">
+              <div class="time-stepper" role="group" aria-label="Regola l’orario">
+                <button id="demo-earlier" type="button" aria-label="Indietro di 15 minuti">−15 min</button>
+                <input id="demo-time" type="text" placeholder="HH:MM" maxlength="5" autocomplete="off" spellcheck="false" aria-describedby="demo-time-hint demo-time-error">
+                <button id="demo-later" type="button" aria-label="Avanti di 15 minuti">+15 min</button>
+              </div>
+              <button id="demo-apply" type="button">Vai all’ora</button>
+              <button id="demo-play" type="button" class="secondary">Riproduci la giornata</button>
+            </div>
           </div>
+          <p id="demo-time-hint" class="muted" hidden></p>
+          <p id="demo-time-error" role="status" hidden></p>
           <p id="staff-timestamp"></p>
         </fieldset>
         <p id="today-empty" class="muted" hidden>Oggi non sono ancora stati registrati ingressi.</p>
