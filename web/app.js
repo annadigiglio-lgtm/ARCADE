@@ -907,15 +907,6 @@ $('login-form').addEventListener('submit',async event=>{
 });
 $('logout').addEventListener('click',logout);
 const sectionMenu=$('section-menu');
-const sectionNav=$('section-nav');
-const sectionNavObserver=new IntersectionObserver(([entry])=>{
-  const docked=entry.boundingClientRect.bottom<12;
-  if(docked && !sectionNav.classList.contains('section-nav-docked')) {
-    sectionNav.style.setProperty('--section-nav-height',`${sectionNav.offsetHeight}px`);
-  }
-  sectionNav.classList.toggle('section-nav-docked',docked);
-},{rootMargin:'-12px 0px 0px'});
-sectionNavObserver.observe($('section-nav-start'));
 sectionMenu.addEventListener('click',event=>{
   const link=event.target.closest('a');
   if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
