@@ -5,7 +5,7 @@
   <header><a class="brand" href="/">ARCADE<span>MILANO</span></a><div class="header-right"><span id="identity">Area riservata</span><button id="logout" class="secondary" hidden>Esci</button></div></header>
   <main>
     <section id="login-panel" class="login-panel">
-      <p class="eyebrow">IL FESTIVAL, IN NUMERI</p><h1>Benvenuto<br>in ARCADE.</h1><p class="intro">Accedi al cruscotto staff o ai risultati del tuo stand.</p>
+      <p class="eyebrow">IL FESTIVAL, IN NUMERI</p><h1>Benvenuto<br>in <span class="login-brand">ARCADE</span>.</h1><p class="intro">Accedi al cruscotto staff o ai risultati del tuo stand.</p>
       <form id="login-form"><label for="username">Nome utente</label><input id="username" name="username" autocomplete="username" required maxlength="100"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72"><button id="login-button" type="submit">Accedi <span aria-hidden="true">↗</span></button></form>
     </section>
     <p id="message" role="status" aria-live="polite"></p>
@@ -124,17 +124,20 @@
         </section>
         <p id="empty" class="exhibitor-panel muted" hidden></p>
         <section id="exhibitor-visits" class="exhibitor-panel" aria-labelledby="exhibitor-trend-heading" hidden>
-          <div class="section-heading hourly-heading">
-            <h2 id="exhibitor-trend-heading">Andamento delle visite</h2>
+          <h2 id="exhibitor-trend-heading">Andamento delle visite</h2>
+          <div class="visit-filters">
             <label for="visit-day">Giornata <select id="visit-day"></select></label>
+            <label for="visit-stand">Stand <select id="visit-stand"></select></label>
             <label for="visit-group">Raggruppa
               <select id="visit-group">
                 <option value="stand">Per stand</option>
                 <option value="total">Totale stand</option>
               </select>
             </label>
+            <button type="button" class="secondary" id="visit-clear">Azzera filtri</button>
           </div>
-          <p class="muted">Scegli una giornata per vedere quando i tuoi stand hanno ricevuto pi&ugrave; visite. Ogni visita corrisponde a una scansione registrata.</p>
+          <p class="muted">Ogni visita corrisponde a una scansione. Con tutte le giornate, il grafico somma le visite della stessa fascia oraria.</p>
+          <p id="visit-status" class="muted" role="status" hidden></p>
           <dl id="visit-highlights" class="visit-highlights" aria-live="polite"></dl>
           <div id="visit-trend" class="chart-panel"></div>
         </section>

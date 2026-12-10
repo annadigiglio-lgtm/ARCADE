@@ -81,6 +81,8 @@ let demoRunning = false;
 let hourlyData = null;
 let trendData = null;
 let exhibitorVisits = [];
+let visibleVisits = [];
+let visitsRequest = null;
 let passageDetail = null;
 let passagesRequest = null;
 function stopDemo() { demoRunning=false; $('demo-play').textContent='Riproduci la giornata'; }
@@ -114,7 +116,11 @@ function showCalendar({giornate,riferimento}) {
   select.disabled=false;
 }
 function clearPrivateData() {
+  visitsRequest?.abort();
+  visitsRequest=null;
   exhibitorVisits=[];
+  visibleVisits=[];
+  $('visit-status').hidden=true;
   $('exhibitor-visits').hidden=true;
   $('overview-stands').hidden=true;
   $('exhibitor-metrics').hidden=true;
@@ -359,11 +365,11 @@ function drawTimeChart(container,rows,groupLabel,valueLabel,detailLabel='Leggi i
   const y=value=>225-value/max*200;
   const element=(name,attrs,text)=>{const el=document.createElementNS(ns,name);for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);if(text!=null) el.textContent=text;svg.append(el);return el;};
   for(const fraction of [0,.5,1]) {
-    element('line',{x1:65,x2:775,y1:y(max*fraction),y2:y(max*fraction),stroke:'#363c38'});
-    element('text',{x:55,y:y(max*fraction)+5,'text-anchor':'end',fill:'#b0b8ae','font-size':12},number.format(Math.round(max*fraction)));
+    element('line',{x1:65,x2:775,y1:y(max*fraction),y2:y(max*fraction),stroke:'var(--line)'});
+    element('text',{x:55,y:y(max*fraction)+5,'text-anchor':'end',fill:'var(--muted)','font-size':12},number.format(Math.round(max*fraction)));
   }
   const legend=document.createElement('div');legend.className='chart-legend';
-  const colors=['#d2ff5a','#86cfff','#ffb38a','#e7a9ff'];
+  const colors=['var(--accent)','var(--warm)','#9ecbb2','#c9afd5'];
   [...new Set(rows.map(r=>r.group))].sort().forEach((group,index)=>{
     const points=rows.filter(r=>r.group===group).sort((a,b)=>a.time-b.time);
     const color=colors[index%colors.length];
@@ -372,8 +378,8 @@ function drawTimeChart(container,rows,groupLabel,valueLabel,detailLabel='Leggi i
     const label=document.createElement('span');label.style.color=color;label.textContent=group;legend.append(label);
   });
   const time=value=>new Date(value).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
-  element('text',{x:65,y:255,fill:'#b0b8ae','font-size':12},time(start));
-  element('text',{x:775,y:255,fill:'#b0b8ae','font-size':12,'text-anchor':'end'},time(end));
+  element('text',{x:65,y:255,fill:'var(--muted)','font-size':12},time(start));
+  element('text',{x:775,y:255,fill:'var(--muted)','font-size':12,'text-anchor':'end'},time(end));
   container.append(legend,svg);
   const details=document.createElement('details'); const summary=document.createElement('summary');summary.textContent=detailLabel;details.append(summary);
   const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');
@@ -386,12 +392,25 @@ function drawTimeChart(container,rows,groupLabel,valueLabel,detailLabel='Leggi i
 }
 function drawExhibitorVisits() {
   const day=$('visit-day').value;
-  const rows=exhibitorVisits.filter(row=>row.giorno===day);
-  const total=$('visit-group').value==='total';
+  const selectedStand=$('visit-stand').value;
+  const rows=visibleVisits;
+  if(!rows.length) {
+    $('visit-highlights').replaceChildren(); $('visit-trend').replaceChildren();
+    $('visit-status').textContent='Nessuna visita registrata per la selezione.';
+    $('visit-status').hidden=false;
+    return;
+  }
+  $('visit-status').hidden=true;
+  const total=!selectedStand && $('visit-group').value==='total';
   const stands=total ? ['Tutti gli stand'] : [...new Set(rows.map(row=>row.codiceStand))].sort();
+  const hourMs=60*60*1000;
+  const hourOfDay=time=>Number(romeTime.format(time).slice(0,2));
+  const firstTime=Date.parse(rows[0].ora);
+  const origin=firstTime-hourOfDay(firstTime)*hourMs;
   const hours=new Map();
   for(const row of rows) {
-    const time=Date.parse(row.ora);
+    const recorded=Date.parse(row.ora);
+    const time=day ? recorded : origin+hourOfDay(recorded)*hourMs;
     if(!hours.has(time)) hours.set(time,new Map());
     const counts=hours.get(time);
     const stand=total ? stands[0] : row.codiceStand;
@@ -417,7 +436,7 @@ function drawExhibitorVisits() {
     }
   }
   const highlights=[
-    ['Visite nella giornata',number.format(visits)],
+    [day ? 'Visite nella giornata' : 'Visite nelle giornate rilevate',number.format(visits)],
     ['Fascia con più visite',peakHour===undefined ? '—' : `${romeTime.format(peakHour)}–${romeTime.format(peakHour+60*60*1000)}`],
     ['Visite nella fascia di punta',number.format(peak)]
   ];
@@ -428,6 +447,43 @@ function drawExhibitorVisits() {
     item.append(term,description);
     return item;
   }));
+}
+function readVisits(edition,filters,signal) {
+  const params=new URLSearchParams({edizione:edition});
+  for(const [key,value] of Object.entries(filters)) if(value) params.set(key,value);
+  return api('/espositore/me/visite?'+params,{},signal);
+}
+async function applyVisitFilters() {
+  visitsRequest?.abort();
+  visitsRequest=null;
+  const giorno=$('visit-day').value;
+  const codiceStand=$('visit-stand').value;
+  $('visit-group').disabled=Boolean(codiceStand);
+  $('visit-clear').disabled=!(giorno || codiceStand);
+  if(!giorno && !codiceStand) {
+    visibleVisits=exhibitorVisits;
+    drawExhibitorVisits();
+    return;
+  }
+  const controller=new AbortController();
+  visitsRequest=controller;
+  $('visit-status').textContent='Caricamento delle visite…';
+  $('visit-status').hidden=false;
+  $('visit-highlights').replaceChildren(); $('visit-trend').replaceChildren();
+  try {
+    const rows=await readVisits($('edition').value,{giorno,codiceStand},controller.signal);
+    if(visitsRequest===controller) {
+      visibleVisits=rows;
+      drawExhibitorVisits();
+    }
+  } catch(error) {
+    if(visitsRequest===controller && error.name!=='AbortError') {
+      visibleVisits=[];
+      $('visit-status').textContent=error.message;
+    }
+  } finally {
+    if(visitsRequest===controller) visitsRequest=null;
+  }
 }
 function drawContacts(summaries,contacts,unusable,facets) {
   const reported=summaries.filter(row=>row.contatti!=null);
@@ -597,7 +653,9 @@ function logout() {
   $('passages-rows').replaceChildren();
   trendData=null; $('trend-group').value='padiglione';
   $('edition').replaceChildren(); $('edition').value=''; $('edition').disabled=true;
-  $('edition-help').textContent=''; $('visit-day').replaceChildren(); $('visit-group').value='stand';
+  $('edition-help').textContent='';
+  for(const id of ['visit-day','visit-stand']) { $(id).replaceChildren(); $(id).value=''; }
+  $('visit-group').value='stand';
   hourlyData=null; $('hourly-metric').value='ingressi'; $('hourly-group').value='padiglione';
   stopDemo(); historicalDays=null; historicalDay=null; demoTime=null; clearPrivateData();
   $('staff-day').replaceChildren(new Option('Oggi',''));
@@ -671,6 +729,7 @@ async function refresh() {
       const select=$('edition');
       const previousEdition=select.value;
       const previousDay=$('visit-day').value;
+      const previousStand=$('visit-stand').value;
       const comparison=await api('/espositore/me/confronto',{},controller.signal);
       if(session!==currentSession || pending!==controller) return;
       const editions=[...new Set(comparison.map(row=>String(row.edizione)))].sort((a,b)=>Number(b)-Number(a));
@@ -688,7 +747,7 @@ async function refresh() {
       }
       select.value=edition;
       const [rows,contacts,renewal,summaries,unusable,facets]=await Promise.all([
-        api(`/espositore/me/visite?edizione=${edition}`,{},controller.signal),
+        readVisits(edition,{},controller.signal).then(data=>({data}),error=>({error})),
         readContacts(edition,0,{},controller.signal),
         api('/espositore/me/rinnovo',{},controller.signal),
         api(`/espositore/me/riepiloghi?edizione=${edition}`,{},controller.signal),
@@ -700,17 +759,26 @@ async function refresh() {
       drawExhibitorOverview(summaries);
       drawContacts(summaries,contacts,unusable,facets);
       drawRenewal(renewal);
-      exhibitorVisits=rows;
-      const days=[...new Set(rows.map(row=>row.giorno))].sort();
+      exhibitorVisits=rows.data ?? [];
+      const days=[...new Set(exhibitorVisits.map(row=>row.giorno))].sort();
+      const stands=[...new Set(exhibitorVisits.map(row=>row.codiceStand))].sort();
       const daySelect=$('visit-day');
-      daySelect.replaceChildren(...days.map(day=>new Option(readableDay.format(new Date(day+'T12:00:00Z')),day)));
+      const standSelect=$('visit-stand');
+      daySelect.replaceChildren(new Option('Tutte le giornate',''),...days.map(day=>new Option(readableDay.format(new Date(day+'T12:00:00Z')),day)));
+      standSelect.replaceChildren(new Option('Tutti gli stand',''),...stands.map(stand=>new Option(stand,stand)));
       $('exhibitor-visits').hidden=!days.length;
       if(days.length) {
-        daySelect.value=edition===previousEdition && days.includes(previousDay) ? previousDay : days[0];
+        daySelect.value=edition===previousEdition && (!previousDay || days.includes(previousDay)) ? previousDay : days[0];
+        standSelect.value=edition===previousEdition && stands.includes(previousStand) ? previousStand : '';
+        $('visit-group').disabled=Boolean(standSelect.value);
+        $('visit-clear').disabled=!(daySelect.value || standSelect.value);
+        visibleVisits=exhibitorVisits.filter(row=>(!daySelect.value || row.giorno===daySelect.value)
+          && (!standSelect.value || row.codiceStand===standSelect.value));
         drawExhibitorVisits();
       }
-      $('empty').hidden=rows.length>0;
-      $('empty').textContent=edition==='2024' ? 'Nel 2024 le visite agli stand non erano rilevate.' : 'Nessuna visita disponibile per questa edizione.';
+      $('empty').hidden=exhibitorVisits.length>0;
+      $('empty').textContent=rows.error ? 'Visite non disponibili. Riprova con Aggiorna dati.'
+        : edition==='2024' ? 'Nel 2024 le visite agli stand non erano rilevate.' : 'Nessuna visita disponibile per questa edizione.';
       $('timestamp').textContent='';
     }
   } catch(error) {
@@ -762,8 +830,12 @@ $('passages-dialog').addEventListener('close',()=>{
   if(session && (demoRunning || !historicalDay)) timer=setTimeout(refresh,demoRunning?5000:30000);
 });
 $('edition').addEventListener('change',refresh);
-$('visit-day').addEventListener('change',drawExhibitorVisits);
-$('visit-group').addEventListener('change',drawExhibitorVisits);
+for(const id of ['visit-day','visit-stand']) $(id).addEventListener('change',applyVisitFilters);
+$('visit-clear').addEventListener('click',()=>{
+  $('visit-day').value=''; $('visit-stand').value='';
+  applyVisitFilters();
+});
+$('visit-group').addEventListener('change',()=>{if(!visitsRequest) drawExhibitorVisits();});
 $('contact-dialog').addEventListener('close',()=>$('contact-details').replaceChildren());
 for(const id of ['contact-type','contact-stand','contact-age','contact-interest']) {
   $(id).addEventListener('change',()=>filterContacts());

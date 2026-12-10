@@ -100,3 +100,53 @@
 .renewal-metrics dt{color:var(--muted);font-size:13px;line-height:1.55}
 .renewal-metrics dd{margin:6px 0 0;overflow-wrap:anywhere;font-weight:650}
 .renewal-metrics>div:first-child dd{color:var(--accent);font-size:clamp(20px,2.4vw,27px);font-variant-numeric:tabular-nums}
+
+/* A softer slate and amber variation of Daniel Quattrone's Obsidian theme. */
+:root{
+  --bg:#17191e;
+  --surface:#232832;
+  --line:#414955;
+  --ink:#f2f1ed;
+  --muted:#b7beca;
+  --accent:#abc3df;
+  --accent-ink:#182431;
+  --warm:#ecc58d;
+  --violet:#a07bff;
+}
+body{
+  background:
+    radial-gradient(800px 460px at 85% 0,color-mix(in srgb,var(--violet) 16%,transparent),transparent 72%),
+    radial-gradient(620px 420px at 0 0,rgba(211,162,100,.07),transparent 68%),
+    var(--bg);
+}
+header{
+  background:#1b1e25;
+  border-bottom-color:var(--line);
+}
+.brand{color:var(--warm);letter-spacing:.08em}
+.brand span{color:var(--muted)}
+.login-brand{color:var(--warm)}
+button{color:var(--accent-ink)}
+:focus-visible{outline-color:var(--warm)}
+.secondary:hover{background:#2c3440}
+.page-heading h1{font-family:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+.demo-controls,.exhibitor-panel,.card,.chart-panel{
+  background:var(--surface);
+  box-shadow:0 12px 30px -24px rgba(0,0,0,.7);
+}
+.exhibitor-overview{
+  background:
+    radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--violet) 13%,transparent),transparent 66%),
+    linear-gradient(120deg,#282e37,#22262e 68%);
+}
+.exhibitor-metrics dd:not(.exhibitor-metric-note),.visit-highlights dd,.renewal-metrics>div:first-child dd{
+  color:var(--ink);
+}
+.exhibitor-comparison .current-edition{background:rgba(236,197,141,.08)}
+.exhibitor-comparison .current-edition td:first-child,.contact-action{color:var(--warm)}
+#exhibitor-trend-heading{margin-bottom:14px}
+.visit-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px}
+.visit-filters label{display:grid;gap:6px;max-width:100%}
+.visit-filters select{max-width:100%}
+.visit-filters button{padding:9px 14px}
+.chart-legend{flex-wrap:wrap;gap:8px 18px}

@@ -128,10 +128,14 @@ const run=s=>vm.runInContext(s,context);
  context.fetch=async path=>({ok:true,status:200,json:async()=>{
    if(path.includes('/confronto')) return [
     {edizione:2024,codiceStand:'TEST1'}, {edizione:2025,codiceStand:'TEST1'}, {edizione:2025,codiceStand:'TEST2'}];
-   if(path.includes('/visite?edizione=2025')) return [
-    {codiceStand:'TEST1',giorno:'2025-12-20',ora:'2025-12-20T10:00:00+01:00',scansioni:4},
-    {codiceStand:'TEST2',giorno:'2025-12-20',ora:'2025-12-20T10:00:00+01:00',scansioni:6},
-    {codiceStand:'TEST1',giorno:'2025-12-21',ora:'2025-12-21T11:00:00+01:00',scansioni:3}];
+   if(path.includes('/visite?edizione=2025')) {
+    const query=new URL(path,'http://localhost').searchParams;
+    return [
+     {codiceStand:'TEST1',giorno:'2025-12-20',ora:'2025-12-20T10:00:00+01:00',scansioni:4},
+     {codiceStand:'TEST2',giorno:'2025-12-20',ora:'2025-12-20T10:00:00+01:00',scansioni:6},
+     {codiceStand:'TEST1',giorno:'2025-12-21',ora:'2025-12-21T11:00:00+01:00',scansioni:3}
+    ].filter(row=>['giorno','codiceStand'].every(key=>!query.has(key)||row[key]===query.get(key)));
+   }
    if(path.includes('/riepiloghi')) return [
     {codiceStand:'TEST1',imponibile:100,visite:null,contatti:0,contattiConConsenso:0,costoPerContatto:null},
     {codiceStand:'TEST2',imponibile:200,visite:0,contatti:2,contattiConConsenso:1,costoPerContatto:100}];
@@ -144,7 +148,8 @@ const run=s=>vm.runInContext(s,context);
  assert.equal(els['stand-summaries'].children[1].children[2].textContent,'0');
  assert.deepEqual(els.edition.children.map(option=>option.value),['2025','2024']);
  assert.equal(els.edition.value,'2025');
- assert.equal(els['visit-day'].children.length,2);
+ assert.equal(els['visit-day'].children.length,3);
+ assert.deepEqual(els['visit-stand'].children.map(option=>option.value),['','TEST1','TEST2']);
  const visitRows=()=>els['visit-trend'].children[2].children[1].children[0].children[1].children;
  const totalVisits=()=>els['visit-highlights'].children[0].children[1].textContent;
  assert.equal(visitRows().length,2);
@@ -154,8 +159,13 @@ const run=s=>vm.runInContext(s,context);
  els['visit-group'].listeners.change();
  assert.equal(visitRows()[0].children[2].textContent,'10');
  els['visit-day'].value='2025-12-21';
- els['visit-day'].listeners.change();
+ await run('applyVisitFilters()');
  assert.equal(totalVisits(),'3');
+ els['visit-stand'].value='TEST2';
+ await run('applyVisitFilters()');
+ assert.equal(els['visit-status'].textContent,'Nessuna visita registrata per la selezione.');
+ els['visit-clear'].listeners.click();
+ assert.equal(totalVisits(),'13');
  els.edition.value='2024';
  await run('refresh()');
  assert.equal(els.edition.value,'2024');
