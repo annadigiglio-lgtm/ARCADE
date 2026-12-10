@@ -180,9 +180,9 @@ button{color:var(--accent-ink)}
 .section-nav:has([open]){width:100%}
 .section-nav summary{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:11px 14px;cursor:pointer;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:700;box-shadow:0 4px 12px #0004}
 .section-nav summary::-webkit-details-marker{display:none}
-.section-nav summary::after{content:"";width:6px;height:6px;margin:0 2px 3px 4px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.section-nav summary::after{content:"";width:6px;height:6px;margin:0 2px 0 4px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg)}
 .section-nav [open]>summary,.section-nav summary:hover{border-color:var(--accent)}
-.section-nav [open]>summary::after{transform:rotate(225deg);margin:3px 2px 0 4px}
+.section-nav [open]>summary::after{transform:rotate(135deg)}
 .section-menu-icon{width:14px;height:12px;color:var(--accent);border-block:2px solid currentColor;position:relative}
 .section-menu-icon::before{content:"";position:absolute;inset:3px 0 auto;height:2px;background:currentColor}
 .section-menu-links{
