@@ -138,12 +138,23 @@ class DataController {
     }
     @GetMapping("/espositore/me/contatti")
     Map<String,Object> contatti(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione,
-            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="50") int size) {
+            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="50") int size,
+            @RequestParam(defaultValue="") String q) {
         checkEdition(edizione);
         if(page<0 || size<1 || size>200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Paginazione non valida");
-        String id=exhibitor(jwt);
-        Long total=db.queryForObject("SELECT count(*) FROM arcade.v_contatti_espositore WHERE id_espositore = ? AND edizione = ?",Long.class,id,edizione);
-        var rows=db.query("SELECT id_contatto,edizione,codice_stand,raccolto_il,email,fascia_eta,provincia,interesse FROM arcade.v_contatti_espositore WHERE id_espositore = ? AND edizione = ? ORDER BY raccolto_il,id_contatto LIMIT ? OFFSET ?",ROW,id,edizione,size,(long)page*size);
+        String query=q.strip();
+        if(query.length()>120) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Ricerca troppo lunga");
+        String from=" FROM arcade.v_contatti_espositore WHERE id_espositore = ? AND edizione = ?";
+        var parameters=new ArrayList<Object>(List.of(exhibitor(jwt),edizione));
+        if(!query.isEmpty()) {
+            from+=" AND strpos(lower(concat_ws(' ', email, codice_stand, interesse)), lower(?)) > 0";
+            parameters.add(query);
+        }
+        Long total=db.queryForObject("SELECT count(*)"+from,Long.class,parameters.toArray());
+        parameters.add(size);
+        parameters.add((long)page*size);
+        var rows=db.query("SELECT id_contatto,edizione,codice_stand,raccolto_il,email,fascia_eta,provincia,interesse"
+            +from+" ORDER BY raccolto_il,id_contatto LIMIT ? OFFSET ?",ROW,parameters.toArray());
         long count=total==null?0:total;
         return Map.of("content",rows,"page",page,"size",size,"totalElements",count,"totalPages",(count+size-1)/size);
     }

@@ -6,7 +6,7 @@ const html=readFileSync(__dirname+'/index.html','utf8');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(new Set(ids).size,ids.length,'HTML ids must be unique');
 function element(tag='div') {
- return {tag,children:[],textContent:'',value:'',hidden:false,disabled:false,style:{},listeners:{},
+ return {tag,children:[],textContent:'',value:'',hidden:false,disabled:false,style:{},dataset:{},listeners:{},
  append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},
  setAttribute(){},focus(){},showModal(){},close(){},addEventListener(name,fn){this.listeners[name]=fn;}};
 }

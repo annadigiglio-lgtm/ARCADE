@@ -95,6 +95,22 @@ class AccessTest {
         verify(db).query(eq(renewal),eq(DataController.ROW),eq("ESP001"),eq("ESP001"));
         verifyNoMoreInteractions(db);
     }
+    @Test void contactSearchFiltersCountAndPageWithinTokenIdentity() throws Exception {
+        String filter=" FROM arcade.v_contatti_espositore WHERE id_espositore = ? AND edizione = ?"
+            +" AND strpos(lower(concat_ws(' ', email, codice_stand, interesse)), lower(?)) > 0";
+        String select="SELECT id_contatto,edizione,codice_stand,raccolto_il,email,fascia_eta,provincia,interesse"
+            +filter+" ORDER BY raccolto_il,id_contatto LIMIT ? OFFSET ?";
+        when(db.queryForObject("SELECT count(*)"+filter,Long.class,"ESP001",2025,"Beta")).thenReturn(6L);
+        when(db.query(eq(select),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("Beta"),eq(5),eq(5L)))
+            .thenReturn(List.of(Map.of("idContatto","TEST")));
+        mvc.perform(get("/espositore/me/contatti?edizione=2025&page=1&size=5&idEspositore=ESP002")
+                .param("q"," Beta ").header("Authorization","Bearer "+token("ESPOSITORE","ESP001")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(6))
+            .andExpect(jsonPath("$.totalPages").value(2)).andExpect(jsonPath("$.content[0].idContatto").value("TEST"));
+        verify(db).queryForObject("SELECT count(*)"+filter,Long.class,"ESP001",2025,"Beta");
+        verify(db).query(eq(select),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("Beta"),eq(5),eq(5L));
+        verifyNoMoreInteractions(db);
+    }
     @Test void privateEndpointsRejectInvalidRequestsBeforeDatabase() throws Exception {
         for(String path:List.of("/espositore/me/rinnovo","/espositore/me/contatti?edizione=2025")) {
             mvc.perform(get(path)).andExpect(status().isUnauthorized());

@@ -117,14 +117,23 @@
             <div><dt>Contatti utilizzabili</dt><dd id="usable-count"></dd></div>
           </dl>
           <p class="muted">Puoi aprire il dettaglio dei contatti maggiorenni con email e consenso marketing. Tutti gli altri compaiono solo nel totale dei raccolti.</p>
-          <h3 id="contact-list-heading" tabindex="-1">Elenco dei contatti utilizzabili</h3>
           <p id="contacts-empty" hidden>Nessun contatto utilizzabile per questa edizione.</p>
-          <ul id="contacts" class="contact-list" aria-labelledby="contact-list-heading" role="list"></ul>
-          <div id="contacts-pagination" class="pagination" hidden>
-            <button id="contacts-prev" class="secondary">Pagina precedente</button>
-            <span id="contacts-page" role="status"></span>
-            <button id="contacts-next" class="secondary">Pagina successiva</button>
-          </div>
+          <details id="contact-finder" class="contact-finder" hidden>
+            <summary>Cerca nei contatti utilizzabili</summary>
+            <form id="contact-search" class="contact-search">
+              <label for="contact-query">Email, stand o interesse</label>
+              <input id="contact-query" type="search" maxlength="120" placeholder="Es. P1-A13 o evento" autocomplete="off">
+              <button type="submit">Cerca</button>
+              <button id="contact-reset" class="secondary" type="button" hidden>Mostra tutti</button>
+            </form>
+            <p id="contact-results" class="muted" role="status"></p>
+            <ul id="contacts" class="contact-list" aria-label="Risultati della ricerca" role="list"></ul>
+            <div id="contacts-pagination" class="pagination" hidden>
+              <button id="contacts-prev" class="secondary">Precedente</button>
+              <span id="contacts-page"></span>
+              <button id="contacts-next" class="secondary">Successiva</button>
+            </div>
+          </details>
           <dialog id="contact-dialog" class="detail-dialog" aria-labelledby="contact-title">
             <div class="section-heading">
               <h2 id="contact-title">Dettaglio del contatto</h2>

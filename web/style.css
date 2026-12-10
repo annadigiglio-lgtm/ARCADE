@@ -57,3 +57,13 @@
   .contact-row{grid-template-columns:minmax(0,1fr) auto}
   .contact-email{grid-column:1/-1}
 }
+
+.contact-finder{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.contact-finder>summary{cursor:pointer;font-weight:650}
+.contact-finder[open]>summary{margin-bottom:16px}
+.contact-search{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+.contact-search label{grid-column:1/-1}
+.contact-search input{margin:0;min-width:0}
+.contact-search button{padding:10px 12px}
+.contact-finder .pagination{justify-content:space-between;margin-bottom:0}
+@media(max-width:540px){.contact-search{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-search input{grid-column:1/-1}}
