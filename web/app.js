@@ -223,30 +223,56 @@ function drawTrend(rows) {
   if(!rows.length) { container.textContent='Nessun dato di andamento disponibile.'; return; }
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');
-  svg.setAttribute('viewBox','0 0 800 280'); svg.setAttribute('role','img');
+  svg.setAttribute('viewBox','0 0 800 300'); svg.setAttribute('role','img');
   svg.setAttribute('aria-label','Andamento delle presenze stimate per padiglione');
+  const pad={left:66,right:24,top:18,bottom:46};
+  const plotWidth=800-pad.left-pad.right;
+  const plotHeight=300-pad.top-pad.bottom;
+  const baseline=pad.top+plotHeight;
   const start=Math.min(...rows.map(r=>Date.parse(r.istante)));
   const end=Math.max(...rows.map(r=>Date.parse(r.istante)));
   const max=Math.max(1,...rows.map(r=>r.presenti));
-  const x=value=>65+(Date.parse(value)-start)/Math.max(1,end-start)*710;
-  const y=value=>225-value/max*200;
-  const element=(name,attrs,text)=>{const el=document.createElementNS(ns,name);for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);if(text!=null) el.textContent=text;svg.append(el);return el;};
+  const x=value=>pad.left+(Date.parse(value)-start)/Math.max(1,end-start)*plotWidth;
+  const y=value=>pad.top+plotHeight-value/max*plotHeight;
+  const make=(name,attrs,text,parent=svg)=>{
+    const el=document.createElementNS(ns,name);
+    for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+    if(text!=null) el.textContent=text;
+    parent.append(el); return el;
+  };
+  const time=value=>new Date(value).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
+  const inkMuted='#8ea0c8';
+  const defs=make('defs',{});
+  const colors=['#5b9dff','#a07bff','#67e8f9'];
   for(const fraction of [0,.5,1]) {
-    element('line',{x1:65,x2:775,y1:y(max*fraction),y2:y(max*fraction),stroke:'#363c38'});
-    element('text',{x:55,y:y(max*fraction)+5,'text-anchor':'end',fill:'#b0b8ae','font-size':12},number.format(Math.round(max*fraction)));
+    make('line',{x1:pad.left,x2:800-pad.right,y1:y(max*fraction),y2:y(max*fraction),stroke:'#1e2a4a','stroke-dasharray':fraction===0?'':'4 6'});
+    make('text',{x:pad.left-12,y:y(max*fraction)+4,'text-anchor':'end',fill:inkMuted,'font-size':11,'font-family':'system-ui, sans-serif'},number.format(Math.round(max*fraction)));
+  }
+  for(const fraction of [0,.5,1]) {
+    const px=pad.left+fraction*plotWidth;
+    make('line',{x1:px,x2:px,y1:pad.top,y2:baseline,stroke:'rgba(120,160,255,.08)'});
+    make('text',{x:px,y:300-14,fill:inkMuted,'font-size':11,'font-family':'system-ui, sans-serif','text-anchor':fraction===0?'start':fraction===1?'end':'middle'},time(new Date(start+(end-start)*fraction).toISOString()));
   }
   const legend=document.createElement('div');legend.className='chart-legend';
-  const colors=['#d2ff5a','#86cfff','#ffb38a'];
   [...new Set(rows.map(r=>r.padiglione))].sort().forEach((pavilion,index)=>{
     const points=rows.filter(r=>r.padiglione===pavilion).sort((a,b)=>Date.parse(a.istante)-Date.parse(b.istante));
     const color=colors[index%colors.length];
-    element('polyline',{points:points.map(r=>`${x(r.istante)},${y(r.presenti)}`).join(' '),fill:'none',stroke:color,'stroke-width':3,'stroke-linejoin':'round'});
-    if(points.length===1) element('circle',{cx:x(points[0].istante),cy:y(points[0].presenti),r:4,fill:color});
+    const gradientId=`trend-fill-${index}`;
+    const gradient=make('linearGradient',{id:gradientId,x1:'0',y1:'0',x2:'0',y2:'1'},null,defs);
+    make('stop',{offset:'0%','stop-color':color,'stop-opacity':'.26'},null,gradient);
+    make('stop',{offset:'100%','stop-color':color,'stop-opacity':'0'},null,gradient);
+    if(points.length) {
+      const coords=points.map(row=>[x(row.istante),y(row.presenti)]);
+      if(points.length>1) {
+        const area=`M ${coords[0][0]},${coords[0][1]} `+coords.slice(1).map(([cx,cy])=>`L ${cx},${cy}`).join(' ')+` L ${coords[coords.length-1][0]},${baseline} L ${coords[0][0]},${baseline} Z`;
+        make('path',{d:area,fill:`url(#${gradientId})`,stroke:'none'});
+        make('polyline',{points:coords.map(([cx,cy])=>`${cx},${cy}`).join(' '),fill:'none',stroke:color,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
+      }
+      const last=points[points.length-1];
+      make('circle',{cx:x(last.istante),cy:y(last.presenti),r:3.5,fill:color,stroke:'#05060d','stroke-width':2});
+    }
     const label=document.createElement('span');label.style.color=color;label.textContent=pavilion;legend.append(label);
   });
-  const time=value=>new Date(value).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
-  element('text',{x:65,y:255,fill:'#b0b8ae','font-size':12},time(start));
-  element('text',{x:775,y:255,fill:'#b0b8ae','font-size':12,'text-anchor':'end'},time(end));
   container.append(legend,svg);
   const details=document.createElement('details'); const summary=document.createElement('summary');summary.textContent='Leggi i dati del grafico';details.append(summary);
   const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');
@@ -312,7 +338,7 @@ function logout() {
   shownEdition=null;
   session=null; clearTimeout(timer); pending?.abort();
   $('workspace').hidden=true; $('login-panel').hidden=false; $('logout').hidden=true;
-  $('identity').textContent='Area riservata'; $('pavilions').replaceChildren(); $('summary').replaceChildren(); $('visits').replaceChildren();
+  $('identity').textContent='Area riservata'; $('identity').title=''; $('pavilions').replaceChildren(); $('summary').replaceChildren(); $('visits').replaceChildren();
   $('demo-banner').hidden=true;
   message(''); $('username').focus();
 }
@@ -423,7 +449,8 @@ $('login-form').addEventListener('submit',async event=>{
     $('staff').hidden=!staff; $('exhibitor').hidden=staff;
     $('area-label').textContent=staff?'OPERAZIONI FIERA':'AREA ESPOSITORE';
     $('page-title').textContent=staff?'Il festival, adesso.':'Il tuo stand, in numeri.';
-    $('identity').textContent=staff?'Staff ARCADE':`Espositore ${session.idEspositore}`;
+    $('identity').textContent=staff?'Staff ARCADE':session.idEspositore;
+    $('identity').title=staff?'Staff ARCADE':`Espositore ${session.idEspositore}`;
     contactsPage=0; resetVisitFilters();
     await refresh();
   } catch(error) { message(error.message); }
