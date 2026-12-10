@@ -65,7 +65,7 @@ ancora una simulazione in movimento o avvisi di capienza.
 - `GET /affluenza/andamento` (STAFF)
 - `GET /affluenza/ingressi` (STAFF)
 - `GET /affluenza/giornata` (STAFF)
-- `GET /espositore/me/visite?edizione=2025` (ESPOSITORE)
+- `GET /espositore/me/visite?edizione=2025&giorno=2025-12-20&codiceStand=P1-C01` (ESPOSITORE)
 - `GET /espositore/me/riepilogo?edizione=2025` (ESPOSITORE)
 
 La pagina staff mostra presenze, visitatori, ingressi, picco, grafico andamento
@@ -74,7 +74,10 @@ le visite per giorno e ora e permette di scegliere l'edizione. Nel 2024 le
 visite non erano rilevate: l'assenza di righe non significa zero visite.
 
 L'identificativo espositore viene ricavato dal JWT firmato; un parametro URL
-`idEspositore` non modifica il filtro. Nessun endpoint implementato restituisce
+`idEspositore` non modifica il filtro. `giorno` e `codiceStand` sono filtri
+facoltativi e combinabili sulle visite: un giorno malformato o di un'altra
+edizione e uno stand vuoto o oltre 10 caratteri rispondono 400, mentre un filtro
+valido senza righe risponde 200 con array vuoto. Nessun endpoint implementato restituisce
 nomi o email dei visitatori. Gli errori usano `{status, message}`; un problema
 di accesso al database risponde 503 senza dettagli SQL.
 
