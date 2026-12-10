@@ -223,7 +223,7 @@ button{color:var(--accent-ink)}
   #workspace>.page-heading>div,#workspace>.page-heading>#refresh{grid-column:1;justify-self:center}
 }
 @media(min-width:1320px){
-  main:has(#workspace:not([hidden])){max-width:1512px;padding-inline:16px 32px}
+  main:has(#workspace:not([hidden])){max-width:none}
   #workspace{display:grid;grid-template-columns:0 minmax(0,1fr);grid-template-rows:auto 60px auto 1fr}
   #workspace:has(#section-menu[open]){grid-template-columns:244px minmax(0,1fr)}
   #workspace>.page-heading{grid-row:1;grid-column:1/-1}
