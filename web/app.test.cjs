@@ -8,14 +8,16 @@ assert.equal(new Set(ids).size,ids.length,'HTML ids must be unique');
 function element(tag='div') {
  return {tag,children:[],textContent:'',value:'',hidden:false,disabled:false,style:{},dataset:{},listeners:{},
  append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},
- setAttribute(){},focus(){},showModal(){},close(){},addEventListener(name,fn){this.listeners[name]=fn;}};
+ setAttribute(){},focus(){},showModal(){},close(){},closest(){return this;},addEventListener(name,fn){this.listeners[name]=fn;}};
 }
 const els=Object.fromEntries(ids.map(id=>[id,element()]));
 els['demo-time'].value='11:55'; els.edition.value='2025';
 let scheduled;
 const context={Option:function(text,value){this.textContent=text;this.value=value;},Intl,Date,URLSearchParams,AbortController,AbortSignal,console,
  setTimeout(fn){scheduled=fn;return 1;},clearTimeout(){scheduled=null;},
- document:{getElementById(id){assert.ok(els[id],`Unknown HTML id ${id}`);return els[id];},createElement:element,createElementNS:(_,tag)=>element(tag)},
+ IntersectionObserver:class {observe(){}},
+ document:{getElementById(id){assert.ok(els[id],`Unknown HTML id ${id}`);return els[id];},createElement:element,createElementNS:(_,tag)=>element(tag),
+ addEventListener(){},querySelectorAll(){return [];}},
  fetch:async path=>({ok:true,status:200,json:async()=>path.includes('/giornata')?{visitatori:0,ingressi:0,piccoPresenti:0}:[]})};
 vm.createContext(context);vm.runInContext(readFileSync(__dirname+'/app.js','utf8'),context);
 const run=s=>vm.runInContext(s,context);
