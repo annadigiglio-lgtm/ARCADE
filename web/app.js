@@ -72,6 +72,7 @@ let timer = null;
 let pending = null;
 let unusableContacts = [];
 let contactFacets = [];
+const selectedContactDays = new Set();
 let contactRequest = null;
 const contactsPageSize = 5;
 let historicalDays = null;
@@ -133,6 +134,10 @@ function clearPrivateData() {
   contactRequest=null;
   unusableContacts=[];
   contactFacets=[];
+  selectedContactDays.clear();
+  $('contact-days').open=false;
+  $('contact-days').hidden=true;
+  $('contact-day-options').replaceChildren();
   $('contact-type').value='all';
   $('contact-clear').disabled=true;
   for(const id of ['contact-stand','contact-age','contact-interest']) $(id).replaceChildren();
@@ -526,6 +531,7 @@ function drawContacts(summaries,contacts,unusable,facets) {
   $('usable-count').textContent=reported.length || contacts.totalElements ? number.format(contacts.totalElements) : 'Non rilevati';
   unusableContacts=unusable;
   contactFacets=facets;
+  drawContactDays();
   const stands=[...new Set(reported.map(row=>row.codiceStand))].sort();
   const select=$('contact-stand');
   select.replaceChildren(new Option('Tutti gli stand',''),...stands.map(stand=>new Option(stand,stand)));
@@ -537,6 +543,22 @@ function drawContacts(summaries,contacts,unusable,facets) {
   updateContactFacets();
   drawUnusableContacts();
   drawContactResults(contacts);
+}
+function drawContactDays() {
+  const days=contactFacets.filter(row=>row.tipo==='giorno').map(row=>row.valore).sort();
+  $('contact-days').hidden=!days.length;
+  $('contact-day-options').replaceChildren(...days.map(day=>{
+    const label=document.createElement('label');
+    const checkbox=document.createElement('input'); checkbox.type='checkbox'; checkbox.checked=selectedContactDays.has(day);
+    const date=document.createElement('span'); date.textContent=readableDay.format(new Date(day+'T12:00:00Z'));
+    checkbox.addEventListener('change',()=>{
+      if(checkbox.checked) selectedContactDays.add(day);
+      else selectedContactDays.delete(day);
+      return filterContacts();
+    });
+    label.append(checkbox,date);
+    return label;
+  }));
 }
 function updateContactFacets() {
   const stand=$('contact-stand').value;
@@ -555,13 +577,18 @@ function updateContactFacets() {
     select.disabled=type==='unusable' || values.length===0;
   }
   const hasDemographicFilter=Boolean($('contact-age').value || $('contact-interest').value);
-  $('contact-clear').disabled=!(type!=='all' || stand || hasDemographicFilter);
+  const selectedDays=selectedContactDays.size;
+  const dayCount=$('contact-day-options').children.length;
+  $('contact-days-label').textContent=!selectedDays || selectedDays===dayCount ? 'Tutte le giornate'
+    : selectedDays===1 ? readableDay.format(new Date([...selectedContactDays][0]+'T12:00:00Z'))
+      : `${number.format(selectedDays)} giornate selezionate`;
+  $('contact-clear').disabled=!(type!=='all' || stand || hasDemographicFilter || selectedDays);
   $('contacts-filter-help').hidden=type!=='unusable' && !(type==='all' && hasDemographicFilter);
 }
-function drawUnusableContacts() {
+function drawUnusableContacts(counts=unusableContacts) {
   const type=$('contact-type').value;
   const stand=$('contact-stand').value;
-  const rows=unusableContacts.filter(row=>!stand || row.codiceStand===stand);
+  const rows=counts.filter(row=>!stand || row.codiceStand===stand);
   const reasons={
     minorenni:'Minorenni',
     eta_non_disponibile:'Età non disponibile',
@@ -569,6 +596,7 @@ function drawUnusableContacts() {
     senza_email:'Senza email'
   };
   $('contacts-unusable').hidden=$('contact-filters').hidden || type==='usable' || (type==='all' && !rows.length);
+  $('unusable-empty').textContent='Nessun contatto non utilizzabile per la selezione.';
   $('unusable-empty').hidden=rows.length>0;
   $('unusable-list').replaceChildren(...rows.map(row=>{
     const item=document.createElement('li');
@@ -610,6 +638,7 @@ function drawContactResults(contacts) {
 function readContacts(edition,page,filters,signal) {
   const params=new URLSearchParams({edizione:edition,page,size:contactsPageSize});
   for(const [key,value] of Object.entries(filters)) if(value) params.set(key,value);
+  for(const day of selectedContactDays) params.append('giorni',day);
   return api('/espositore/me/contatti?'+params,{},signal);
 }
 async function filterContacts(page=0) {
@@ -617,25 +646,44 @@ async function filterContacts(page=0) {
   contactRequest?.abort();
   contactRequest=null;
   updateContactFacets();
-  drawUnusableContacts();
-  $('contact-finder').hidden=$('contact-type').value==='unusable';
-  if($('contact-finder').hidden) return;
+  const edition=$('edition').value;
+  const type=$('contact-type').value;
+  const showUsable=type!=='unusable';
+  const fetchUnusable=type!=='usable' && selectedContactDays.size>0;
+  $('contact-finder').hidden=!showUsable;
+  drawUnusableContacts(fetchUnusable ? [] : unusableContacts);
+  if(fetchUnusable) {
+    $('contacts-unusable').hidden=false;
+    $('unusable-empty').textContent='Caricamento contatti…';
+  }
+  if(!showUsable && !fetchUnusable) return;
   const controller=new AbortController();
   contactRequest=controller;
-  $('contacts').replaceChildren();
-  $('contacts-pagination').hidden=true;
-  $('contact-results').textContent='Caricamento contatti…';
-  try {
-    const results=await readContacts($('edition').value,page,{
-      stand:$('contact-stand').value,
-      fasciaEta:$('contact-age').value,
-      interesse:$('contact-interest').value
-    },controller.signal);
-    if(contactRequest===controller) drawContactResults(results);
-  } catch(error) {
-    if(contactRequest===controller && error.name!=='AbortError') $('contact-results').textContent=error.message;
-  } finally {
-    if(contactRequest===controller) contactRequest=null;
+  if(showUsable) {
+    $('contacts').replaceChildren();
+    $('contacts-pagination').hidden=true;
+    $('contact-results').textContent='Caricamento contatti…';
+  }
+  const filters={
+    stand:$('contact-stand').value,
+    fasciaEta:$('contact-age').value,
+    interesse:$('contact-interest').value
+  };
+  const params=new URLSearchParams({edizione:edition});
+  for(const day of selectedContactDays) params.append('giorni',day);
+  const [usable,unusable]=await Promise.allSettled([
+    showUsable ? readContacts(edition,page,filters,controller.signal) : null,
+    fetchUnusable ? api('/espositore/me/contatti/non-utilizzabili?'+params,{},controller.signal) : null
+  ]);
+  if(contactRequest!==controller) return;
+  contactRequest=null;
+  if(showUsable) {
+    if(usable.status==='fulfilled') drawContactResults(usable.value);
+    else $('contact-results').textContent=usable.reason.message;
+  }
+  if(fetchUnusable) {
+    if(unusable.status==='fulfilled') drawUnusableContacts(unusable.value);
+    else $('unusable-empty').textContent=unusable.reason.message;
   }
 }
 function drawRenewal(rows) {
@@ -877,6 +925,9 @@ for(const id of ['contact-type','contact-stand','contact-age','contact-interest'
 $('contact-clear').addEventListener('click',()=>{
   $('contact-type').value='all';
   for(const id of ['contact-stand','contact-age','contact-interest']) $(id).value='';
+  selectedContactDays.clear();
+  $('contact-days').open=false;
+  drawContactDays();
   return filterContacts();
 });
 for(const id of ['contacts-prev','contacts-next']) {

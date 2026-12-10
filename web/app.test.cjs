@@ -90,6 +90,30 @@ const run=s=>vm.runInContext(s,context);
  assert.equal(els['contact-type'].value,'all');
  assert.ok(['contact-stand','contact-age','contact-interest'].every(id=>els[id].value===''));
  assert.equal(els['contact-clear'].disabled,true);
+ run(`contactFacets=[
+   {tipo:'giorno',valore:'2025-12-19'},{tipo:'giorno',valore:'2025-12-20'},{tipo:'giorno',valore:'2025-12-21'}
+ ];drawContactDays()`);
+ const dateRequestUrls=[];
+ context.fetch=async path=>{
+   const url=new URL(path,'http://localhost');
+   dateRequestUrls.push(url);
+   const payload=url.pathname.endsWith('/non-utilizzabili') ? [] : {totalElements:0,totalPages:0,page:0,content:[]};
+   return {ok:true,status:200,json:async()=>payload};
+ };
+ const checkboxes=els['contact-day-options'].children.map(label=>label.children[0]);
+ checkboxes[0].checked=true;
+ await checkboxes[0].listeners.change();
+ assert.equal(els['contact-days-label'].textContent,'19 dicembre 2025');
+ checkboxes[2].checked=true;
+ await checkboxes[2].listeners.change();
+ assert.equal(els['contact-days-label'].textContent,'2 giornate selezionate');
+ assert.equal(dateRequestUrls.length,4);
+ for(const url of dateRequestUrls.slice(-2)) assert.deepEqual(url.searchParams.getAll('giorni'),['2025-12-19','2025-12-21']);
+ await els['contact-clear'].listeners.click();
+ assert.equal(els['contact-days-label'].textContent,'Tutte le giornate');
+ assert.equal(dateRequestUrls.at(-1).searchParams.has('giorni'),false);
+ context.fetch=originalFetch;
+
  els['demo-time'].value='25:00';assert.throws(()=>run('selectedDemoTime()'));
  els['demo-time'].value='18:55';
  run('session={ruolo:"STAFF",accessToken:"test"}; historicalDay={giorno:"2025-12-20",apertura:"09:00",chiusura:"19:00",offset:"+01:00"}; historicalDays=new Map();demoTime="18:55";demoRunning=true');

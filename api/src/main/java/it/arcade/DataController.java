@@ -148,7 +148,8 @@ class DataController {
     Map<String,Object> contatti(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="50") int size,
             @RequestParam(defaultValue="") String q,@RequestParam(required=false) String stand,
-            @RequestParam(required=false) String fasciaEta,@RequestParam(required=false) String interesse) {
+            @RequestParam(required=false) String fasciaEta,@RequestParam(required=false) String interesse,
+            @RequestParam(required=false) List<String> giorni) {
         checkEdition(edizione);
         if(page<0 || size<1 || size>200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Paginazione non valida");
         String query=q.strip();
@@ -171,6 +172,7 @@ class DataController {
             from+=" AND strpos(lower(concat_ws(' ', email, codice_stand, interesse)), lower(?)) > 0";
             parameters.add(query);
         }
+        from+=contactDayFilter("(raccolto_il AT TIME ZONE 'Europe/Rome')::date",giorni,edizione,parameters);
         Long total=db.queryForObject("SELECT count(*)"+from,Long.class,parameters.toArray());
         parameters.add(size);
         parameters.add((long)page*size);
@@ -187,12 +189,20 @@ class DataController {
             FROM arcade.v_contatti_espositore c
             CROSS JOIN LATERAL (VALUES ('fasciaEta', c.fascia_eta), ('interesse', c.interesse)) AS f(tipo, valore)
             WHERE c.id_espositore = ? AND c.edizione = ? AND f.valore IS NOT NULL AND btrim(f.valore) <> ''
-            ORDER BY c.codice_stand, f.tipo, f.valore
-            """,ROW,exhibitor(jwt),edizione);
+            UNION ALL
+            SELECT NULL, 'giorno', (e.data_inizio + d.giorno)::text
+            FROM arcade.edizione e
+            CROSS JOIN LATERAL generate_series(0, e.data_fine - e.data_inizio) AS d(giorno)
+            WHERE e.anno = ?
+            ORDER BY codice_stand, tipo, valore
+            """,ROW,exhibitor(jwt),edizione,edizione);
     }
     @GetMapping("/espositore/me/contatti/non-utilizzabili")
-    List<Map<String,Object>> contattiNonUtilizzabili(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione) {
+    List<Map<String,Object>> contattiNonUtilizzabili(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione,
+            @RequestParam(required=false) List<String> giorni) {
         checkEdition(edizione);
+        var parameters=new ArrayList<Object>(List.of(exhibitor(jwt),edizione));
+        String dayFilter=contactDayFilter("(k.raccolto_il AT TIME ZONE 'Europe/Rome')::date",giorni,edizione,parameters);
         // Return only aggregate reasons for the exhibitor's signed stands.
         return db.query("""
             WITH classificati AS (
@@ -205,7 +215,7 @@ class DataController {
                        END AS motivo
                 FROM arcade.contatto_stand k
                 LEFT JOIN arcade.fascia_eta f ON f.codice = k.fascia_eta
-                WHERE k.id_espositore = ? AND k.edizione = ?
+                WHERE k.id_espositore = ? AND k.edizione = ?%s
                   AND EXISTS (
                       SELECT 1 FROM arcade.contratto c
                       WHERE c.id_espositore = k.id_espositore AND c.edizione = k.edizione
@@ -217,7 +227,14 @@ class DataController {
             WHERE motivo IS NOT NULL
             GROUP BY codice_stand, motivo
             ORDER BY codice_stand, motivo
-            """,ROW,exhibitor(jwt),edizione);
+            """.formatted(dayFilter),ROW,parameters.toArray());
+    }
+    private static String contactDayFilter(String column,List<String> days,int edition,List<Object> parameters) {
+        if(days==null || days.isEmpty()) return "";
+        if(days.size()>31) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Troppe giornate selezionate");
+        var dates=days.stream().map(day->checkGiorno(day,edition)).distinct().toList();
+        parameters.addAll(dates);
+        return " AND "+column+" IN ("+String.join(", ",Collections.nCopies(dates.size(),"?"))+")";
     }
     private static String exhibitor(Jwt jwt) {
         String id=jwt.getClaimAsString("idEspositore");

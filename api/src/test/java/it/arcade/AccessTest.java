@@ -112,7 +112,7 @@ class AccessTest {
         verifyNoMoreInteractions(db);
     }
     @Test void contactFacetsAndFiltersUseTheExhibitorEdition() throws Exception {
-        when(db.query(contains("CROSS JOIN LATERAL"),eq(DataController.ROW),eq("ESP001"),eq(2025)))
+        when(db.query(contains("CROSS JOIN LATERAL"),eq(DataController.ROW),eq("ESP001"),eq(2025),eq(2025)))
             .thenReturn(List.of(Map.of("codiceStand","P1-A13","tipo","fasciaEta","valore","18-24")));
         mvc.perform(get("/espositore/me/contatti/filtri?edizione=2025&idEspositore=ESP002")
                 .header("Authorization","Bearer "+token("ESPOSITORE","ESP001")))
@@ -124,9 +124,29 @@ class AccessTest {
         mvc.perform(get("/espositore/me/contatti?edizione=2025&stand=P1-A13&fasciaEta=18-24&interesse=evento")
                 .header("Authorization","Bearer "+token("ESPOSITORE","ESP001")))
             .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
-        verify(db).query(contains("CROSS JOIN LATERAL"),eq(DataController.ROW),eq("ESP001"),eq(2025));
+        verify(db).query(contains("CROSS JOIN LATERAL"),eq(DataController.ROW),eq("ESP001"),eq(2025),eq(2025));
         verify(db).queryForObject("SELECT count(*)"+filter,Long.class,"ESP001",2025,"P1-A13","18-24","evento");
         verify(db).query(contains(filter),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("P1-A13"),eq("18-24"),eq("evento"),eq(50),eq(0L));
+        verifyNoMoreInteractions(db);
+    }
+    @Test void contactDaysFilterUsableAndUnusableCounts() throws Exception {
+        var first=java.time.LocalDate.parse("2025-12-19");
+        var second=java.time.LocalDate.parse("2025-12-21");
+        String filter=" FROM arcade.v_contatti_espositore WHERE id_espositore = ? AND edizione = ?"
+            +" AND (raccolto_il AT TIME ZONE 'Europe/Rome')::date IN (?, ?)";
+        when(db.queryForObject("SELECT count(*)"+filter,Long.class,"ESP001",2025,first,second)).thenReturn(2L);
+        String auth="Bearer "+token("ESPOSITORE","ESP001");
+        mvc.perform(get("/espositore/me/contatti?edizione=2025").param("giorni","2025-12-19","2025-12-21")
+                .header("Authorization",auth))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2));
+        mvc.perform(get("/espositore/me/contatti/non-utilizzabili?edizione=2025").param("giorni","2025-12-19","2025-12-21")
+                .header("Authorization",auth)).andExpect(status().isOk());
+        mvc.perform(get("/espositore/me/contatti?edizione=2025").param("giorni","2024-12-19")
+                .header("Authorization",auth)).andExpect(status().isBadRequest());
+        verify(db).queryForObject("SELECT count(*)"+filter,Long.class,"ESP001",2025,first,second);
+        verify(db).query(contains(filter),eq(DataController.ROW),eq("ESP001"),eq(2025),eq(first),eq(second),eq(50),eq(0L));
+        verify(db).query(contains("(k.raccolto_il AT TIME ZONE 'Europe/Rome')::date IN (?, ?)"),
+            eq(DataController.ROW),eq("ESP001"),eq(2025),eq(first),eq(second));
         verifyNoMoreInteractions(db);
     }
     @Test void unusableContactReasonsUseTokenIdentity() throws Exception {

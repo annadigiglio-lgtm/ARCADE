@@ -157,3 +157,21 @@ button{color:var(--accent-ink)}
   .time-axis-regular{display:none}
   .time-axis-compact{display:inline;font-size:19px}
 }
+
+.contact-days{position:relative;min-width:min(100%,170px)}
+.contact-days>summary{cursor:pointer;list-style:none;font-size:14px}
+.contact-days>summary>span{display:block;margin-bottom:6px}
+.contact-days>summary>strong{
+  display:block;padding:8px 26px 8px 12px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface);font-weight:400;position:relative
+}
+.contact-days>summary>strong::after{content:"";position:absolute;right:11px;top:44%;width:6px;height:6px;border:solid var(--muted);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.contact-days>fieldset{
+  position:absolute;z-index:2;inset-inline-end:0;width:230px;max-width:80vw;
+  margin:8px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)
+}
+@media(max-width:540px){.contact-days>fieldset{position:static}}
+.contact-days p{margin:0 0 8px;font-size:13px}
+#contact-day-options{display:grid;gap:8px}
+#contact-day-options label{display:flex;align-items:center;gap:8px}
+#contact-day-options input{width:auto;margin:0;accent-color:var(--accent)}

@@ -160,6 +160,14 @@
             <label for="contact-stand">Stand <select id="contact-stand"></select></label>
             <label for="contact-age">Fascia d&rsquo;et&agrave; <select id="contact-age"></select></label>
             <label for="contact-interest">Interesse <select id="contact-interest"></select></label>
+            <details id="contact-days" class="contact-days" hidden>
+              <summary><span>Giornate</span><strong id="contact-days-label">Tutte le giornate</strong></summary>
+              <fieldset>
+                <legend>Scegli una o pi&ugrave; giornate</legend>
+                <p class="muted">Senza selezione sono incluse tutte le giornate.</p>
+                <div id="contact-day-options"></div>
+              </fieldset>
+            </details>
             <button type="button" class="secondary" id="contact-clear" disabled>Azzera filtri</button>
             <p id="contacts-filter-help" class="muted" hidden>Fascia d&rsquo;et&agrave; e interesse si applicano solo ai contatti utilizzabili.</p>
           </div>
