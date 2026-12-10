@@ -15,13 +15,50 @@ function drawComparison(rows) {
   }));
 }
 const date = value => new Date(value).toLocaleString('it-IT', {timeZone:'Europe/Rome'});
+const romeDay = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Rome'});
+const romeTime = new Intl.DateTimeFormat('it-IT', {timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'});
+const readableDay = new Intl.DateTimeFormat('it-IT', {dateStyle:'long',timeZone:'Europe/Rome'});
+const hourlyNumber = new Intl.NumberFormat('it-IT', {useGrouping:'always'});
 let session = null;
 let timer = null;
 let pending = null;
 let contactsPage = 0;
+let historicalDays = null;
+let historicalDay = null;
 let demoTime = null;
 let demoRunning = false;
-function stopDemo() { demoRunning=false; $('demo-play').textContent='Avvia simulazione'; }
+let hourlyData = null;
+let passageDetail = null;
+let passagesRequest = null;
+function stopDemo() { demoRunning=false; $('demo-play').textContent='Riproduci la giornata'; }
+function selectStaffDay(day, time) {
+  stopDemo();
+  historicalDay=day;
+  demoTime=day ? time ?? day.apertura : null;
+  $('historical-controls').hidden=!day;
+  if(day) {
+    $('demo-time').min=day.apertura;
+    $('demo-time').max=day.chiusura;
+    $('demo-time').value=demoTime;
+  }
+  $('staff-day-help').textContent=day
+    ? 'Scegli un’ora per vedere le presenze stimate e gli ingressi registrati fino a quel momento. La riproduzione avanza di 15 minuti per volta.'
+    : historicalDays.size
+      ? 'Dati della giornata corrente, aggiornati ogni 30 secondi. Nel menu trovi anche le giornate passate con ingressi registrati.'
+      : 'Dati della giornata corrente, aggiornati ogni 30 secondi. Nessuna giornata storica disponibile.';
+}
+function showCalendar({giornate,riferimento}) {
+  historicalDays=new Map(giornate.map(day=>[day.giorno,day]));
+  const select=$('staff-day');
+  select.replaceChildren(new Option('Oggi',''),...giornate.map(day=>
+    new Option(readableDay.format(new Date(day.giorno+'T12:00:00Z')),day.giorno)));
+  const reference=new Date(riferimento);
+  const day=historicalDays.get(romeDay.format(reference));
+  const time=romeTime.format(reference);
+  select.value=day?.giorno ?? '';
+  selectStaffDay(day,day && time>=day.apertura && time<=day.chiusura ? time : undefined);
+  select.disabled=false;
+}
 function clearPrivateData() {
   ['comparison','visits','contacts','renewal','stand-summaries'].forEach(id=>$(id).replaceChildren());
   ['comparison-empty','contacts-empty','renewal-empty','summaries-empty'].forEach(id=>$(id).hidden=true);
@@ -37,7 +74,9 @@ function tableRows(id,rows) {
 }
 function selectedDemoTime() {
   const value=$('demo-time').value;
-  if(!/^\d{2}:\d{2}$/.test(value) || value<'09:00' || value>'19:00') throw new Error('Scegli un orario fra le 09:00 e le 19:00.');
+  if(!$('demo-time').validity.valid || !value) {
+    throw new Error(`Scegli un orario fra le ${historicalDay.apertura} e le ${historicalDay.chiusura}.`);
+  }
   return value;
 }
 function message(text='') { $('message').textContent=text; }
@@ -52,12 +91,106 @@ async function api(path, options={}, signal) {
   }
   return body;
 }
-function card(label,value,code) {
+function card(label,value,code,description) {
   const el=document.createElement('article'); el.className='card';
   if(code) { const tag=document.createElement('span'); tag.className='code'; tag.textContent=code; el.append(tag); }
   const title=document.createElement('h3'); title.textContent=label;
   const amount=document.createElement('strong'); amount.textContent=value==null ? '—' : number.format(value);
-  el.append(title,amount); return el;
+  el.append(title,amount);
+  if(description) {
+    const note=document.createElement('p'); note.className='card-note'; note.textContent=description; el.append(note);
+  }
+  return el;
+}
+function drawHourly() {
+  if(!hourlyData) return;
+  const {entries,pavilions,instant}=hourlyData;
+  const metric=$('hourly-metric').value;
+  $('hourly-help').textContent=metric==='ingressi'
+    ? 'Ogni lettura valida conta un passaggio. Per esempio, un biglietto famiglia da quattro persone vale un passaggio. Seleziona un numero per vedere le letture.'
+    : 'Un biglietto famiglia da quattro persone conta quattro persone a ogni lettura. Chi passa più volte può essere contato più volte. Seleziona un numero per vedere le letture.';
+  $('hourly-empty').hidden=entries.length>0;
+  $('hourly-table').hidden=!entries.length;
+
+  const header=document.createElement('tr');
+  for(const label of ['Fascia oraria',...pavilions.map(row=>`${row.padiglione} · ${row.nomePadiglione}`),'Totale']) {
+    const th=document.createElement('th'); th.scope='col'; th.textContent=label; header.append(th);
+  }
+  $('entries-head').replaceChildren(header);
+
+  const hours=new Map();
+  for(const row of entries) {
+    const start=Date.parse(row.ora);
+    if(!hours.has(start)) hours.set(start,new Map());
+    hours.get(start).set(row.padiglione,Number(row[metric]));
+  }
+  $('entries').replaceChildren(...Array.from(hours,([start,counts])=>{
+    const tr=document.createElement('tr');
+    const end=start+60*60*1000;
+    const partial=end>instant;
+    const label=document.createElement('th'); label.scope='row';
+    const interval=`${romeTime.format(start)}–${romeTime.format(Math.min(end,instant))}`;
+    label.textContent=interval;
+    if(partial) {
+      const note=document.createElement('small'); note.textContent='Fascia parziale'; label.append(note);
+    }
+    tr.append(label);
+    const values=pavilions.map(row=>counts.get(row.padiglione) ?? 0);
+    const totals=[...values,values.reduce((sum,count)=>sum+count,0)];
+    for(const [index,value] of totals.entries()) {
+      const td=document.createElement('td');
+      const pavilion=pavilions[index]?.padiglione;
+      const formatted=hourlyNumber.format(value);
+      if(value>0) {
+        const button=document.createElement('button');
+        button.type='button'; button.className='hourly-count'; button.textContent=formatted;
+        button.setAttribute('aria-label',`Dettaglio ${pavilion ?? 'di tutti i padiglioni'}, ${interval}, ${formatted} ${metric==='ingressi' ? 'passaggi' : 'persone nei passaggi'}`);
+        button.addEventListener('click',()=>openPassages({start,instant,pavilion,interval}));
+        td.append(button);
+      } else {
+        td.textContent=formatted;
+      }
+      tr.append(td);
+    }
+    return tr;
+  }));
+}
+function openPassages(detail) {
+  clearTimeout(timer);
+  passageDetail=detail;
+  $('passages-period').textContent=`${readableDay.format(detail.start)} · ${detail.interval} · ${detail.pavilion ?? 'Tutti i padiglioni'}`;
+  $('passages-dialog').showModal();
+  loadPassages(0);
+}
+async function loadPassages(page) {
+  const detail=passageDetail;
+  if(!detail) return;
+  passagesRequest?.abort();
+  const controller=new AbortController();
+  passagesRequest=controller;
+  const query=new URLSearchParams({ora:new Date(detail.start).toISOString(),istante:new Date(detail.instant).toISOString(),page});
+  if(detail.pavilion) query.set('padiglione',detail.pavilion);
+  $('passages-prev').disabled=true;
+  $('passages-next').disabled=true;
+  $('passages-status').textContent='Caricamento…';
+  $('passages-rows').replaceChildren();
+  try {
+    const rows=await api('/affluenza/passaggi?'+query,{},controller.signal);
+    if(passagesRequest!==controller) return;
+    const readTime=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    tableRows('passages-rows',rows.slice(0,50).map(row=>[
+      readTime.format(new Date(row.rilevatoIl)),row.codiceVarco,row.codiceBiglietto,number.format(row.persone)
+    ]));
+    $('passages-status').textContent=rows.length ? `Pagina ${page+1}` : 'Nessun passaggio in questa fascia.';
+    detail.page=page;
+    $('passages-prev').disabled=page===0;
+    $('passages-next').disabled=rows.length<=50;
+  } catch(error) {
+    if(passagesRequest!==controller) return;
+    $('passages-status').textContent=error.message;
+    $('passages-prev').disabled=detail.page===undefined || detail.page===0;
+    $('passages-next').disabled=detail.page===undefined;
+  }
 }
 function drawTrend(rows) {
   const container=$('trend'); container.replaceChildren();
@@ -97,7 +230,14 @@ function drawTrend(rows) {
   table.append(body);details.append(table);container.append(details);
 }
 function logout() {
-  stopDemo(); demoTime=null; contactsPage=0; clearPrivateData();
+  passagesRequest?.abort(); passagesRequest=null; passageDetail=null;
+  $('passages-dialog').close();
+  $('passages-rows').replaceChildren();
+  hourlyData=null; $('hourly-metric').value='ingressi';
+  stopDemo(); historicalDays=null; historicalDay=null; demoTime=null; contactsPage=0; clearPrivateData();
+  $('staff-day').replaceChildren(new Option('Oggi',''));
+  $('historical-controls').hidden=true;
+  $('staff-day-help').textContent='';
   $('comparison').replaceChildren(); $('comparison-empty').hidden=true;
   session=null; clearTimeout(timer); pending?.abort();
   $('workspace').hidden=true; $('login-panel').hidden=false; $('logout').hidden=true;
@@ -113,22 +253,48 @@ async function refresh() {
   // Remove previous values so errors cannot leave old data looking current.
   $('pavilions').replaceChildren(); $('summary').replaceChildren(); $('visits').replaceChildren(); $('trend').replaceChildren(); $('entries').replaceChildren(); $('empty').hidden=true;
   $('timestamp').textContent='Caricamento…';
+  $('staff-timestamp').textContent='Caricamento…';
+  $('staff-results').hidden=true;
+  $('today-empty').hidden=true;
   clearPrivateData();
   $('comparison').replaceChildren(); $('comparison-empty').hidden=true;
   try {
     if(session.ruolo==='STAFF') {
-      const suffix=demoTime ? `?istante=${encodeURIComponent(`2025-12-20T${demoTime}:00+01:00`)}` : '';
+      if(!historicalDays) {
+        $('staff-day').disabled=true;
+        const calendar=await api('/affluenza/calendario',{},controller.signal);
+        if(session!==currentSession || pending!==controller) return;
+        showCalendar(calendar);
+      }
+      const day=historicalDay;
+      const instant=day
+        ? `${day.giorno}T${demoTime}:00${day.offset}`
+        : (await api('/affluenza/adesso',{},controller.signal)).istante;
+      if(session!==currentSession || pending!==controller) return;
+      const suffix=`?istante=${encodeURIComponent(instant)}`;
       const [rows,summary,trend,entries]=await Promise.all(['padiglioni','giornata','andamento','ingressi'].map(endpoint=>api(`/affluenza/${endpoint}${suffix}`,{},controller.signal)));
       if(session!==currentSession || pending!==controller) return;
+      const shown=new Date(instant);
+      $('staff-timestamp').textContent=`${day ? 'Storico' : 'Oggi'} · ${readableDay.format(shown)} · ore ${romeTime.format(shown)}${demoRunning ? ' · Riproduzione in corso' : ''}`;
+      if(!day && Number(summary.ingressi)===0) {
+        $('today-empty').hidden=false;
+        return;
+      }
+      $('staff-results').hidden=false;
       $('pavilions').replaceChildren(...rows.map(r=>card(r.nomePadiglione,r.presenti,r.padiglione)));
-      $('summary').replaceChildren(card('Visitatori della giornata',summary.visitatori),card('Ingressi ai varchi',summary.ingressi),card('Picco di presenze',summary.piccoPresenti));
+      $('summary-period').textContent=`${readableDay.format(shown)} · Dati fino alle ${romeTime.format(shown)} (ora italiana)`;
+      $('summary').replaceChildren(
+        card('Visitatori entrati',summary.visitatori,null,
+          'Persone associate ai biglietti letti ai varchi. Ogni biglietto conta una volta nella giornata, anche se viene letto più volte. Un biglietto famiglia può valere più persone.'),
+        card('Passaggi ai varchi',summary.ingressi,null,
+          'Letture valide dei biglietti ai varchi di tutti i padiglioni. Lo stesso biglietto può contare più volte, per esempio quando passa da un padiglione all’altro.'),
+        card('Picco di presenze stimate',summary.piccoPresenti,null,
+          'Massimo numero stimato di persone presenti nello stesso momento nei tre padiglioni insieme. La stima viene calcolata ogni 5 minuti.'
+          +(summary.piccoIstante ? ` Picco alle ${romeTime.format(new Date(summary.piccoIstante))}.` : ''))
+      );
       drawTrend(trend);
-      $('entries').replaceChildren(...entries.map(row=>{
-        const tr=document.createElement('tr');
-        [new Date(row.ora).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}),row.padiglione,number.format(row.ingressi),number.format(row.persone)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});return tr;
-      }));
-      $('timestamp').textContent=rows.length ? `Dati riferiti al ${date(rows[0].istante)} · ${demoRunning?'Simulazione: +15 minuti ogni 5 secondi, oltre al tempo di caricamento':'Aggiornamento ogni 30 secondi'}` : 'Nessun padiglione disponibile';
-      $('demo-status').textContent=demoTime ? `Simulazione storica · 20/12/2025 ore ${demoTime}${demoRunning?' · in riproduzione':''}` : 'Ora configurata dal servizio.';
+      hourlyData={entries,pavilions:rows,instant:shown.getTime()};
+      drawHourly();
     } else {
       const edition=$('edition').value;
       const [rows,comparison,contacts,renewal,summaries]=await Promise.all([
@@ -168,17 +334,20 @@ async function refresh() {
     if(error.name!=='AbortError' && pending===controller) {
       stopDemo(); controller.abort(); clearPrivateData();
       ['pavilions','summary','trend','entries'].forEach(id=>$(id).replaceChildren());
-      message(error.message); $('timestamp').textContent='Dati non disponibili: riprova con Aggiorna dati.';
+      message(error.message);
+      $(currentSession.ruolo==='STAFF' ? 'staff-timestamp' : 'timestamp').textContent='Dati non disponibili. Riprova con “Aggiorna dati”.';
     }
   } finally {
     if(pending===controller) {
       pending=null; $('refresh').disabled=false;
-      if(session?.ruolo==='STAFF') timer=setTimeout(()=>{
-        if(demoRunning && demoTime) {
-          const [h,m]=demoTime.split(':').map(Number); const next=Math.min(h*60+m+15,19*60);
+      if(session?.ruolo==='STAFF' && (demoRunning || !historicalDay)) timer=setTimeout(()=>{
+        if(demoRunning) {
+          const minutes=value=>{const [h,m]=value.split(':').map(Number);return h*60+m;};
+          const closing=minutes(historicalDay.chiusura);
+          const next=Math.min(minutes(demoTime)+15,closing);
           demoTime=`${String(Math.floor(next/60)).padStart(2,'0')}:${String(next%60).padStart(2,'0')}`;
           $('demo-time').value=demoTime;
-          if(next===19*60) stopDemo();
+          if(next===closing) stopDemo();
         }
         refresh();
       },demoRunning?5000:30000);
@@ -193,9 +362,9 @@ $('login-form').addEventListener('submit',async event=>{
     if(!['STAFF','ESPOSITORE'].includes(result.ruolo)) throw new Error('Questa area è dedicata a staff ed espositori.');
     session=result; $('login-panel').hidden=true; $('workspace').hidden=false; $('logout').hidden=false;
     const staff=session.ruolo==='STAFF';
-    $('staff').hidden=!staff; $('exhibitor').hidden=staff;
+    $('staff').hidden=!staff; $('exhibitor').hidden=staff; $('timestamp').hidden=staff;
     $('area-label').textContent=staff?'OPERAZIONI FIERA':'AREA ESPOSITORE';
-    $('page-title').textContent=staff?'Il festival, adesso.':'Il tuo stand, in numeri.';
+    $('page-title').textContent=staff?'Affluenza del festival':'Il tuo stand, in numeri.';
     $('identity').textContent=staff?'Staff ARCADE':`Espositore ${session.idEspositore}`;
     await refresh();
   } catch(error) { message(error.message); }
@@ -203,12 +372,23 @@ $('login-form').addEventListener('submit',async event=>{
 });
 $('logout').addEventListener('click',logout);
 $('refresh').addEventListener('click',refresh);
+$('hourly-metric').addEventListener('change',drawHourly);
+$('passages-prev').addEventListener('click',()=>loadPassages(passageDetail.page-1));
+$('passages-next').addEventListener('click',()=>loadPassages(passageDetail.page+1));
+$('passages-dialog').addEventListener('close',()=>{
+  passagesRequest?.abort(); passagesRequest=null; passageDetail=null;
+  $('passages-rows').replaceChildren();
+  if(session && (demoRunning || !historicalDay)) timer=setTimeout(refresh,demoRunning?5000:30000);
+});
 $('edition').addEventListener('change',()=>{contactsPage=0;refresh();});
 $('contacts-prev').addEventListener('click',()=>{if(contactsPage>0) { contactsPage--; refresh(); }});
 $('contacts-next').addEventListener('click',()=>{contactsPage++; refresh();});
 $('demo-apply').addEventListener('click',()=>{try { demoTime=selectedDemoTime();stopDemo();refresh(); } catch(error) { message(error.message); }});
 $('demo-play').addEventListener('click',()=>{
   if(demoRunning) {stopDemo();refresh();return;}
-  try {demoTime=selectedDemoTime();if(demoTime==='19:00') {demoTime='09:00';$('demo-time').value=demoTime;}demoRunning=true;$('demo-play').textContent='Pausa';refresh();} catch(error) {message(error.message);}
+  try {demoTime=selectedDemoTime();if(demoTime===historicalDay.chiusura) {demoTime=historicalDay.apertura;$('demo-time').value=demoTime;}demoRunning=true;$('demo-play').textContent='Metti in pausa';refresh();} catch(error) {message(error.message);}
 });
-$('demo-reset').addEventListener('click',()=>{stopDemo();demoTime=null;refresh();});
+$('staff-day').addEventListener('change',()=>{
+  selectStaffDay(historicalDays.get($('staff-day').value));
+  refresh();
+});

@@ -14,23 +14,69 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 class DataController {
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
     private final JdbcTemplate db;
     private final OffsetDateTime demoInstant;
     DataController(JdbcTemplate db,@Value("${arcade.demo.istante}") String demoInstant) {
         this.db=db; this.demoInstant="live".equals(demoInstant) ? null : OffsetDateTime.parse(demoInstant);
     }
+    @GetMapping("/affluenza/calendario")
+    Map<String,Object> calendario() {
+        var days=db.query("""
+            SELECT DISTINCT i.giorno, e.ora_apertura, e.ora_chiusura
+            FROM arcade.v_ingresso i
+            JOIN arcade.edizione e ON e.anno = i.edizione
+                AND i.giorno BETWEEN e.data_inizio AND e.data_fine
+            WHERE e.anno BETWEEN 2024 AND 2026
+                AND i.giorno < (now() AT TIME ZONE 'Europe/Rome')::date
+            ORDER BY giorno DESC
+            """,(rs,index) -> {
+                var day=rs.getObject("giorno",LocalDate.class);
+                var opening=rs.getObject("ora_apertura",LocalTime.class);
+                var closing=rs.getObject("ora_chiusura",LocalTime.class);
+                return Map.of("giorno",day,"apertura",opening.toString(),"chiusura",closing.toString(),
+                    "offset",day.atTime(opening).atZone(ROME).getOffset().getId());
+            });
+        return Map.of("giornate",days,"riferimento",demoInstant==null ? now().toString() : demoInstant.toString());
+    }
+    @GetMapping("/affluenza/adesso")
+    Map<String,String> adesso() { return Map.of("istante",now().toString()); }
+
+    private static OffsetDateTime now() { return OffsetDateTime.now(ROME); }
+
     // The names are constants, never supplied by a request. All values are bound parameters.
     @GetMapping("/affluenza/padiglioni") List<Map<String,Object>> presenze(@RequestParam(required=false) OffsetDateTime istante) { return at("presenze_al",istante); }
     @GetMapping("/affluenza/andamento") List<Map<String,Object>> andamento(@RequestParam(required=false) OffsetDateTime istante) { return at("andamento_al",istante); }
     @GetMapping("/affluenza/ingressi") List<Map<String,Object>> ingressi(@RequestParam(required=false) OffsetDateTime istante) { return at("ingressi_al",istante); }
+    @GetMapping("/affluenza/passaggi")
+    List<Map<String,Object>> passaggi(@RequestParam OffsetDateTime ora, @RequestParam OffsetDateTime istante,
+            @RequestParam(required=false) String padiglione, @RequestParam(defaultValue="0") int page) {
+        var hour=ora.atZoneSameInstant(ROME);
+        if(page<0 || hour.getMinute()!=0 || hour.getSecond()!=0 || hour.getNano()!=0
+                || !hour.toLocalDate().equals(istante.atZoneSameInstant(ROME).toLocalDate()) || ora.isAfter(istante))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Fascia oraria non valida");
+        String sql="""
+            SELECT rilevato_il, codice_varco, id_biglietto AS codice_biglietto, persone
+            FROM arcade.v_ingresso
+            WHERE rilevato_il >= ? AND rilevato_il < ? AND rilevato_il <= ?
+            """;
+        var parameters=new ArrayList<Object>(List.of(ora,ora.plusHours(1),istante));
+        if(padiglione!=null) {
+            sql+=" AND padiglione = ?";
+            parameters.add(padiglione);
+        }
+        parameters.add(50L*page);
+        return db.query(sql+" ORDER BY rilevato_il, id LIMIT 51 OFFSET ?",ROW,parameters.toArray());
+    }
     @GetMapping("/affluenza/giornata") Map<String,Object> giornata(@RequestParam(required=false) OffsetDateTime istante) {
         var rows=at("giornata_al",istante);
         if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Giornata non disponibile");
         return rows.getFirst();
     }
     private List<Map<String,Object>> at(String function, OffsetDateTime requested) {
-        var instant=requested!=null ? requested : demoInstant==null ? OffsetDateTime.now(ZoneId.of("Europe/Rome")) : demoInstant;
-        if(requested!=null && (requested.getYear()<2024 || requested.getYear()>2026))
+        var instant=requested!=null ? requested : demoInstant==null ? now() : demoInstant;
+        if(requested!=null && (requested.getYear()<2024 || requested.getYear()>2026)
+                && !requested.atZoneSameInstant(ROME).toLocalDate().equals(LocalDate.now(ROME)))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Istante demo fuori dalle edizioni disponibili");
         return db.query("SELECT * FROM arcade."+function+"(?)",ROW,instant);
     }
