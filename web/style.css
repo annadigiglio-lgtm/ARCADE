@@ -124,6 +124,7 @@ header{
 }
 .brand{color:var(--warm);letter-spacing:.08em}
 .brand span{color:var(--muted)}
+.login-brand{color:var(--warm)}
 button{color:var(--accent-ink)}
 :focus-visible{outline-color:var(--warm)}
 .secondary:hover{background:#2c3440}
