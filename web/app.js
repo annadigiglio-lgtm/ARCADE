@@ -14,7 +14,6 @@ function drawComparison(rows) {
     return tr;
   }));
 }
-const date = value => new Date(value).toLocaleString('it-IT', {timeZone:'Europe/Rome'});
 const romeDay = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Rome'});
 const romeTime = new Intl.DateTimeFormat('it-IT', {timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'});
 const readableDay = new Intl.DateTimeFormat('it-IT', {dateStyle:'long',timeZone:'Europe/Rome'});
@@ -23,12 +22,14 @@ let session = null;
 let timer = null;
 let pending = null;
 let contactsPage = 0;
+const contactsPageSize = 10;
 let historicalDays = null;
 let historicalDay = null;
 let demoTime = null;
 let demoRunning = false;
 let hourlyData = null;
 let trendData = null;
+let exhibitorVisits = [];
 let passageDetail = null;
 let passagesRequest = null;
 function stopDemo() { demoRunning=false; $('demo-play').textContent='Riproduci la giornata'; }
@@ -62,9 +63,15 @@ function showCalendar({giornate,riferimento}) {
   select.disabled=false;
 }
 function clearPrivateData() {
-  ['comparison','visits','contacts','renewal','stand-summaries'].forEach(id=>$(id).replaceChildren());
+  exhibitorVisits=[];
+  $('exhibitor-visits').hidden=true;
+  ['comparison','visit-trend','visit-highlights','contacts','renewal','stand-summaries'].forEach(id=>$(id).replaceChildren());
   ['comparison-empty','contacts-empty','renewal-empty','summaries-empty'].forEach(id=>$(id).hidden=true);
+  $('contacts-summary').hidden=true;
+  $('contact-dialog').close();
+  $('contact-details').replaceChildren();
   $('contacts-page').textContent='';
+  $('contacts-pagination').hidden=true;
   $('contacts-prev').disabled=true; $('contacts-next').disabled=true;
 }
 function tableRows(id,rows) {
@@ -268,7 +275,10 @@ function drawTrend() {
       }
     }
   }
-  const container=$('trend'); container.replaceChildren();
+  drawTimeChart($('trend'),rows,groupLabel,valueLabel);
+}
+function drawTimeChart(container,rows,groupLabel,valueLabel,detailLabel='Leggi i dati del grafico') {
+  container.replaceChildren();
   if(!rows.length) { container.textContent='Nessun dato di andamento disponibile.'; return; }
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');
@@ -297,18 +307,109 @@ function drawTrend() {
   element('text',{x:65,y:255,fill:'#b0b8ae','font-size':12},time(start));
   element('text',{x:775,y:255,fill:'#b0b8ae','font-size':12,'text-anchor':'end'},time(end));
   container.append(legend,svg);
-  const details=document.createElement('details'); const summary=document.createElement('summary');summary.textContent='Leggi i dati del grafico';details.append(summary);
+  const details=document.createElement('details'); const summary=document.createElement('summary');summary.textContent=detailLabel;details.append(summary);
   const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');
   for(const title of ['Ora italiana',groupLabel,valueLabel]) { const th=document.createElement('th');th.scope='col';th.textContent=title;tr.append(th); }head.append(tr);table.append(head);
   const body=document.createElement('tbody');
   rows.forEach(row=>{const tr=document.createElement('tr');[time(row.time),row.group,number.format(row.value)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});body.append(tr);});
-  table.append(body);details.append(table);container.append(details);
+  table.append(body);
+  const tableWrap=document.createElement('div'); tableWrap.className='table-wrap'; tableWrap.append(table);
+  details.append(tableWrap);container.append(details);
+}
+function drawExhibitorVisits() {
+  const day=$('visit-day').value;
+  const rows=exhibitorVisits.filter(row=>row.giorno===day);
+  const total=$('visit-group').value==='total';
+  const stands=total ? ['Tutti gli stand'] : [...new Set(rows.map(row=>row.codiceStand))].sort();
+  const hours=new Map();
+  for(const row of rows) {
+    const time=Date.parse(row.ora);
+    if(!hours.has(time)) hours.set(time,new Map());
+    const counts=hours.get(time);
+    const stand=total ? stands[0] : row.codiceStand;
+    counts.set(stand,(counts.get(stand) ?? 0)+Number(row.scansioni));
+  }
+  const points=[];
+  const lastHour=Math.max(...hours.keys());
+  for(let time=Math.min(...hours.keys());time<=lastHour;time+=60*60*1000) {
+    for(const stand of stands) {
+      points.push({time,group:stand,value:hours.get(time)?.get(stand) ?? 0});
+    }
+  }
+  drawTimeChart($('visit-trend'),points,'Stand','Visite','Mostra il dettaglio ora per ora');
+  let visits=0;
+  let peak=0;
+  let peakHour;
+  for(const [hour,counts] of [...hours].sort(([first],[second])=>first-second)) {
+    const hourlyVisits=[...counts.values()].reduce((sum,count)=>sum+count,0);
+    visits+=hourlyVisits;
+    if(hourlyVisits>peak) {
+      peak=hourlyVisits;
+      peakHour=hour;
+    }
+  }
+  const highlights=[
+    ['Visite nella giornata',number.format(visits)],
+    ['Fascia con più visite',peakHour===undefined ? '—' : `${romeTime.format(peakHour)}–${romeTime.format(peakHour+60*60*1000)}`],
+    ['Visite nella fascia di punta',number.format(peak)]
+  ];
+  $('visit-highlights').replaceChildren(...highlights.map(([label,value])=>{
+    const item=document.createElement('div');
+    const term=document.createElement('dt'); term.textContent=label;
+    const description=document.createElement('dd'); description.textContent=value;
+    item.append(term,description);
+    return item;
+  }));
+}
+function drawContacts(summaries,contacts) {
+  const reported=summaries.filter(row=>row.contatti!=null);
+  const collected=reported.reduce((sum,row)=>sum+Number(row.contatti),0);
+  $('contacts-summary').hidden=false;
+  $('collected-count').textContent=reported.length ? number.format(collected) : 'Non rilevati';
+  $('usable-count').textContent=reported.length || contacts.totalElements ? number.format(contacts.totalElements) : 'Non rilevati';
+  $('contacts').replaceChildren(...contacts.content.map(row=>{
+    const item=document.createElement('li');
+    const button=document.createElement('button'); button.type='button'; button.className='contact-row';
+    const email=document.createElement('span'); email.className='contact-email'; email.textContent=row.email;
+    const stand=document.createElement('span'); stand.className='contact-stand'; stand.textContent=`Stand ${row.codiceStand}`;
+    const action=document.createElement('span'); action.className='contact-action'; action.textContent='Apri dettaglio';
+    button.append(email,stand,action);
+    button.addEventListener('click',()=>openContact(row));
+    item.append(button);
+    return item;
+  }));
+  $('contacts-pagination').hidden=contacts.totalPages<=1;
+  $('contacts-empty').hidden=contacts.content.length>0;
+  $('contacts-page').textContent=`Pagina ${contacts.page+1} di ${contacts.totalPages}`;
+  $('contacts-prev').disabled=contacts.page<=0;
+  $('contacts-next').disabled=contacts.page+1>=contacts.totalPages;
+}
+function openContact(row) {
+  const collected=new Date(row.raccoltoIl);
+  const fields=[
+    ['Email',row.email],
+    ['Stand',row.codiceStand],
+    ['Raccolto il',`${readableDay.format(collected)} alle ${romeTime.format(collected)}`],
+    ['Interesse',row.interesse],
+    ['Fascia d’età',row.fasciaEta],
+    ['Provincia',row.provincia]
+  ];
+  $('contact-details').replaceChildren(...fields.map(([label,value])=>{
+    const item=document.createElement('div');
+    const term=document.createElement('dt'); term.textContent=label;
+    const description=document.createElement('dd'); description.textContent=value || 'Non indicato';
+    item.append(term,description);
+    return item;
+  }));
+  $('contact-dialog').showModal();
 }
 function logout() {
   passagesRequest?.abort(); passagesRequest=null; passageDetail=null;
   $('passages-dialog').close();
   $('passages-rows').replaceChildren();
   trendData=null; $('trend-group').value='padiglione';
+  $('edition').replaceChildren(); $('edition').value=''; $('edition').disabled=true;
+  $('edition-help').textContent=''; $('visit-day').replaceChildren(); $('visit-group').value='stand';
   hourlyData=null; $('hourly-metric').value='ingressi'; $('hourly-group').value='padiglione';
   stopDemo(); historicalDays=null; historicalDay=null; demoTime=null; contactsPage=0; clearPrivateData();
   $('staff-day').replaceChildren(new Option('Oggi',''));
@@ -319,7 +420,7 @@ function logout() {
   $('comparison').replaceChildren(); $('comparison-empty').hidden=true;
   session=null; clearTimeout(timer); pending?.abort();
   $('workspace').hidden=true; $('login-panel').hidden=false; $('logout').hidden=true;
-  $('identity').textContent='Area riservata'; $('pavilions').replaceChildren(); $('summary').replaceChildren(); $('visits').replaceChildren();
+  $('identity').textContent='Area riservata'; $('pavilions').replaceChildren(); $('summary').replaceChildren();
   message(''); $('username').focus();
 }
 async function refresh() {
@@ -330,7 +431,7 @@ async function refresh() {
   $('refresh').disabled=true; message('');
   trendData=null;
   // Remove previous values so errors cannot leave old data looking current.
-  $('pavilions').replaceChildren(); $('summary').replaceChildren(); $('visits').replaceChildren(); $('trend').replaceChildren(); $('entries').replaceChildren(); $('empty').hidden=true;
+  $('pavilions').replaceChildren(); $('summary').replaceChildren(); $('trend').replaceChildren(); $('entries').replaceChildren(); $('empty').hidden=true;
   $('timestamp').textContent='Caricamento…';
   $('staff-timestamp').textContent='Caricamento…';
   $('staff-results').hidden=true;
@@ -379,11 +480,30 @@ async function refresh() {
       hourlyData={entries,pavilions:rows,instant:shown.getTime()};
       drawHourly();
     } else {
-      const edition=$('edition').value;
-      const [rows,comparison,contacts,renewal,summaries]=await Promise.all([
+      const select=$('edition');
+      const previousEdition=select.value;
+      const previousDay=$('visit-day').value;
+      const comparison=await api('/espositore/me/confronto',{},controller.signal);
+      if(session!==currentSession || pending!==controller) return;
+      const editions=[...new Set(comparison.map(row=>String(row.edizione)))].sort((a,b)=>Number(b)-Number(a));
+      const edition=editions.includes(previousEdition) ? previousEdition : editions[0];
+      select.replaceChildren(...editions.map(year=>new Option(year,year)));
+      select.disabled=!edition;
+      $('edition-help').textContent=editions.length
+        ? 'L’edizione selezionata si applica al riepilogo, alle visite e ai contatti.'
+        : 'Non ci sono edizioni con contratti firmati per questo account.';
+      if(!edition) {
+        drawComparison(comparison);
+        $('timestamp').textContent='';
+        $('summaries-empty').hidden=false;
+        $('contacts-empty').hidden=false;
+        $('renewal-empty').hidden=false;
+        return;
+      }
+      select.value=edition;
+      const [rows,contacts,renewal,summaries]=await Promise.all([
         api(`/espositore/me/visite?edizione=${edition}`,{},controller.signal),
-        api('/espositore/me/confronto',{},controller.signal),
-        api(`/espositore/me/contatti?edizione=${edition}&page=${contactsPage}&size=20`,{},controller.signal),
+        api(`/espositore/me/contatti?edizione=${edition}&page=${contactsPage}&size=${contactsPageSize}`,{},controller.signal),
         api('/espositore/me/rinnovo',{},controller.signal),
         api(`/espositore/me/riepiloghi?edizione=${edition}`,{},controller.signal)
       ]);
@@ -394,24 +514,24 @@ async function refresh() {
         ...[r.visite,r.contatti,r.contattiConConsenso].map(value=>value==null?'—':number.format(value)),
         r.costoPerContatto==null?'—':euro.format(r.costoPerContatto)]));
       $('summaries-empty').hidden=summaries.length>0;
-      tableRows('contacts',contacts.content.map(r=>[r.codiceStand,date(r.raccoltoIl),r.email,r.interesse]));
-      $('contacts-empty').hidden=contacts.content.length>0;
-      $('contacts-page').textContent=contacts.totalPages ? `Pagina ${contacts.page+1} di ${contacts.totalPages} · ${contacts.totalElements} contatti` : '0 contatti';
-      $('contacts-prev').disabled=contacts.page<=0;
-      $('contacts-next').disabled=contacts.page+1>=contacts.totalPages;
+      drawContacts(summaries,contacts);
       tableRows('renewal',renewal.map(r=>[r.edizioneRinnovo,r.codiceStand,
         r.prezzoAreaStimato==null?'Non disponibile':euro.format(r.prezzoAreaStimato),
         r.prelazioneFinoAl ? new Date(`${r.prelazioneFinoAl}T12:00:00+01:00`).toLocaleDateString('it-IT',{timeZone:'Europe/Rome'}) : 'Da confermare',
         r.giaRinnovato?'Contratto o preventivo già presente':'Da valutare']));
       $('renewal-empty').hidden=renewal.length>0;
-      $('visits').replaceChildren(...rows.map(r=>{
-        const tr=document.createElement('tr');
-        const values=[r.codiceStand,new Date(`${r.giorno}T12:00:00+01:00`).toLocaleDateString('it-IT',{timeZone:'Europe/Rome'}),new Date(r.ora).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}),number.format(r.scansioni)];
-        values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);}); return tr;
-      }));
+      exhibitorVisits=rows;
+      const days=[...new Set(rows.map(row=>row.giorno))].sort();
+      const daySelect=$('visit-day');
+      daySelect.replaceChildren(...days.map(day=>new Option(readableDay.format(new Date(day+'T12:00:00Z')),day)));
+      $('exhibitor-visits').hidden=!days.length;
+      if(days.length) {
+        daySelect.value=edition===previousEdition && days.includes(previousDay) ? previousDay : days[0];
+        drawExhibitorVisits();
+      }
       $('empty').hidden=rows.length>0;
       $('empty').textContent=edition==='2024' ? 'Nel 2024 le visite agli stand non erano rilevate.' : 'Nessuna visita disponibile per questa edizione.';
-      $('timestamp').textContent=`Edizione ${edition} · Ultimo aggiornamento ${new Date().toLocaleTimeString('it-IT')}`;
+      $('timestamp').textContent='';
     }
   } catch(error) {
     if(error.name!=='AbortError' && pending===controller) {
@@ -462,8 +582,17 @@ $('passages-dialog').addEventListener('close',()=>{
   if(session && (demoRunning || !historicalDay)) timer=setTimeout(refresh,demoRunning?5000:30000);
 });
 $('edition').addEventListener('change',()=>{contactsPage=0;refresh();});
-$('contacts-prev').addEventListener('click',()=>{if(contactsPage>0) { contactsPage--; refresh(); }});
-$('contacts-next').addEventListener('click',()=>{contactsPage++; refresh();});
+$('visit-day').addEventListener('change',drawExhibitorVisits);
+$('visit-group').addEventListener('change',drawExhibitorVisits);
+$('contact-dialog').addEventListener('close',()=>$('contact-details').replaceChildren());
+for(const [id,direction] of [['contacts-prev',-1],['contacts-next',1]]) {
+  $(id).addEventListener('click',async ()=>{
+    contactsPage+=direction;
+    const currentSession=session;
+    await refresh();
+    if(session===currentSession) $('contact-list-heading').focus();
+  });
+}
 $('demo-apply').addEventListener('click',()=>applyDemoTime());
 for(const [id,offset] of [['demo-earlier',-15],['demo-later',15]]) {
   $(id).addEventListener('click',()=>{

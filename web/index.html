@@ -71,7 +71,7 @@
           <div id="hourly-table" class="table-wrap" tabindex="0" role="region" aria-labelledby="hourly-heading">
             <table class="hourly-table" aria-describedby="hourly-help"><thead id="entries-head"></thead><tbody id="entries"></tbody></table>
           </div>
-          <dialog id="passages-dialog" aria-labelledby="passages-title">
+          <dialog id="passages-dialog" class="detail-dialog" aria-labelledby="passages-title">
             <div class="section-heading">
               <h2 id="passages-title">Dettaglio dei passaggi</h2>
               <form method="dialog"><button class="secondary" autofocus>Chiudi</button></form>
@@ -88,11 +88,51 @@
             </div>
           </dialog>
         </section></div></section>
-      <section id="exhibitor" hidden><h2>Il confronto tra edizioni</h2><p class="muted">I tuoi contratti firmati, una riga per stand ed edizione. Le visite e i contatti non rilevati sono indicati con un trattino. Gli ingressi al padiglione misurano un traffico diverso dalle visite allo stand.</p><p id="comparison-empty" hidden>Nessun contratto firmato disponibile per il confronto.</p><div class="table-wrap"><table><caption class="muted">Risultati dei tuoi stand nelle edizioni disponibili</caption><thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie (mq)</th><th scope="col">Imponibile</th><th scope="col">Visite stand</th><th scope="col">Contatti</th><th scope="col">Ingressi padiglione</th></tr></thead><tbody id="comparison"></tbody></table></div><div class="section-heading"><h2>Visite al tuo stand</h2><label class="edition-label" for="edition">Edizione <select id="edition"><option>2025</option><option>2024</option><option>2026</option></select></label></div><h3>Riepilogo degli stand nell'edizione selezionata</h3><p id="summaries-empty" hidden>Nessun contratto firmato disponibile per questa edizione.</p><div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Imponibile</th><th scope="col">Visite</th><th scope="col">Contatti totali</th><th scope="col">Contatti utilizzabili</th><th scope="col">Costo per contatto</th></tr></thead><tbody id="stand-summaries"></tbody></table></div><p class="muted">Costo per contatto calcolato sui contatti totali; il dettaglio mostra solo quelli utilizzabili.</p><p id="empty" hidden></p><div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Giorno</th><th scope="col">Ora</th><th scope="col">Visite</th></tr></thead><tbody id="visits"></tbody></table></div>
-        <h2>Contatti utilizzabili</h2><p class="muted">Solo contatti maggiorenni con consenso marketing ed email disponibile, per l'edizione selezionata. I minori restano nei soli conteggi aggregati.</p>
-        <p id="contacts-empty" hidden>Nessun contatto utilizzabile per questa edizione.</p>
-        <div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Raccolto il</th><th scope="col">Email</th><th scope="col">Interesse</th></tr></thead><tbody id="contacts"></tbody></table></div>
-        <div class="pagination"><button id="contacts-prev" class="secondary">Precedente</button><span id="contacts-page" role="status"></span><button id="contacts-next" class="secondary">Successiva</button></div>
+      <section id="exhibitor" hidden>
+        <fieldset class="demo-controls">
+          <legend>Edizione da visualizzare</legend>
+          <label for="edition">Edizione <select id="edition" disabled></select></label>
+          <p id="edition-help" class="muted"></p>
+        </fieldset>
+        <h2>Il confronto tra edizioni</h2><p class="muted">I tuoi contratti firmati, una riga per stand ed edizione. Le visite e i contatti non rilevati sono indicati con un trattino. Gli ingressi al padiglione misurano un traffico diverso dalle visite allo stand.</p><p id="comparison-empty" hidden>Nessun contratto firmato disponibile per il confronto.</p><div class="table-wrap"><table><caption class="muted">Risultati dei tuoi stand nelle edizioni disponibili</caption><thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie (mq)</th><th scope="col">Imponibile</th><th scope="col">Visite stand</th><th scope="col">Contatti</th><th scope="col">Ingressi padiglione</th></tr></thead><tbody id="comparison"></tbody></table></div><h2>Visite ai tuoi stand</h2><h3>Riepilogo degli stand nell'edizione selezionata</h3><p id="summaries-empty" hidden>Nessun contratto firmato disponibile per questa edizione.</p><div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Imponibile</th><th scope="col">Visite</th><th scope="col">Contatti totali</th><th scope="col">Contatti utilizzabili</th><th scope="col">Costo per contatto</th></tr></thead><tbody id="stand-summaries"></tbody></table></div><p class="muted">Costo per contatto calcolato sui contatti totali; il dettaglio mostra solo quelli utilizzabili.</p><p id="empty" hidden></p>
+        <section id="exhibitor-visits" class="exhibitor-panel" aria-labelledby="exhibitor-trend-heading" hidden>
+          <div class="section-heading hourly-heading">
+            <h3 id="exhibitor-trend-heading">Andamento delle visite</h3>
+            <label for="visit-day">Giornata <select id="visit-day"></select></label>
+            <label for="visit-group">Raggruppa
+              <select id="visit-group">
+                <option value="stand">Per stand</option>
+                <option value="total">Totale stand</option>
+              </select>
+            </label>
+          </div>
+          <p class="muted">Scegli una giornata per vedere quando i tuoi stand hanno ricevuto pi&ugrave; visite. Ogni visita corrisponde a una scansione registrata.</p>
+          <dl id="visit-highlights" class="visit-highlights" aria-live="polite"></dl>
+          <div id="visit-trend" class="chart-panel"></div>
+        </section>
+        <section class="exhibitor-panel" aria-labelledby="contacts-heading">
+          <h2 id="contacts-heading">Contatti</h2>
+          <dl id="contacts-summary" class="visit-highlights" hidden>
+            <div><dt>Contatti raccolti</dt><dd id="collected-count"></dd></div>
+            <div><dt>Contatti utilizzabili</dt><dd id="usable-count"></dd></div>
+          </dl>
+          <p class="muted">Puoi aprire il dettaglio dei contatti maggiorenni con email e consenso marketing. Tutti gli altri compaiono solo nel totale dei raccolti.</p>
+          <h3 id="contact-list-heading" tabindex="-1">Elenco dei contatti utilizzabili</h3>
+          <p id="contacts-empty" hidden>Nessun contatto utilizzabile per questa edizione.</p>
+          <ul id="contacts" class="contact-list" aria-labelledby="contact-list-heading" role="list"></ul>
+          <div id="contacts-pagination" class="pagination" hidden>
+            <button id="contacts-prev" class="secondary">Pagina precedente</button>
+            <span id="contacts-page" role="status"></span>
+            <button id="contacts-next" class="secondary">Pagina successiva</button>
+          </div>
+          <dialog id="contact-dialog" class="detail-dialog" aria-labelledby="contact-title">
+            <div class="section-heading">
+              <h2 id="contact-title">Dettaglio del contatto</h2>
+              <form method="dialog"><button class="secondary" autofocus>Chiudi</button></form>
+            </div>
+            <dl id="contact-details" class="contact-details"></dl>
+          </dialog>
+        </section>
         <h2>Valuta la prossima edizione</h2><p class="muted">Stima indicativa per lo stesso stand nell'edizione successiva all'ultimo contratto firmato. Solo area e posizione, prima di sconti e senza extra. Prezzi e prelazione sono proposte da confermare: questa pagina non prenota e non conclude contratti.</p>
         <p id="renewal-empty" hidden>Nessuna stima disponibile: potrebbe mancare il listino dell'edizione successiva.</p>
         <div class="table-wrap"><table><thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Area stimata</th><th scope="col">Prelazione proposta</th><th scope="col">Stato</th></tr></thead><tbody id="renewal"></tbody></table></div>

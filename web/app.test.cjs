@@ -25,9 +25,20 @@ const run=s=>vm.runInContext(s,context);
  assert.equal(els.comparison.children[0].children[6].textContent,'0');
  assert.equal(els.comparison.children[0].children[1].textContent,'<script>');
  run('drawComparison([])');assert.equal(els['comparison-empty'].hidden,false);
- run('tableRows("contacts",[["TEST","date","<img src=x>",null]])');
- assert.equal(els.contacts.children[0].children[2].textContent,'<img src=x>');
- assert.equal(els.contacts.children[0].children[3].textContent,'\u2014');
+ run(`drawContacts([{contatti:14},{contatti:null}],{totalElements:11,totalPages:2,page:0,content:[
+   {codiceStand:"TEST",raccoltoIl:"2025-12-20T10:00:00+01:00",email:"<img src=x>",provincia:"TO"}
+ ]})`);
+ assert.equal(els['collected-count'].textContent,'14');
+ assert.equal(els['usable-count'].textContent,'11');
+ assert.equal(els['contacts-pagination'].hidden,false);
+ assert.equal(els['contacts-prev'].disabled,true);
+ const contact=els.contacts.children[0].children[0];
+ assert.equal(contact.children[0].textContent,'<img src=x>');
+ contact.listeners.click();
+ assert.equal(els['contact-details'].children[0].children[1].textContent,'<img src=x>');
+ assert.equal(els['contact-details'].children[5].children[1].textContent,'TO');
+ els['contact-dialog'].listeners.close();
+ assert.equal(els['contact-details'].children.length,0);
  els['demo-time'].value='25:00';assert.throws(()=>run('selectedDemoTime()'));
  els['demo-time'].value='18:55';
  run('session={ruolo:"STAFF",accessToken:"test"}; historicalDay={giorno:"2025-12-20",apertura:"09:00",chiusura:"19:00",offset:"+01:00"}; historicalDays=new Map();demoTime="18:55";demoRunning=true');
@@ -44,7 +55,7 @@ const run=s=>vm.runInContext(s,context);
    ],
    instant:Date.parse("2025-12-20T10:11:00+01:00")
  }`);
- const trendValues=()=>els.trend.children[2].children[1].children[1].children.map(row=>row.children.map(cell=>cell.textContent));
+ const trendValues=()=>els.trend.children[2].children[1].children[0].children[1].children.map(row=>row.children.map(cell=>cell.textContent));
  run('drawTrend()');
  assert.deepEqual(trendValues(),[['10:00','P1','12']]);
  els['trend-group'].value='varco';
@@ -86,6 +97,12 @@ const run=s=>vm.runInContext(s,context);
  run('logout()');assert.equal(els.contacts.children.length,0);assert.equal(els.renewal.children.length,0);
  // Multiple summaries keep missing measurements distinct from a measured zero.
  context.fetch=async path=>({ok:true,status:200,json:async()=>{
+   if(path.includes('/confronto')) return [
+    {edizione:2024,codiceStand:'TEST1'}, {edizione:2025,codiceStand:'TEST1'}, {edizione:2025,codiceStand:'TEST2'}];
+   if(path.includes('/visite?edizione=2025')) return [
+    {codiceStand:'TEST1',giorno:'2025-12-20',ora:'2025-12-20T10:00:00+01:00',scansioni:4},
+    {codiceStand:'TEST2',giorno:'2025-12-20',ora:'2025-12-20T10:00:00+01:00',scansioni:6},
+    {codiceStand:'TEST1',giorno:'2025-12-21',ora:'2025-12-21T11:00:00+01:00',scansioni:3}];
    if(path.includes('/riepiloghi')) return [
     {codiceStand:'TEST1',imponibile:100,visite:null,contatti:0,contattiConConsenso:0,costoPerContatto:null},
     {codiceStand:'TEST2',imponibile:200,visite:0,contatti:2,contattiConConsenso:1,costoPerContatto:100}];
@@ -96,6 +113,24 @@ const run=s=>vm.runInContext(s,context);
  assert.equal(els['stand-summaries'].children.length,2);
  assert.equal(els['stand-summaries'].children[0].children[2].textContent,'\u2014');
  assert.equal(els['stand-summaries'].children[1].children[2].textContent,'0');
+ assert.deepEqual(els.edition.children.map(option=>option.value),['2025','2024']);
+ assert.equal(els.edition.value,'2025');
+ assert.equal(els['visit-day'].children.length,2);
+ const visitRows=()=>els['visit-trend'].children[2].children[1].children[0].children[1].children;
+ const totalVisits=()=>els['visit-highlights'].children[0].children[1].textContent;
+ assert.equal(visitRows().length,2);
+ assert.equal(totalVisits(),'10');
+ assert.equal(els['visit-highlights'].children[1].children[1].textContent,'10:00–11:00');
+ els['visit-group'].value='total';
+ els['visit-group'].listeners.change();
+ assert.equal(visitRows()[0].children[2].textContent,'10');
+ els['visit-day'].value='2025-12-21';
+ els['visit-day'].listeners.change();
+ assert.equal(totalVisits(),'3');
+ els.edition.value='2024';
+ await run('refresh()');
+ assert.equal(els.edition.value,'2024');
+ assert.equal(els['exhibitor-visits'].hidden,true);
  // A failed sibling request must not leave previous private results visible.
  context.fetch=async()=>({ok:false,status:503,json:async()=>({message:'Unavailable'})});
  await run('refresh()');
