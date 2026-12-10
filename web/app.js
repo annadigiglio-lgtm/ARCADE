@@ -907,6 +907,13 @@ $('login-form').addEventListener('submit',async event=>{
 });
 $('logout').addEventListener('click',logout);
 const sectionMenu=$('section-menu');
+sectionMenu.addEventListener('toggle',()=>{
+  if(sectionMenu.open && sectionMenu.getBoundingClientRect().top<12) {
+    sectionMenu.closest('nav').scrollIntoView({
+      block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+    });
+  }
+});
 sectionMenu.addEventListener('click',event=>{
   const link=event.target.closest('a');
   if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

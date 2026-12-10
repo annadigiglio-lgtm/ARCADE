@@ -176,8 +176,9 @@ button{color:var(--accent-ink)}
 #contact-day-options label{display:flex;align-items:center;gap:8px}
 #contact-day-options input{width:auto;margin:0;accent-color:var(--accent)}
 
-.section-nav{position:sticky;top:12px;z-index:5;width:max-content;max-width:100%;margin:12px 0 24px}
-.section-nav summary{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:700;box-shadow:0 4px 12px #0004}
+.section-nav{position:sticky;top:12px;z-index:5;width:max-content;max-width:100%;margin:12px 0 24px;scroll-margin-top:12px}
+.section-nav:has([open]){position:relative;top:auto}
+.section-nav summary{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:11px 14px;cursor:pointer;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:700;box-shadow:0 4px 12px #0004}
 .section-nav summary::-webkit-details-marker{display:none}
 .section-nav summary::after{content:"";width:6px;height:6px;margin:0 2px 3px 4px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .section-nav [open]>summary,.section-nav summary:hover{border-color:var(--accent)}
@@ -185,9 +186,15 @@ button{color:var(--accent-ink)}
 .section-menu-icon{width:14px;height:12px;color:var(--accent);border-block:2px solid currentColor;position:relative}
 .section-menu-icon::before{content:"";position:absolute;inset:3px 0 auto;height:2px;background:currentColor}
 .section-menu-links{
-  position:absolute;inset-inline-start:0;top:calc(100% + 10px);width:min(690px,88vw);
-  max-height:calc(100dvh - 74px);overflow:auto;padding:12px;border:1px solid var(--line);
-  border-radius:16px;background:var(--bg);box-shadow:0 20px 48px #0009
+  width:min(690px,88vw);max-width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);
+  border-radius:16px;background:var(--bg);box-shadow:0 8px 20px #0004
+}
+@media(prefers-reduced-motion:no-preference){
+  @supports selector(details::details-content) and (interpolate-size:allow-keywords){
+    .section-nav details{interpolate-size:allow-keywords}
+    .section-nav details::details-content{block-size:0;overflow:hidden;opacity:0}
+    .section-nav details[open]::details-content{block-size:auto;opacity:1;transition:block-size 220ms ease,opacity 180ms ease,content-visibility 220ms allow-discrete}
+  }
 }
 .section-menu-links ul{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
 .section-menu-links li{grid-column:span 2}
