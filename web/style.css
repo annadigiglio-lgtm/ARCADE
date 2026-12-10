@@ -138,6 +138,7 @@ input,select,.demo-controls,.exhibitor-panel,.card,.chart-panel,.detail-dialog,.
 }
 .demo-controls,.exhibitor-panel,.card,.chart-panel,.detail-dialog,.login-panel{background:var(--surface);box-shadow:var(--panel-shadow)}
 .login-panel{border:2px solid var(--line);padding:clamp(16px,4vw,36px)}
+#login-button{background:var(--accent);color:var(--accent-ink)}
 .card .code{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:3px 6px;font-family:var(--display-font)}
 .demo-controls legend{background:var(--accent);color:var(--accent-ink);border:2px solid var(--line);padding:4px 8px;font-family:var(--display-font);font-weight:700}
 .time-stepper{border:2px solid var(--line);border-radius:0}
