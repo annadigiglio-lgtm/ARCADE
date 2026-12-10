@@ -22,6 +22,7 @@ let session = null;
 let timer = null;
 let pending = null;
 let unusableContacts = [];
+let contactFacets = [];
 let contactRequest = null;
 const contactsPageSize = 5;
 let historicalDays = null;
@@ -71,8 +72,10 @@ function clearPrivateData() {
   contactRequest?.abort();
   contactRequest=null;
   unusableContacts=[];
+  contactFacets=[];
   $('contact-type').value='all';
-  $('contact-stand').replaceChildren();
+  for(const id of ['contact-stand','contact-age','contact-interest']) $(id).replaceChildren();
+  $('contacts-filter-help').hidden=true;
   $('contact-filters').hidden=true;
   $('contact-finder').hidden=true;
   $('contacts-unusable').hidden=true;
@@ -372,13 +375,14 @@ function drawExhibitorVisits() {
     return item;
   }));
 }
-function drawContacts(summaries,contacts,unusable) {
+function drawContacts(summaries,contacts,unusable,facets) {
   const reported=summaries.filter(row=>row.contatti!=null);
   const collected=reported.reduce((sum,row)=>sum+Number(row.contatti),0);
   $('contacts-summary').hidden=false;
   $('collected-count').textContent=reported.length ? number.format(collected) : 'Non rilevati';
   $('usable-count').textContent=reported.length || contacts.totalElements ? number.format(contacts.totalElements) : 'Non rilevati';
   unusableContacts=unusable;
+  contactFacets=facets;
   const stands=[...new Set(reported.map(row=>row.codiceStand))].sort();
   const select=$('contact-stand');
   select.replaceChildren(new Option('Tutti gli stand',''),...stands.map(stand=>new Option(stand,stand)));
@@ -387,8 +391,27 @@ function drawContacts(summaries,contacts,unusable) {
   $('contact-filters').hidden=!reported.length && !contacts.totalElements;
   $('contacts-empty').hidden=!$('contact-filters').hidden;
   $('contact-finder').hidden=$('contact-filters').hidden;
+  updateContactFacets();
   drawUnusableContacts();
   drawContactResults(contacts);
+}
+function updateContactFacets() {
+  const stand=$('contact-stand').value;
+  const type=$('contact-type').value;
+  for(const [id,kind,allLabel] of [
+    ['contact-age','fasciaEta','Tutte le fasce'],
+    ['contact-interest','interesse','Tutti gli interessi']
+  ]) {
+    const select=$(id);
+    const previous=select.value;
+    const values=[...new Set(contactFacets
+      .filter(row=>row.tipo===kind && (!stand || row.codiceStand===stand))
+      .map(row=>row.valore))].sort((a,b)=>a.localeCompare(b,'it',{numeric:true}));
+    select.replaceChildren(new Option(allLabel,''),...values.map(value=>new Option(value,value)));
+    select.value=values.includes(previous) ? previous : '';
+    select.disabled=type==='unusable' || values.length===0;
+  }
+  $('contacts-filter-help').hidden=type!=='unusable' && !(type==='all' && ($('contact-age').value || $('contact-interest').value));
 }
 function drawUnusableContacts() {
   const type=$('contact-type').value;
@@ -439,15 +462,16 @@ function drawContactResults(contacts) {
   $('contacts-prev').disabled=contacts.page<=0;
   $('contacts-next').disabled=contacts.page+1>=contacts.totalPages;
 }
-function readContacts(edition,page,stand,signal) {
+function readContacts(edition,page,filters,signal) {
   const params=new URLSearchParams({edizione:edition,page,size:contactsPageSize});
-  if(stand) params.set('stand',stand);
+  for(const [key,value] of Object.entries(filters)) if(value) params.set(key,value);
   return api('/espositore/me/contatti?'+params,{},signal);
 }
 async function filterContacts(page=0) {
   if(!session || $('contact-filters').hidden) return;
   contactRequest?.abort();
   contactRequest=null;
+  updateContactFacets();
   drawUnusableContacts();
   $('contact-finder').hidden=$('contact-type').value==='unusable';
   if($('contact-finder').hidden) return;
@@ -457,7 +481,11 @@ async function filterContacts(page=0) {
   $('contacts-pagination').hidden=true;
   $('contact-results').textContent='Caricamento contatti…';
   try {
-    const results=await readContacts($('edition').value,page,$('contact-stand').value,controller.signal);
+    const results=await readContacts($('edition').value,page,{
+      stand:$('contact-stand').value,
+      fasciaEta:$('contact-age').value,
+      interesse:$('contact-interest').value
+    },controller.signal);
     if(contactRequest===controller) drawContactResults(results);
   } catch(error) {
     if(contactRequest===controller && error.name!=='AbortError') $('contact-results').textContent=error.message;
@@ -582,12 +610,13 @@ async function refresh() {
         return;
       }
       select.value=edition;
-      const [rows,contacts,renewal,summaries,unusable]=await Promise.all([
+      const [rows,contacts,renewal,summaries,unusable,facets]=await Promise.all([
         api(`/espositore/me/visite?edizione=${edition}`,{},controller.signal),
-        readContacts(edition,0,'',controller.signal),
+        readContacts(edition,0,{},controller.signal),
         api('/espositore/me/rinnovo',{},controller.signal),
         api(`/espositore/me/riepiloghi?edizione=${edition}`,{},controller.signal),
-        api(`/espositore/me/contatti/non-utilizzabili?edizione=${edition}`,{},controller.signal)
+        api(`/espositore/me/contatti/non-utilizzabili?edizione=${edition}`,{},controller.signal),
+        api(`/espositore/me/contatti/filtri?edizione=${edition}`,{},controller.signal)
       ]);
       if(session!==currentSession || pending!==controller) return;
       drawComparison(comparison);
@@ -596,7 +625,7 @@ async function refresh() {
         ...[r.visite,r.contatti,r.contattiConConsenso].map(value=>value==null?'—':number.format(value)),
         r.costoPerContatto==null?'—':euro.format(r.costoPerContatto)]));
       $('summaries-empty').hidden=summaries.length>0;
-      drawContacts(summaries,contacts,unusable);
+      drawContacts(summaries,contacts,unusable,facets);
       tableRows('renewal',renewal.map(r=>[r.edizioneRinnovo,r.codiceStand,
         r.prezzoAreaStimato==null?'Non disponibile':euro.format(r.prezzoAreaStimato),
         r.prelazioneFinoAl ? new Date(`${r.prelazioneFinoAl}T12:00:00+01:00`).toLocaleDateString('it-IT',{timeZone:'Europe/Rome'}) : 'Da confermare',
@@ -667,8 +696,9 @@ $('edition').addEventListener('change',refresh);
 $('visit-day').addEventListener('change',drawExhibitorVisits);
 $('visit-group').addEventListener('change',drawExhibitorVisits);
 $('contact-dialog').addEventListener('close',()=>$('contact-details').replaceChildren());
-$('contact-type').addEventListener('change',()=>filterContacts());
-$('contact-stand').addEventListener('change',()=>filterContacts());
+for(const id of ['contact-type','contact-stand','contact-age','contact-interest']) {
+  $(id).addEventListener('change',()=>filterContacts());
+}
 for(const id of ['contacts-prev','contacts-next']) {
   $(id).addEventListener('click',()=>{
     $('contact-type').focus({preventScroll:true});

@@ -111,6 +111,24 @@ class AccessTest {
         verify(db).query(eq(select),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("Beta"),eq(5),eq(5L));
         verifyNoMoreInteractions(db);
     }
+    @Test void contactFacetsAndFiltersUseTheExhibitorEdition() throws Exception {
+        when(db.query(contains("CROSS JOIN LATERAL"),eq(DataController.ROW),eq("ESP001"),eq(2025)))
+            .thenReturn(List.of(Map.of("codiceStand","P1-A13","tipo","fasciaEta","valore","18-24")));
+        mvc.perform(get("/espositore/me/contatti/filtri?edizione=2025&idEspositore=ESP002")
+                .header("Authorization","Bearer "+token("ESPOSITORE","ESP001")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].valore").value("18-24"));
+        String filter=" FROM arcade.v_contatti_espositore WHERE id_espositore = ? AND edizione = ?"
+            +" AND codice_stand = ? AND fascia_eta = ? AND interesse = ?";
+        when(db.queryForObject("SELECT count(*)"+filter,Long.class,"ESP001",2025,"P1-A13","18-24","evento"))
+            .thenReturn(1L);
+        mvc.perform(get("/espositore/me/contatti?edizione=2025&stand=P1-A13&fasciaEta=18-24&interesse=evento")
+                .header("Authorization","Bearer "+token("ESPOSITORE","ESP001")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
+        verify(db).query(contains("CROSS JOIN LATERAL"),eq(DataController.ROW),eq("ESP001"),eq(2025));
+        verify(db).queryForObject("SELECT count(*)"+filter,Long.class,"ESP001",2025,"P1-A13","18-24","evento");
+        verify(db).query(contains(filter),eq(DataController.ROW),eq("ESP001"),eq(2025),eq("P1-A13"),eq("18-24"),eq("evento"),eq(50),eq(0L));
+        verifyNoMoreInteractions(db);
+    }
     @Test void unusableContactReasonsUseTokenIdentity() throws Exception {
         when(db.query(contains("GROUP BY codice_stand, motivo"),eq(DataController.ROW),eq("ESP001"),eq(2025)))
             .thenReturn(List.of(Map.of("codiceStand","P1-A13","motivo","minorenni","totale",2)));
@@ -122,7 +140,7 @@ class AccessTest {
         verifyNoMoreInteractions(db);
     }
     @Test void privateEndpointsRejectInvalidRequestsBeforeDatabase() throws Exception {
-        for(String path:List.of("/espositore/me/rinnovo","/espositore/me/contatti?edizione=2025","/espositore/me/contatti/non-utilizzabili?edizione=2025")) {
+        for(String path:List.of("/espositore/me/rinnovo","/espositore/me/contatti?edizione=2025","/espositore/me/contatti/non-utilizzabili?edizione=2025","/espositore/me/contatti/filtri?edizione=2025")) {
             mvc.perform(get(path)).andExpect(status().isUnauthorized());
             mvc.perform(get(path).header("Authorization","Bearer "+token("STAFF",null))).andExpect(status().isForbidden());
             mvc.perform(get(path).header("Authorization","Bearer "+token("ESPOSITORE",null))).andExpect(status().isForbidden());

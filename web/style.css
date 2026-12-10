@@ -59,7 +59,10 @@
 }
 
 .contact-filters{display:flex;flex-wrap:wrap;gap:12px 20px;margin:20px 0}
-.contact-filters label{display:grid;gap:6px;min-width:min(100%,170px)}
+.contact-filters label{display:grid;gap:6px;min-width:min(100%,170px);max-width:100%}
+.contact-filters select{max-width:100%}
+.contact-filters option,.contact-filters select{overflow:hidden;text-overflow:ellipsis}
+#contacts-filter-help{flex-basis:100%;margin:0;font-size:13px}
 .contact-list-section{margin-top:20px}
 .contact-list-section .pagination{justify-content:space-between;margin-bottom:0}
 .contact-list-section h3{margin-bottom:6px}

@@ -139,7 +139,8 @@ class DataController {
     @GetMapping("/espositore/me/contatti")
     Map<String,Object> contatti(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="50") int size,
-            @RequestParam(defaultValue="") String q,@RequestParam(required=false) String stand) {
+            @RequestParam(defaultValue="") String q,@RequestParam(required=false) String stand,
+            @RequestParam(required=false) String fasciaEta,@RequestParam(required=false) String interesse) {
         checkEdition(edizione);
         if(page<0 || size<1 || size>200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Paginazione non valida");
         String query=q.strip();
@@ -149,6 +150,14 @@ class DataController {
         if(stand!=null && !stand.isBlank()) {
             from+=" AND codice_stand = ?";
             parameters.add(stand);
+        }
+        if(fasciaEta!=null && !fasciaEta.isBlank()) {
+            from+=" AND fascia_eta = ?";
+            parameters.add(fasciaEta);
+        }
+        if(interesse!=null && !interesse.isBlank()) {
+            from+=" AND interesse = ?";
+            parameters.add(interesse);
         }
         if(!query.isEmpty()) {
             from+=" AND strpos(lower(concat_ws(' ', email, codice_stand, interesse)), lower(?)) > 0";
@@ -161,6 +170,17 @@ class DataController {
             +from+" ORDER BY raccolto_il,id_contatto LIMIT ? OFFSET ?",ROW,parameters.toArray());
         long count=total==null?0:total;
         return Map.of("content",rows,"page",page,"size",size,"totalElements",count,"totalPages",(count+size-1)/size);
+    }
+    @GetMapping("/espositore/me/contatti/filtri")
+    List<Map<String,Object>> filtriContatti(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione) {
+        checkEdition(edizione);
+        return db.query("""
+            SELECT DISTINCT c.codice_stand, f.tipo, f.valore
+            FROM arcade.v_contatti_espositore c
+            CROSS JOIN LATERAL (VALUES ('fasciaEta', c.fascia_eta), ('interesse', c.interesse)) AS f(tipo, valore)
+            WHERE c.id_espositore = ? AND c.edizione = ? AND f.valore IS NOT NULL AND btrim(f.valore) <> ''
+            ORDER BY c.codice_stand, f.tipo, f.valore
+            """,ROW,exhibitor(jwt),edizione);
     }
     @GetMapping("/espositore/me/contatti/non-utilizzabili")
     List<Map<String,Object>> contattiNonUtilizzabili(@AuthenticationPrincipal Jwt jwt,@RequestParam int edizione) {

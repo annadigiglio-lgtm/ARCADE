@@ -27,10 +27,20 @@ const run=s=>vm.runInContext(s,context);
  run('drawComparison([])');assert.equal(els['comparison-empty'].hidden,false);
  run(`drawContacts([{codiceStand:'TEST',contatti:14,contattiConConsenso:11},{codiceStand:'OLD',contatti:null}],{totalElements:11,totalPages:2,page:0,content:[
    {codiceStand:"TEST",raccoltoIl:"2025-12-20T10:00:00+01:00",email:"<img src=x>",provincia:"TO"}
- ]},[{codiceStand:"TEST",motivo:"minorenni",totale:2},{codiceStand:"TEST",motivo:"senza_consenso",totale:1}])`);
+ ]},[{codiceStand:"TEST",motivo:"minorenni",totale:2},{codiceStand:"TEST",motivo:"senza_consenso",totale:1}],[{codiceStand:"TEST",tipo:"fasciaEta",valore:"18-24"},{codiceStand:"TEST",tipo:"interesse",valore:"evento"}])`);
  assert.equal(els['collected-count'].textContent,'14');
  assert.equal(els['usable-count'].textContent,'11');
  assert.deepEqual(els['contact-stand'].children.map(option=>option.value),['','TEST']);
+ assert.deepEqual(els['contact-age'].children.map(option=>option.value),['','18-24']);
+ assert.deepEqual(els['contact-interest'].children.map(option=>option.value),['','evento']);
+ els['contact-type'].value='all';
+ els['contact-age'].value='18-24';
+ run('updateContactFacets()');
+ assert.equal(els['contacts-filter-help'].hidden,false);
+ els['contact-type'].value='unusable';
+ run('updateContactFacets()');
+ assert.equal(els['contact-age'].disabled,true);
+ els['contact-type'].value='all';
  assert.equal(els['unusable-list'].children[0].children[0].textContent,'Minorenni');
  assert.equal(els['unusable-list'].children[0].children[2].textContent,'2 contatti');
  assert.equal(els['unusable-list'].children[1].children[0].textContent,'Senza consenso marketing');
