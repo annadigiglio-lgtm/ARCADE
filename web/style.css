@@ -101,43 +101,45 @@
 .renewal-metrics dd{margin:6px 0 0;overflow-wrap:anywhere;font-weight:650}
 .renewal-metrics>div:first-child dd{color:var(--accent);font-size:clamp(20px,2.4vw,27px);font-variant-numeric:tabular-nums}
 
-/* Daniel Quattrone's Obsidian palette, applied to the existing portal layout. */
+/* A softer slate and amber variation of Daniel Quattrone's Obsidian theme. */
 :root{
-  --bg:#05060d;
-  --surface:#0b1022;
-  --line:rgba(125,150,255,.25);
-  --ink:#eef3ff;
-  --muted:#aab8d9;
-  --accent:#7bb1ff;
-  --violet:#a07bff;
-  --accent-ink:#040a18;
+  --bg:#17191e;
+  --surface:#232832;
+  --line:#414955;
+  --ink:#f2f1ed;
+  --muted:#b7beca;
+  --accent:#abc3df;
+  --accent-ink:#182431;
+  --warm:#ecc58d;
 }
 body{
   background:
-    radial-gradient(1100px 680px at 6% 0,rgba(59,130,246,.20),transparent 62%),
-    radial-gradient(900px 640px at 102% 2%,rgba(139,92,246,.18),transparent 64%),
-    linear-gradient(rgba(130,160,255,.035) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(130,160,255,.035) 1px,transparent 1px),
+    radial-gradient(800px 460px at 85% 0,rgba(132,157,191,.13),transparent 72%),
+    radial-gradient(620px 420px at 0 0,rgba(211,162,100,.07),transparent 68%),
     var(--bg);
-  background-size:auto,auto,72px 72px,72px 72px,auto;
 }
 header{
-  background:linear-gradient(180deg,rgba(6,8,18,.96),rgba(11,16,34,.86));
-  border-bottom-color:rgba(125,160,255,.32);
+  background:#1b1e25;
+  border-bottom-color:var(--line);
 }
-.brand{color:var(--ink);letter-spacing:.08em;text-shadow:0 0 24px rgba(91,157,255,.22)}
-.brand span{color:var(--accent)}
+.brand{color:var(--warm);letter-spacing:.08em}
+.brand span{color:var(--muted)}
 button{color:var(--accent-ink)}
+:focus-visible{outline-color:var(--warm)}
+.secondary:hover{background:#2c3440}
 .page-heading h1{font-family:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
 .demo-controls,.exhibitor-panel,.card,.chart-panel{
-  background:linear-gradient(145deg,rgba(17,22,48,.94),rgba(11,16,34,.92));
-  box-shadow:0 22px 54px -40px rgba(0,0,0,.9);
+  background:var(--surface);
+  box-shadow:0 12px 30px -24px rgba(0,0,0,.7);
 }
 .exhibitor-overview{
-  background:radial-gradient(ellipse at 100% 0,rgba(160,123,255,.18),transparent 62%),
-    linear-gradient(135deg,#101833,#0b1022);
+  background:linear-gradient(120deg,#282e37,#22262e 68%);
 }
-.exhibitor-comparison .current-edition{background:rgba(91,157,255,.09)}
+.exhibitor-metrics dd:not(.exhibitor-metric-note),.visit-highlights dd,.renewal-metrics>div:first-child dd{
+  color:var(--ink);
+}
+.exhibitor-comparison .current-edition{background:rgba(236,197,141,.08)}
+.exhibitor-comparison .current-edition td:first-child,.contact-action{color:var(--warm)}
 #exhibitor-trend-heading{margin-bottom:14px}
 .visit-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px}
 .visit-filters label{display:grid;gap:6px;max-width:100%}
