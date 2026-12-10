@@ -25,6 +25,16 @@ const run=s=>vm.runInContext(s,context);
  assert.equal(els.comparison.children[0].children[6].textContent,'0');
  assert.equal(els.comparison.children[0].children[1].textContent,'<script>');
  run('drawComparison([])');assert.equal(els['comparison-empty'].hidden,false);
+ run(`drawExhibitorOverview([
+   {codiceStand:'P1-A01',imponibile:500,visite:10,contatti:5,contattiConConsenso:4},
+   {codiceStand:'P2-A01',imponibile:250,visite:null,contatti:null,contattiConConsenso:null}
+ ])`);
+ const metrics=els['exhibitor-metrics'].children;
+ assert.equal(metrics[1].children[1].textContent,'10');
+ assert.match(metrics[1].children[2].textContent,/1 stand su 2/);
+ assert.equal(metrics[2].children[1].textContent,'5');
+ assert.equal(metrics[3].children[1].textContent,'—');
+
  run(`drawContacts([{codiceStand:'TEST',contatti:14,contattiConConsenso:11},{codiceStand:'OLD',contatti:null}],{totalElements:11,totalPages:2,page:0,content:[
    {codiceStand:"TEST",raccoltoIl:"2025-12-20T10:00:00+01:00",email:"<img src=x>",provincia:"TO"}
  ]},[{codiceStand:"TEST",motivo:"minorenni",totale:2},{codiceStand:"TEST",motivo:"senza_consenso",totale:1}],[{codiceStand:"TEST",tipo:"fasciaEta",valore:"18-24"},{codiceStand:"TEST",tipo:"interesse",valore:"evento"}])`);

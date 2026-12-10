@@ -2,17 +2,66 @@
 const $ = id => document.getElementById(id);
 const number = new Intl.NumberFormat('it-IT');
 const euro = new Intl.NumberFormat('it-IT', {style:'currency',currency:'EUR'});
-function drawComparison(rows) {
+function drawComparison(rows,edition) {
   $('comparison-empty').hidden=rows.length>0;
+  $('comparison-table').hidden=!rows.length;
   $('comparison').replaceChildren(...rows.map(row=>{
     const tr=document.createElement('tr');
+    if(String(row.edizione)===edition) tr.className='current-edition';
     [row.edizione,row.codiceStand,row.padiglione,
-      row.mq==null?'—':number.format(row.mq),
+      row.mq==null?'—':`${number.format(row.mq)} m²`,
       row.imponibile==null?'—':euro.format(row.imponibile),
       ...[row.visite,row.contatti,row.ingressiPadiglione].map(value=>value==null?'—':number.format(value))
     ].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
     return tr;
   }));
+}
+function drawExhibitorOverview(summaries) {
+  const hasStands=summaries.length>0;
+  $('summaries-empty').hidden=hasStands;
+  $('exhibitor-metrics').hidden=!hasStands;
+  $('stand-details').hidden=!hasStands;
+  $('overview-stands').hidden=!hasStands;
+  if(!hasStands) return;
+  $('overview-stands').textContent=summaries.length===1
+    ? `Stand ${summaries[0].codiceStand}`
+    : `${number.format(summaries.length)} stand con contratto firmato`;
+  const total=field=>summaries.reduce((sum,row)=>sum+Number(row[field] ?? 0),0);
+  const known=field=>summaries.filter(row=>row[field]!=null).length;
+  const coverage=field=>{
+    const count=known(field);
+    return count>0 && count<summaries.length ? `Dati disponibili per ${count} stand su ${summaries.length}` : '';
+  };
+  const costs=known('imponibile');
+  const visits=known('visite');
+  const contacts=known('contatti');
+  const collected=total('contatti');
+  const usable=known('contattiConConsenso');
+  const costPerContact=costs===summaries.length && contacts===summaries.length && collected>0
+    ? euro.format(total('imponibile')/collected) : '—';
+  const metrics=[
+    ['Costo IVA esclusa',costs ? euro.format(total('imponibile')) : '—',coverage('imponibile')],
+    ['Visite agli stand',visits ? number.format(total('visite')) : '—',visits ? coverage('visite') : 'Non rilevate'],
+    ['Contatti raccolti',contacts ? number.format(collected) : '—',
+      [usable ? `${number.format(total('contattiConConsenso'))} utilizzabili` : '',coverage('contatti')].filter(Boolean).join(' · ') || (contacts ? '' : 'Non rilevati')],
+    ['Costo per contatto',costPerContact,costPerContact==='—' ? 'Dati insufficienti per il calcolo' : 'Sui contatti raccolti']
+  ];
+  $('exhibitor-metrics').replaceChildren(...metrics.map(([label,value,note])=>{
+    const item=document.createElement('div');
+    const term=document.createElement('dt'); term.textContent=label;
+    const amount=document.createElement('dd'); amount.textContent=value;
+    item.append(term,amount);
+    if(note) {
+      const description=document.createElement('dd'); description.className='exhibitor-metric-note'; description.textContent=note;
+      item.append(description);
+    }
+    return item;
+  }));
+  tableRows('stand-summaries',summaries.map(row=>[
+    row.codiceStand,row.imponibile==null?'—':euro.format(row.imponibile),
+    ...[row.visite,row.contatti,row.contattiConConsenso].map(value=>value==null?'—':number.format(value)),
+    row.costoPerContatto==null?'—':euro.format(row.costoPerContatto)
+  ]));
 }
 const romeDay = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Rome'});
 const romeTime = new Intl.DateTimeFormat('it-IT', {timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'});
@@ -67,7 +116,12 @@ function showCalendar({giornate,riferimento}) {
 function clearPrivateData() {
   exhibitorVisits=[];
   $('exhibitor-visits').hidden=true;
-  ['comparison','visit-trend','visit-highlights','contacts','renewal','stand-summaries'].forEach(id=>$(id).replaceChildren());
+  $('overview-stands').hidden=true;
+  $('exhibitor-metrics').hidden=true;
+  $('stand-details').hidden=true;
+  $('stand-details').open=false;
+  $('comparison-table').hidden=true;
+  ['comparison','exhibitor-metrics','visit-trend','visit-highlights','contacts','renewal','stand-summaries'].forEach(id=>$(id).replaceChildren());
   ['comparison-empty','contacts-empty','renewal-empty','summaries-empty'].forEach(id=>$(id).hidden=true);
   contactRequest?.abort();
   contactRequest=null;
@@ -598,13 +652,11 @@ async function refresh() {
       const edition=editions.includes(previousEdition) ? previousEdition : editions[0];
       select.replaceChildren(...editions.map(year=>new Option(year,year)));
       select.disabled=!edition;
-      $('edition-help').textContent=editions.length
-        ? 'L’edizione selezionata si applica al riepilogo, alle visite e ai contatti.'
-        : 'Non ci sono edizioni con contratti firmati per questo account.';
+      $('edition-help').textContent=edition ? '' : 'Questo account non ha edizioni con contratti firmati.';
+      $('edition-help').hidden=Boolean(edition);
       if(!edition) {
         drawComparison(comparison);
         $('timestamp').textContent='';
-        $('summaries-empty').hidden=false;
         $('contacts-empty').hidden=false;
         $('renewal-empty').hidden=false;
         return;
@@ -619,12 +671,8 @@ async function refresh() {
         api(`/espositore/me/contatti/filtri?edizione=${edition}`,{},controller.signal)
       ]);
       if(session!==currentSession || pending!==controller) return;
-      drawComparison(comparison);
-      tableRows('stand-summaries',summaries.map(r=>[r.codiceStand,
-        r.imponibile==null?'—':euro.format(r.imponibile),
-        ...[r.visite,r.contatti,r.contattiConConsenso].map(value=>value==null?'—':number.format(value)),
-        r.costoPerContatto==null?'—':euro.format(r.costoPerContatto)]));
-      $('summaries-empty').hidden=summaries.length>0;
+      drawComparison(comparison,edition);
+      drawExhibitorOverview(summaries);
       drawContacts(summaries,contacts,unusable,facets);
       tableRows('renewal',renewal.map(r=>[r.edizioneRinnovo,r.codiceStand,
         r.prezzoAreaStimato==null?'Non disponibile':euro.format(r.prezzoAreaStimato),
@@ -674,7 +722,7 @@ $('login-form').addEventListener('submit',async event=>{
     const staff=session.ruolo==='STAFF';
     $('staff').hidden=!staff; $('exhibitor').hidden=staff; $('timestamp').hidden=staff;
     $('area-label').textContent=staff?'OPERAZIONI FIERA':'AREA ESPOSITORE';
-    $('page-title').textContent=staff?'Affluenza del festival':'Il tuo stand, in numeri.';
+    $('page-title').textContent=staff?'Affluenza del festival':'Risultati dei tuoi stand';
     $('identity').textContent=staff?'Staff ARCADE':`Espositore ${session.idEspositore}`;
     await refresh();
   } catch(error) { message(error.message); }

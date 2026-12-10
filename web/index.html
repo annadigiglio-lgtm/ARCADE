@@ -89,15 +89,43 @@
           </dialog>
         </section></div></section>
       <section id="exhibitor" hidden>
-        <fieldset class="demo-controls">
-          <legend>Edizione da visualizzare</legend>
-          <label for="edition">Edizione <select id="edition" disabled></select></label>
-          <p id="edition-help" class="muted"></p>
-        </fieldset>
-        <h2>Il confronto tra edizioni</h2><p class="muted">I tuoi contratti firmati, una riga per stand ed edizione. Le visite e i contatti non rilevati sono indicati con un trattino. Gli ingressi al padiglione misurano un traffico diverso dalle visite allo stand.</p><p id="comparison-empty" hidden>Nessun contratto firmato disponibile per il confronto.</p><div class="table-wrap"><table><caption class="muted">Risultati dei tuoi stand nelle edizioni disponibili</caption><thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie (mq)</th><th scope="col">Imponibile</th><th scope="col">Visite stand</th><th scope="col">Contatti</th><th scope="col">Ingressi padiglione</th></tr></thead><tbody id="comparison"></tbody></table></div><h2>Visite ai tuoi stand</h2><h3>Riepilogo degli stand nell'edizione selezionata</h3><p id="summaries-empty" hidden>Nessun contratto firmato disponibile per questa edizione.</p><div class="table-wrap"><table><thead><tr><th scope="col">Stand</th><th scope="col">Imponibile</th><th scope="col">Visite</th><th scope="col">Contatti totali</th><th scope="col">Contatti utilizzabili</th><th scope="col">Costo per contatto</th></tr></thead><tbody id="stand-summaries"></tbody></table></div><p class="muted">Costo per contatto calcolato sui contatti totali; il dettaglio mostra solo quelli utilizzabili.</p><p id="empty" hidden></p>
+        <section class="exhibitor-panel exhibitor-overview" aria-labelledby="overview-heading">
+          <div class="exhibitor-overview-heading">
+            <div>
+              <h2 id="overview-heading">Riepilogo dell&rsquo;edizione</h2>
+              <p id="overview-stands" class="muted" hidden></p>
+            </div>
+            <label for="edition">Edizione <select id="edition" disabled aria-describedby="edition-help"></select></label>
+          </div>
+          <p id="edition-help" class="muted" hidden></p>
+          <p id="summaries-empty" class="muted" hidden>Nessun contratto firmato per questa edizione.</p>
+          <dl id="exhibitor-metrics" class="exhibitor-metrics" hidden></dl>
+          <details id="stand-details" class="exhibitor-details" hidden>
+            <summary>Mostra il dettaglio per stand</summary>
+            <p class="muted">Il costo per contatto divide il costo IVA esclusa per tutti i contatti raccolti.</p>
+            <div class="table-wrap">
+              <table aria-label="Riepilogo per stand">
+                <thead><tr><th scope="col">Stand</th><th scope="col">Costo IVA esclusa</th><th scope="col">Visite</th><th scope="col">Contatti raccolti</th><th scope="col">Contatti utilizzabili</th><th scope="col">Costo per contatto</th></tr></thead>
+                <tbody id="stand-summaries"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section class="exhibitor-panel exhibitor-comparison" aria-labelledby="comparison-heading">
+          <h2 id="comparison-heading">Confronto tra edizioni</h2>
+          <p class="muted">Una riga per stand con contratto firmato. Il trattino indica un dato non rilevato.</p>
+          <p id="comparison-empty" class="muted" hidden>Nessun contratto firmato disponibile per il confronto.</p>
+          <div id="comparison-table" class="table-wrap" hidden>
+            <table aria-labelledby="comparison-heading">
+              <thead><tr><th scope="col">Edizione</th><th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">Superficie</th><th scope="col">Costo IVA esclusa</th><th scope="col">Visite stand</th><th scope="col">Contatti raccolti</th><th scope="col">Ingressi al padiglione</th></tr></thead>
+              <tbody id="comparison"></tbody>
+            </table>
+          </div>
+        </section>
+        <p id="empty" class="exhibitor-panel muted" hidden></p>
         <section id="exhibitor-visits" class="exhibitor-panel" aria-labelledby="exhibitor-trend-heading" hidden>
           <div class="section-heading hourly-heading">
-            <h3 id="exhibitor-trend-heading">Andamento delle visite</h3>
+            <h2 id="exhibitor-trend-heading">Andamento delle visite</h2>
             <label for="visit-day">Giornata <select id="visit-day"></select></label>
             <label for="visit-group">Raggruppa
               <select id="visit-group">
