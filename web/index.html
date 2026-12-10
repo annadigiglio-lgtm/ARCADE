@@ -11,9 +11,30 @@
     <p id="message" role="status" aria-live="polite"></p>
     <section id="workspace" hidden>
       <div class="page-heading"><div><p class="eyebrow" id="area-label"></p><h1 id="page-title"></h1></div><button id="refresh" class="secondary">Aggiorna dati</button></div>
+      <nav class="section-nav" aria-label="Navigazione della pagina">
+        <details id="section-menu">
+          <summary><span class="section-menu-icon" aria-hidden="true"></span>Vai alla sezione</summary>
+          <div class="section-menu-links">
+            <ul id="staff-section-links" hidden>
+              <li><a href="#staff-day-heading">Giornata da visualizzare</a></li>
+              <li data-staff-result-link hidden><a href="#pavilions-heading">Presenze per padiglione</a></li>
+              <li data-staff-result-link hidden><a href="#summary-heading">Riepilogo della giornata</a></li>
+              <li data-staff-result-link hidden><a href="#trend-heading">Andamento delle presenze</a></li>
+              <li data-staff-result-link hidden><a href="#hourly-heading">Traffico per fascia oraria</a></li>
+            </ul>
+            <ul id="exhibitor-section-links" hidden>
+              <li><a href="#overview-heading">Riepilogo dell’edizione</a></li>
+              <li><a href="#comparison-heading">Confronto tra edizioni</a></li>
+              <li><a href="#exhibitor-trend-heading">Andamento delle visite</a></li>
+              <li><a href="#contacts-heading">Contatti</a></li>
+              <li><a href="#renewal-heading">Valuta la prossima edizione</a></li>
+            </ul>
+          </div>
+        </details>
+      </nav>
       <p id="timestamp" class="muted"></p>
       <section id="staff" hidden>
-        <fieldset class="demo-controls"><legend>Giornata da visualizzare</legend>
+        <fieldset class="demo-controls" id="staff-day-heading"><legend>Giornata da visualizzare</legend>
           <label for="staff-day">Giornata <select id="staff-day"><option value="">Oggi</option></select></label>
           <p id="staff-day-help" class="muted"></p>
           <div id="historical-controls" class="historical-controls" hidden>
@@ -33,7 +54,7 @@
           <p id="staff-timestamp"></p>
         </fieldset>
         <p id="today-empty" class="muted" hidden>Oggi non sono ancora stati registrati ingressi.</p>
-        <div id="staff-results" hidden><div class="section-heading"><h2>Presenze per padiglione</h2><span class="badge">Presenze stimate</span></div><div id="pavilions" class="cards"></div><section aria-labelledby="summary-heading">
+        <div id="staff-results" hidden><div class="section-heading"><h2 id="pavilions-heading">Presenze per padiglione</h2><span class="badge">Presenze stimate</span></div><div id="pavilions" class="cards"></div><section aria-labelledby="summary-heading">
           <h2 id="summary-heading">Riepilogo della giornata</h2>
           <p id="summary-period" class="muted"></p>
           <p class="muted">Il riepilogo usa le letture ai varchi dei padiglioni: P1 Nord e Sud, P2 Ovest e P3 Est. La biglietteria registra le vendite separatamente. Le presenze sono stimate dai passaggi, perch&eacute; i varchi non registrano le uscite.</p>

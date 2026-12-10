@@ -731,6 +731,8 @@ function openContact(row) {
   $('contact-dialog').showModal();
 }
 function logout() {
+  $('section-menu').open=false;
+  for(const item of document.querySelectorAll('[data-staff-result-link]')) item.hidden=true;
   passagesRequest?.abort(); passagesRequest=null; passageDetail=null;
   $('passages-dialog').close();
   $('passages-rows').replaceChildren();
@@ -789,6 +791,7 @@ async function refresh() {
       const shown=new Date(instant);
       $('staff-timestamp').textContent=`${day ? 'Storico' : 'Oggi'} · ${readableDay.format(shown)} · ore ${romeTime.format(shown)}${demoRunning ? ' · Riproduzione in corso' : ''}`;
       if(!day && Number(summary.ingressi)===0) {
+        for(const item of document.querySelectorAll('[data-staff-result-link]')) item.hidden=true;
         $('today-empty').hidden=false;
         return;
       }
@@ -808,6 +811,7 @@ async function refresh() {
       drawTrend();
       hourlyData={entries,pavilions:rows,instant:shown.getTime()};
       drawHourly();
+      for(const item of document.querySelectorAll('[data-staff-result-link]')) item.hidden=false;
     } else {
       const select=$('edition');
       const previousEdition=select.value;
@@ -865,6 +869,7 @@ async function refresh() {
     }
   } catch(error) {
     if(error.name!=='AbortError' && pending===controller) {
+      for(const item of document.querySelectorAll('[data-staff-result-link]')) item.hidden=true;
       stopDemo(); controller.abort(); clearPrivateData();
       ['pavilions','summary','trend','entries'].forEach(id=>$(id).replaceChildren());
       message(error.message);
@@ -892,6 +897,7 @@ $('login-form').addEventListener('submit',async event=>{
     session=result; $('login-panel').hidden=true; $('workspace').hidden=false; $('logout').hidden=false;
     const staff=session.ruolo==='STAFF';
     $('staff').hidden=!staff; $('exhibitor').hidden=staff; $('timestamp').hidden=staff;
+    $('staff-section-links').hidden=!staff; $('exhibitor-section-links').hidden=staff;
     $('area-label').textContent=staff?'OPERAZIONI FIERA':'AREA ESPOSITORE';
     $('page-title').textContent=staff?'Affluenza del festival':'Risultati dei tuoi stand';
     $('identity').textContent=staff?'Staff ARCADE':`Espositore ${session.idEspositore}`;
@@ -900,6 +906,28 @@ $('login-form').addEventListener('submit',async event=>{
   finally { $('login-button').disabled=false; }
 });
 $('logout').addEventListener('click',logout);
+const sectionMenu=$('section-menu');
+sectionMenu.addEventListener('click',event=>{
+  const link=event.target.closest('a');
+  if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const target=$(link.hash.slice(1));
+  if(target.closest('[hidden]')) {
+    event.preventDefault();
+    return;
+  }
+  sectionMenu.open=false;
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+});
+sectionMenu.addEventListener('keydown',event=>{
+  if(event.key!=='Escape' || !sectionMenu.open) return;
+  event.preventDefault();
+  sectionMenu.open=false;
+  sectionMenu.querySelector('summary').focus();
+});
+document.addEventListener('click',event=>{
+  if(sectionMenu.open && !sectionMenu.contains(event.target)) sectionMenu.open=false;
+});
 $('refresh').addEventListener('click',refresh);
 $('hourly-metric').addEventListener('change',drawHourly);
 $('hourly-group').addEventListener('change',drawHourly);
