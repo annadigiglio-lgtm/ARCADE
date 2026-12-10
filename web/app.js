@@ -20,7 +20,7 @@ function drawExhibitorOverview(summaries) {
   const hasStands=summaries.length>0;
   $('summaries-empty').hidden=hasStands;
   $('exhibitor-metrics').hidden=!hasStands;
-  $('stand-details').hidden=!hasStands;
+  $('stand-details').hidden=summaries.length<2;
   $('overview-stands').hidden=!hasStands;
   if(!hasStands) return;
   $('overview-stands').textContent=summaries.length===1

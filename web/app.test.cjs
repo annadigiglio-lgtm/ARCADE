@@ -34,6 +34,10 @@ const run=s=>vm.runInContext(s,context);
  assert.match(metrics[1].children[2].textContent,/1 stand su 2/);
  assert.equal(metrics[2].children[1].textContent,'5');
  assert.equal(metrics[3].children[1].textContent,'—');
+ assert.equal(els['stand-details'].hidden,false);
+ run(`drawExhibitorOverview([{codiceStand:'P1-A01',imponibile:500,visite:10,contatti:5,contattiConConsenso:4}])`);
+ assert.equal(els['stand-details'].hidden,true);
+ assert.equal(els['exhibitor-metrics'].hidden,false);
 
  run(`drawContacts([{codiceStand:'TEST',contatti:14,contattiConConsenso:11},{codiceStand:'OLD',contatti:null}],{totalElements:11,totalPages:2,page:0,content:[
    {codiceStand:"TEST",raccoltoIl:"2025-12-20T10:00:00+01:00",email:"<img src=x>",provincia:"TO"}
