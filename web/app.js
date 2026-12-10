@@ -369,7 +369,7 @@ function drawTimeChart(container,rows,groupLabel,valueLabel,detailLabel='Leggi i
     element('text',{x:55,y:y(max*fraction)+5,'text-anchor':'end',fill:'var(--muted)','font-size':12},number.format(Math.round(max*fraction)));
   }
   const legend=document.createElement('div');legend.className='chart-legend';
-  const colors=['var(--accent)','var(--warm)','#9ecbb2','#c9afd5'];
+  const colors=['var(--accent)','var(--warm)','#9ecbb2','#e3a8b1'];
   [...new Set(rows.map(r=>r.group))].sort().forEach((group,index)=>{
     const points=rows.filter(r=>r.group===group).sort((a,b)=>a.time-b.time);
     const color=colors[index%colors.length];
