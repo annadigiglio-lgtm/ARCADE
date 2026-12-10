@@ -1,11 +1,12 @@
 # Verifica portale espositori — 9 dicembre 2026
 
-Verifica eseguita in locale contro il database Supabase reale, in sola lettura,
-con token JWT firmati dall'app (password demo non disponibili). Lo storico non è
-stato modificato.
+Verifica eseguita in locale contro il database Supabase reale, con login reale
+dei tre account demo e l'utente applicativo `bid_app`. Lo storico non è stato
+modificato.
 
 ## Cosa è stato verificato
 
+- Login reale dei tre account demo dalla pagina, senza sessioni iniettate.
 - Portale espositore con riepilogo iniziale (edizione, stand, visite, contatti,
   contatti utilizzabili, imponibile) e sezioni separate per confronto, visite,
   contatti e rinnovo.
@@ -51,5 +52,6 @@ node web/app.test.cjs
 node api/verifica-condiviso.mjs http://127.0.0.1:8080
 ```
 
-Gli screenshot sono stati prodotti con Edge headless e un token locale; la
-sessione è stata iniettata solo per la verifica visiva, senza password demo.
+Gli screenshot sono stati prodotti con Edge headless partendo dalla pagina di
+login e compilando il form con gli account demo, senza iniettare sessioni. I
+file `.env.sviluppo.local` e `api/demo-accounts.local` restano esclusi da Git.
