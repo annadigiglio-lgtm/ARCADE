@@ -1,6 +1,6 @@
 # Stato Dataverse – Solution ARCADE BAD
 
-Generato da `power-platform/solution-src/inventario.py` su `ARCADEBAD_1_0_0_10.zip` (versione 1.0.0.10, editore Gruppo5BAD, prefisso `g5`). Sola lettura.
+Generato da `power-platform/solution-src/inventario.py` su `ARCADEBAD_1_0_0_16.zip` (versione 1.0.0.16, editore Gruppo5BAD, prefisso `g5`). Sola lettura.
 
 Colonne di sistema (`createdon`, `ownerid`, `statecode`, GUID `g5_<tabella>id`…) escluse: non fanno parte di `schema.sql`.
 
@@ -90,7 +90,7 @@ Proprietà: OrgOwned; change tracking: sì; entity set Web API: `g5_righe_contra
 | `g5_quantita` | Quantità | Decimale | Sì | precisione 2, min 0.01, max 99999999.99 |
 | `g5_riga` | Riga | Numero intero | Sì | min 1, max 32767 |
 
-Chiavi alternative: `g5_key_riga_contratto` = (g5_contratto, g5_riga)
+Chiavi alternative: `g5_key_riga_contratto` = (g5_riga, g5_contratto)
 
 Relazioni N:1: `g5_contratto` → `g5_contratto` (eliminazione: Cascade)
 

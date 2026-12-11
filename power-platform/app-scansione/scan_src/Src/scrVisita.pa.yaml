@@ -1,0 +1,380 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrVisita:
+    Properties:
+      Fill: =nfSfondo
+    Children:
+      - vi_recTesta:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =110
+            Width: =640
+      - vi_lblLogo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =26
+            Text: ="ARCADE"
+            Width: =300
+            X: =24
+            Y: =14
+      - vi_lblSub:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfCrema
+            Font: =nfFontTitolo
+            Height: =30
+            Size: =12
+            Text: ="SCAN · MILANO " & gblAnno
+            Width: =400
+            X: =24
+            Y: =60
+      - vi_lblTitolo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =50
+            Size: =20
+            Text: ="STAND " & varCod
+            Width: =592
+            X: =24
+            Y: =130
+      - vi_recTitoloRiga:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfGiallo
+            Height: =4
+            Width: =592
+            X: =24
+            Y: =182
+      - vi_btnHome:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCrema
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =56
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCrema, -10%)
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCrema, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="MENU"
+            Width: =146
+            X: =470
+            Y: =28
+      - vi_recCardOmbra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =230
+            Width: =592
+            X: =32
+            Y: =208
+      - vi_recCard:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfCard
+            Height: =230
+            Width: =592
+            X: =24
+            Y: =200
+      - vi_lblEspTit:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =30
+            Size: =11
+            Text: ="ESPOSITORE"
+            Width: =540
+            X: =48
+            Y: =214
+      - vi_lblEsp:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFont
+            FontWeight: =FontWeight.Bold
+            Height: =60
+            Size: =18
+            Text: =varFirm.RagSoc
+            Width: =540
+            X: =48
+            Y: =246
+      - vi_lblContr:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFont
+            Height: =100
+            Size: =12
+            Text: ="Contratto " & varFirm.'ID contratto' & Char(10) & "Firmato il " & Text(varFirm.'Data firma', "dd/mm/yyyy")
+            Width: =540
+            X: =48
+            Y: =314
+      - vi_lblContaTit:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =nfTestoSec
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =30
+            Size: =12
+            Text: ="VISITE A QUESTO STAND"
+            Width: =592
+            X: =24
+            Y: =460
+      - vi_lblConta:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =110
+            Size: =60
+            Text: =CountRows(Filter(colVisite, CodStand = varCod))
+            Width: =592
+            X: =24
+            Y: =494
+      - vi_lblUltima:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =nfTestoSec
+            Font: =nfFont
+            Height: =34
+            Size: =12
+            Text: =If(IsEmpty(Filter(colVisite, CodStand = varCod)), "Nessuna visita ancora", "Ultima alle " & Text(Max(Filter(colVisite, CodStand = varCod), Ora), "hh:mm"))
+            Width: =592
+            X: =24
+            Y: =604
+      - vi_btnPiu:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =200
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfGiallo, -10%)
+            OnSelect: |-
+              =With({t: Now()},
+                  IfError(
+                      Set(varUltima, Patch(
+                          'Scansioni stand',
+                          Defaults('Scansioni stand'),
+                          {
+                              'ID scansione': Text(GUID()),
+                              Edizione: varFirm.Edizione,
+                              Stand: varFirm.Stand,
+                              'Rilevato il': t,
+                              Quantità: 1,
+                              Origine: "app"
+                          }
+                      ));
+                      Set(varUltimaOra, t);
+                      Set(varUltimaCod, varCod);
+                      Collect(colVisite, {CodStand: varCod, Ora: t});
+                      Notify("Visita registrata", NotificationType.Success),
+                      Notify("Visita non salvata: " & FirstError.Message, NotificationType.Error)
+                  )
+              )
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfGiallo, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =40
+            Text: ="+1 VISITA"
+            Width: =592
+            X: =24
+            Y: =660
+      - vi_btnAnnulla:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =Color.White
+            Fill: =nfRosso
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =60
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =Color.White
+            HoverFill: =ColorFade(nfRosso, -10%)
+            OnSelect: |-
+              =If(
+                  DateDiff(varUltimaOra, Now(), TimeUnit.Seconds) > 30,
+                  Notify("Sono passati più di 30 secondi: per correggere chiedi allo staff", NotificationType.Warning);
+                  Set(varUltima, Blank()),
+                  IfError(
+                      Remove('Scansioni stand', varUltima);
+                      RemoveIf(colVisite, CodStand = varUltimaCod && Ora = varUltimaOra);
+                      Set(varUltima, Blank());
+                      Notify("Ultima visita annullata", NotificationType.Information),
+                      Notify("Visita non annullata: " & FirstError.Message, NotificationType.Error)
+                  )
+              )
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfRosso, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="ANNULLA ULTIMA (ENTRO 30 SECONDI)"
+            Visible: =!IsBlank(varUltima) && varUltimaCod = varCod
+            Width: =592
+            X: =24
+            Y: =878
+      - vi_btnAltro:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =60
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrScan, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="SCANSIONA UN ALTRO STAND"
+            Width: =592
+            X: =24
+            Y: =955
+      - vi_recMenu:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfMenu
+            Height: =96
+            Width: =640
+            Y: =1040
+      - vi_recMenuBordo:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =4
+            Width: =640
+            Y: =1036
+      - vi_btnMenuScan:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrScan, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="SCANSIONA"
+            Width: =192
+            X: =16
+            Y: =1056
+      - vi_btnMenuStand:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrStand, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="STAND"
+            Width: =192
+            X: =224
+            Y: =1056
+      - vi_btnMenuRiep:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrRiepilogo, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="VISITE"
+            Width: =192
+            X: =432
+            Y: =1056

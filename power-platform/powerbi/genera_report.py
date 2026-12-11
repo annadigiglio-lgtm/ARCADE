@@ -37,8 +37,11 @@ def tabella(nome, vista, colonne, misure=(), passi=(), nascoste=()):
 # Passi Power Query aggiuntivi (righe M), applicati dopo la lettura della vista
 SOLO_FIERA = 'Righe = Table.SelectRows(Vista, each [padiglione] = null)'
 SOLO_PAD = 'Righe = Table.SelectRows(Vista, each [padiglione] <> null)'
-ORA_ROMA = ('Righe = Table.TransformColumns(Vista, {{"istante", each DateTimeZone.RemoveZone('
-            'DateTimeZone.SwitchZone(_, 1)), type datetime}})')  # dicembre: Roma = UTC+1
+# dicembre: Roma = UTC+1. Il connettore può restituire l'istante con o senza fuso: si gestiscono
+# entrambi i casi, altrimenti ogni cella va in errore e viene caricata vuota.
+ORA_ROMA = ('Righe = Table.TransformColumns(Vista, {{"istante", each if _ = null then null '
+            'else if Value.Is(_, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 1)) '
+            'else DateTime.From(_) + #duration(0, 1, 0, 0), type datetime}})')
 PAD_DA_STAND = 'Righe = Table.AddColumn(Vista, "padiglione", each Text.Start([codice_stand], 2), type text)'
 
 TABELLE = [
@@ -111,7 +114,11 @@ TABELLE = [
              ("imponibile", "n"), ("acconto_scadenza", "d"), ("acconto_pagato_il", "d"), ("saldo_scadenza", "d"),
              ("saldo_pagato_il", "d"), ("stato_pagamenti", "s")],
             [("Numero contratti", "COUNTROWS(Contratti)", "#,0"),
-             ("Imponibile contratti", "SUM(Contratti[imponibile])", "#,0 €")]),
+             ("Imponibile contratti", "SUM(Contratti[imponibile])", "#,0 €"),
+             # filtri sullo stato già calcolato nella vista: nessun KPI ricalcolato (decisione 0003)
+             ("Contratti firmati", 'CALCULATE(COUNTROWS(Contratti), Contratti[stato] = "firmato")', "#,0"),
+             ("Preventivi aperti", 'CALCULATE(COUNTROWS(Contratti), Contratti[stato] = "preventivo")', "#,0"),
+             ("Imponibile dei firmati", 'CALCULATE(SUM(Contratti[imponibile]), Contratti[stato] = "firmato")', "#,0 €")]),
     tabella("Vendite biglietti", "v_vendite_biglietti_giorno",
             [("edizione", "s"), ("giorno", "d"), ("canale", "s"), ("biglietti", "i"), ("persone", "i"), ("ricavo_biglietti", "n")],
             [("Biglietti venduti", "SUM('Vendite biglietti'[biglietti])", "#,0"),
@@ -253,6 +260,30 @@ def tabella_v(nome, x, y, w, h, campi, titolo):
     return visual(nome, x, y, w, h, "tableEx", {"Values": campi}, titolo)
 
 
+def scheda(nome, x, y, w, h, misura, titolo):
+    return visual(nome, x, y, w, h, "card", {"Values": [misura]}, titolo)
+
+
+ALTEZZA_TESTATA = 50  # fascia del titolo in cima a ogni pagina
+
+
+def testata(titolo):
+    """Fascia nera con il titolo giallo, come la testata delle app."""
+    return {"$schema": S + "item/report/definition/visualContainer/2.0.0/schema.json",
+            "name": "testata", "position": {"x": 0, "y": 0, "z": 0, "width": 1280, "height": 44, "tabOrder": 0},
+            "visual": {"visualType": "textbox",
+                       "objects": {"general": [{"properties": {"paragraphs": [{"textRuns": [
+                           {"value": "ARCADE  ·  " + titolo.upper(),
+                            "textStyle": {"fontFamily": "Courier New", "fontSize": "16pt",
+                                          "fontWeight": "bold", "color": "#F5B700"}}]}]}}]},
+                       "visualContainerObjects": {
+                           "background": [{"properties": {"show": lit("true"),
+                                                          "color": {"solid": {"color": lit("'#1F1A17'")}},
+                                                          "transparency": lit("0D")}}],
+                           "border": [{"properties": {"show": lit("false")}}],
+                           "dropShadow": [{"properties": {"show": lit("false")}}]}}}
+
+
 def filtro(nome, x, y, w, h, tab, col, titolo):
     return visual(nome, x, y, w, h, "slicer", {"Values": [(tab, col)]}, titolo)
 
@@ -262,6 +293,59 @@ def M(tab, nome):
 
 
 ED = ("Edizione", "edizione")
+
+# ---------------------------------------------------------------------------
+# Tema del report: palette e caratteri delle app (App.Formulas del back-office, nomi nf…)
+# ---------------------------------------------------------------------------
+INCHIOSTRO, CREMA, CARD, GIALLO = "#1F1A17", "#F4EBD9", "#FFFDF7", "#F5B700"
+ROSSO, BLU, VERDE, AMBRA, TESTO_SEC, BORDO = "#D7263D", "#1B4F9C", "#1E6B34", "#8A5300", "#5C5045", "#D9CBB0"
+
+
+def tinta(c):
+    return {"solid": {"color": c}}
+
+
+TEMA_FILE = "ARCADE.json"
+TEMA = {
+    "name": "ARCADE",
+    "dataColors": [GIALLO, INCHIOSTRO, ROSSO, BLU, VERDE, AMBRA, TESTO_SEC, BORDO],
+    "background": CARD, "foreground": INCHIOSTRO, "tableAccent": GIALLO,
+    "good": VERDE, "neutral": GIALLO, "bad": ROSSO,
+    "textClasses": {
+        "callout": {"fontSize": 28, "fontFace": "Courier New", "color": INCHIOSTRO},
+        "title": {"fontSize": 12, "fontFace": "Courier New", "color": INCHIOSTRO},
+        "header": {"fontSize": 12, "fontFace": "Courier New", "color": INCHIOSTRO},
+        "label": {"fontSize": 10, "fontFace": "Verdana", "color": INCHIOSTRO},
+    },
+    "visualStyles": {
+        "*": {"*": {
+            "background": [{"show": True, "color": tinta(CARD), "transparency": 0}],
+            "border": [{"show": True, "color": tinta(INCHIOSTRO), "radius": 0}],
+            "dropShadow": [{"show": True, "color": tinta(INCHIOSTRO), "position": "Outer",
+                            "preset": "BottomRight", "transparency": 0}],
+            "title": [{"show": True, "fontColor": tinta(INCHIOSTRO), "fontFamily": "Courier New",
+                       "fontSize": 11, "bold": True}],
+            "categoryAxis": [{"labelColor": tinta(INCHIOSTRO), "fontFamily": "Verdana"}],
+            "valueAxis": [{"labelColor": tinta(TESTO_SEC), "fontFamily": "Verdana", "gridlineColor": tinta(BORDO)}],
+            "legend": [{"labelColor": tinta(INCHIOSTRO), "fontFamily": "Verdana"}],
+        }},
+        "page": {"*": {
+            "background": [{"color": tinta(CREMA), "transparency": 0}],
+            "outspace": [{"color": tinta(CREMA), "transparency": 0}],
+        }},
+        "tableEx": {"*": {
+            "columnHeaders": [{"backColor": tinta(INCHIOSTRO), "fontColor": tinta(GIALLO), "fontFamily": "Courier New"}],
+            "values": [{"backColorPrimary": tinta(CARD), "backColorSecondary": tinta(CREMA),
+                        "fontColorPrimary": tinta(INCHIOSTRO), "fontColorSecondary": tinta(INCHIOSTRO),
+                        "fontFamily": "Verdana"}],
+            "total": [{"backColor": tinta(GIALLO), "fontColor": tinta(INCHIOSTRO), "fontFamily": "Courier New"}],
+        }},
+        "slicer": {"*": {
+            "header": [{"fontColor": tinta(INCHIOSTRO), "fontFamily": "Courier New"}],
+            "items": [{"fontColor": tinta(INCHIOSTRO), "fontFamily": "Verdana"}],
+        }},
+    },
+}
 
 # Pagine: (nome, titolo, [elementi visivi]). Canvas 1280 x 720.
 PAGINE = [
@@ -301,13 +385,17 @@ PAGINE = [
                   "Rinnovi per edizione (2026 provvisorio fino al caricamento dei contratti)"),
     ]),
     ("pb04_vendite", "PB-04 Vendite 2026 e incassi", [
-        filtro("v04_filtro", 20, 20, 300, 120, "Edizione", "edizione", "Edizione"),
-        ciambella("v04_stato", 340, 20, 450, 300, ("Contratti", "stato"), M("Contratti", "Numero contratti"), "Contratti per stato"),
-        ciambella("v04_pagamenti", 810, 20, 450, 300, ("Contratti", "stato_pagamenti"), M("Contratti", "Numero contratti"),
+        # coordinate già sotto la testata (y >= 60): la pagina non viene spostata
+        filtro("v04_filtro", 20, 60, 300, 110, "Edizione", "edizione", "Edizione"),
+        scheda("v04_firmati", 340, 60, 290, 110, M("Contratti", "Contratti firmati"), "Contratti firmati"),
+        scheda("v04_preventivi", 650, 60, 290, 110, M("Contratti", "Preventivi aperti"), "Preventivi aperti"),
+        scheda("v04_imp_firmati", 960, 60, 300, 110, M("Contratti", "Imponibile dei firmati"), "Imponibile dei firmati"),
+        ciambella("v04_stato", 20, 190, 400, 260, ("Contratti", "stato"), M("Contratti", "Numero contratti"), "Contratti per stato"),
+        ciambella("v04_pagamenti", 440, 190, 400, 260, ("Contratti", "stato_pagamenti"), M("Contratti", "Numero contratti"),
                   "Stato dei pagamenti"),
-        colonne("v04_imponibile", 20, 160, 300, 160, ("Contratti", "stato"), [M("Contratti", "Imponibile contratti")],
+        colonne("v04_imponibile", 860, 190, 400, 260, ("Contratti", "stato"), [M("Contratti", "Imponibile contratti")],
                 "Imponibile per stato"),
-        tabella_v("v04_tabella", 20, 340, 1240, 360,
+        tabella_v("v04_tabella", 20, 470, 1240, 280,
                   [("Contratti", "id_contratto"), ("Contratti", "codice_stand"), ("Contratti", "stato"),
                    M("Contratti", "Imponibile contratti"), ("Contratti", "acconto_scadenza"), ("Contratti", "acconto_pagato_il"),
                    ("Contratti", "saldo_scadenza"), ("Contratti", "saldo_pagato_il"), ("Contratti", "stato_pagamenti")],
@@ -358,9 +446,15 @@ def genera_report(radice):
     d = os.path.join(rp, "definition")
     scrivi_json(os.path.join(d, "version.json"),
                 {"$schema": S + "item/report/definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
+    # Tema ARCADE: stessi colori e caratteri del back-office e dell'app di scansione
+    scrivi_json(os.path.join(rp, "StaticResources", "RegisteredResources", TEMA_FILE), TEMA)
     scrivi_json(os.path.join(d, "report.json"),
                 {"$schema": S + "item/report/definition/report/1.0.0/schema.json",
-                 "themeCollection": {}, "layoutOptimization": "None"})
+                 "themeCollection": {"customTheme": {"name": TEMA_FILE, "reportVersionAtImport": "5.59",
+                                                     "type": "RegisteredResources"}},
+                 "layoutOptimization": "None",
+                 "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
+                                       "items": [{"name": TEMA_FILE, "path": TEMA_FILE, "type": "CustomTheme"}]}]})
     scrivi_json(os.path.join(d, "pages", "pages.json"),
                 {"$schema": S + "item/report/definition/pagesMetadata/1.0.0/schema.json",
                  "pageOrder": [p[0] for p in PAGINE], "activePageName": PAGINE[0][0]})
@@ -368,8 +462,11 @@ def genera_report(radice):
         pd = os.path.join(d, "pages", nome)
         scrivi_json(os.path.join(pd, "page.json"),
                     {"$schema": S + "item/report/definition/page/1.0.0/schema.json", "name": nome,
-                     "displayName": titolo, "displayOption": "FitToPage", "height": 720, "width": 1280})
+                     "displayName": titolo, "displayOption": "FitToPage", "height": 720 + ALTEZZA_TESTATA, "width": 1280})
+        scrivi_json(os.path.join(pd, "visuals", "testata", "visual.json"), testata(titolo))
         for e in elementi:
+            if nome != "pb04_vendite":  # le altre pagine scendono sotto la testata
+                e["position"]["y"] += ALTEZZA_TESTATA
             scrivi_json(os.path.join(pd, "visuals", e["name"], "visual.json"), e)
 
 

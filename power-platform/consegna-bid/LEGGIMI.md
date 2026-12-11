@@ -1,50 +1,55 @@
 # Pacchetto BAD per BID
 
-**Ricezione e integrazione del 30/11/2026:** branch unito a main; pacchetto
-privato del 23/11 ricevuto, C2026-0200 validato e importato due volte su
-Supabase (4 righe, imponibile 10.838 euro), senza duplicati e senza modificare
-i 198 contratti storici. Visibile nelle viste e in riepilogo/confronto API
-locale. I punti 1–3 sotto conservano la richiesta originale: il confronto
-in Power BI resta aperto fino al refresh del report. Ancora attesi export
-completo FL-05 e scansioni reali; i CSV non vengono aggiunti a Git.
-
-Aggiornato al 2026-11-23. Referente BAD: Alessandro Terlingo. Lo stesso contenuto è nella [pull request n. 1](https://github.com/annadigiglio-lgtm/ARCADE/pull/1); questo pacchetto raccoglie solo quello che serve per l'integrazione con PostgreSQL.
+Aggiornato al 2026-12-11. Referente BAD: Alessandro Terlingo. Risponde alle tre richieste di Anna: CSV reali con le scansioni dell'app, screenshot di PB-04, conferma del back-office.
 
 ## Cosa c'è
 
 | File | A cosa serve |
 |---|---|
-| `dati/contratti-C2026-0200.csv` | contratto C2026-0200 (firmato, stand P1-A03, imponibile 10838.00) nel formato concordato |
-| `dati/righe-C2026-0200.csv` | le sue 4 righe (somma 10838.00 = imponibile a listino) |
-| `documenti/FL-05.md` | il flusso che esporta i dati commerciali da Dataverse ogni 6 ore |
-| `documenti/inventario-dataverse.md` | tabelle, colonne, chiavi e flussi della soluzione ARCADE BAD 1.0.0.7 |
-| `documenti/app-scansione.md` | l'app di scansione allo stand; al §5.1 la tabella Dataverse delle scansioni rispetto a `scansione_stand` |
-| `documenti/piano-bad.md` | piano BAD fino al SAL del 2026-12-04 |
+| `dati/contratto.csv` | i 5 contratti 2026 veri: C2026-0199 (annullato), C2026-0200 (firmato, 10.838 €), C2026-0201 (preventivo, 17.440 €), C2026-0202 (annullato), C2026-0204 (firmato, 21.510 €) |
+| `dati/riga_contratto.csv` | le loro 30 righe; per ogni contratto la somma delle righe è uguale all'imponibile a listino |
+| `dati/scansione_stand.csv` | 3 visite registrate dall'app Scansione Stand (2 su P1-A13, 1 su P1-A03), nel formato di `import-scansioni.md` |
+| `power-bi/PB-04_C2026-0200.png` | pagina PB-04 del report pubblicato, filtrata sul 2026: C2026-0200 con 10.838 € |
+| `documenti/FL-05.md` | il flusso di export, ora anche con `scansione_stand.csv` |
+| `documenti/power-bi.md` | stato del report e verifiche |
+| `documenti/inventario-dataverse.md` | tabelle, colonne, chiavi e flussi della soluzione ARCADE BAD 1.0.0.16 |
+| `documenti/app-scansione.md` | l'app di scansione: schermate, prove e cosa scrive in Dataverse |
+| `documenti/piano-bad.md` | stato alla consegna |
 
-I CSV non contengono dati personali: l'espositore è indicato solo con il codice (`ESP057`).
+I CSV non contengono dati personali: l'espositore è indicato solo con il codice. Sono stati letti da Dataverse l'11/12 con le stesse regole di FL-05 e validati con i vostri importatori senza `--applica`:
+
+```text
+importa_commerciale.py → Validazione CSV OK: 5 contratti, 30 righe.
+importa_scansioni.py   → CSV valido: 3 righe, 3 eventi distinti.
+```
+
+**Contratti di prova esclusi.** In Dataverse ci sono anche cinque contratti di prova dei flussi, tutti annullati: C2026-9996…9999 e C2026-10000. Li abbiamo tolti dal pacchetto perché l'importatore li rifiuta (C2026-10000 ha cinque cifre; per 9996–9998 mancano righe o la somma non torna). L'export automatico di FL-05 nella cartella OneDrive li contiene ancora: per l'import usate i file di questo pacchetto.
 
 ## Cosa vi chiediamo
 
-1. Importare C2026-0200:
+1. Importare contratti e righe (C2026-0200 c'è già: il reimport non lo duplica):
 
    ```powershell
-   python db/caricamento/importa_commerciale.py --contratti dati/contratti-C2026-0200.csv --righe dati/righe-C2026-0200.csv --applica
+   python db/caricamento/importa_commerciale.py --contratti dati/contratto.csv --righe dati/riga_contratto.csv --applica
    ```
 
-   I file sono già validati senza `--applica` (`Validazione CSV OK: 1 contratti, 4 righe`).
-2. Rilanciare lo stesso comando una seconda volta: non deve creare duplicati.
-3. Dirci se C2026-0200 compare nel web e nelle viste `v_incassi_contratto`, `v_kpi_saturazione`, `v_kpi_ricavo_mq`.
-4. Mandarci in privato la password di `bad_powerbi`, per il primo aggiornamento del report Power BI.
+2. Importare le scansioni:
+
+   ```powershell
+   python db/caricamento/importa_scansioni.py --scansioni dati/scansione_stand.csv --applica
+   ```
+
+3. Dirci se C2026-0204 e le 3 visite compaiono nel portale e nel cruscotto. Dopo il vostro import aggiorniamo il report Power BI: PB-04 dovrà mostrare 2 contratti firmati 2026 per 32.348 €.
+
+## Back-office: conferma (richiesta 3)
+
+Verificato con C2026-0204, creato dall'app il 2026-12-10: numero assegnato da Dataverse, stand P1-A13 libero al momento del salvataggio, 5 righe pari al listino (21.510 €), firma con data e scadenza dell'acconto (2026-12-25). La Panoramica mostra 2/130 stand venduti, 3 prenotati, imponibile firmato 32.348 €.
 
 ## Cosa è cambiato da parte nostra
 
 | Data | Cambiamento | Effetto per BID |
 |---|---|---|
-| 2026-11-23 | annullati in Dataverse i contratti di prova C2026-9996…9999 e C2026-10000 | nessuno stand ha due contratti non annullati nella stessa edizione; se arrivano negli export, arrivano come `annullato` |
-| 2026-11-23 | FL-05 esporta solo contratti e righe dalle edizioni 2026 in poi | l'importatore non trova più lo storico 2024–2025 |
-| 2026-11-23 | ricreata la tabella `g5_scansione_stand` con chiave su `g5_id_scansione` (testo di 36 caratteri, un GUID generato dall'app) | è la colonna `g5_id_scansione uuid` di `scansione_stand`; il CSV delle scansioni seguirà il formato di `import-scansioni.md` |
-
-## Prossimi invii
-
-- export completo da FL-05 (8 file CSV) dopo la prova di import di C2026-0200;
-- `scansione_stand.csv` quando l'app di scansione sarà pronta.
+| 2026-12-11 | app di scansione Scansione Stand pubblicata | una riga per visita, `g5_id_scansione` generato dall'app con `GUID()` e mai cambiato |
+| 2026-12-11 | FL-05 scrive anche `scansione_stand.csv` | colonne `g5_id_scansione,edizione,codice_stand,rilevato_il`, ora in UTC con `Z` |
+| 2026-12-11 | report Power BI pubblicato e collegato dal back-office | i numeri arrivano dalle vostre viste, nessun KPI ricalcolato |
+| 2026-11-30 | (BID) pacchetto del 2026-11-23 ricevuto: C2026-0200 importato due volte su Supabase, 4 righe, 10.838 €, nessun duplicato e storico invariato | — |

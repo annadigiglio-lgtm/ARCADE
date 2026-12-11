@@ -1,44 +1,53 @@
 table 'Ricavo padiglione'
+	lineageTag: 2f0a32cd-d00f-445e-9573-1030d78a658c
 
 	measure 'Ricavo per mq' = MAX('Ricavo padiglione'[ricavo_per_mq])
 		formatString: #,0 €
+		lineageTag: e3bffcd7-49b2-4733-9a21-41683da99c24
 
 	measure 'Ricavo dei padiglioni' = SUM('Ricavo padiglione'[ricavo])
 		formatString: #,0 €
+		lineageTag: 7df1257c-ca42-4871-b209-627b02fdda04
 
 	column edizione
 		dataType: string
+		lineageTag: 2a7e1ad5-8acc-41a7-b13a-0db83f05a5b1
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column padiglione
 		dataType: string
+		lineageTag: f9674c89-8846-4777-a283-f5b738814f31
 		summarizeBy: none
 		sourceColumn: padiglione
 
 	column ricavo
 		dataType: double
+		lineageTag: 8e068287-7153-4218-9857-2dddde47c24c
 		summarizeBy: none
 		sourceColumn: ricavo
 
 	column mq_venduti
 		dataType: double
+		lineageTag: 155171f0-2163-4d6f-bb41-da93e5ea7844
 		summarizeBy: none
 		sourceColumn: mq_venduti
 
 	column ricavo_per_mq
 		dataType: double
+		lineageTag: aaa46154-45d5-4a8e-a81a-fbd9f29d2fbc
 		summarizeBy: none
 		sourceColumn: ricavo_per_mq
 
 	partition 'Ricavo padiglione' = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_ricavo_mq"]}[Data],
-			    Righe = Table.SelectRows(Vista, each [padiglione] <> null),
-			    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"padiglione", type text}, {"ricavo", type number}, {"mq_venduti", type number}, {"ricavo_per_mq", type number}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "padiglione", "ricavo", "mq_venduti", "ricavo_per_mq"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_ricavo_mq"]}[Data],
+				    Righe = Table.SelectRows(Vista, each [padiglione] <> null),
+				    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"padiglione", type text}, {"ricavo", type number}, {"mq_venduti", type number}, {"ricavo_per_mq", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "padiglione", "ricavo", "mq_venduti", "ricavo_per_mq"})
+				in
+				    Colonne
+

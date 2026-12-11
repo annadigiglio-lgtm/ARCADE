@@ -22,9 +22,12 @@ REPO = os.path.dirname(PP)
 # (file sorgente relativo alla radice del repository, percorso dentro lo zip)
 FILE = [
     ("power-platform/consegna-bid/LEGGIMI.md", "LEGGIMI.md"),
-    ("power-platform/data/contratti-C2026-0200.csv", "dati/contratti-C2026-0200.csv"),
-    ("power-platform/data/righe-C2026-0200.csv", "dati/righe-C2026-0200.csv"),
+    ("power-platform/data/export-2026-12-11/contratto.csv", "dati/contratto.csv"),
+    ("power-platform/data/export-2026-12-11/riga_contratto.csv", "dati/riga_contratto.csv"),
+    ("power-platform/data/export-2026-12-11/scansione_stand.csv", "dati/scansione_stand.csv"),
+    ("power-platform/data/consegne/PB-04_C2026-0200.png", "power-bi/PB-04_C2026-0200.png"),
     ("power-platform/power-automate/FL-05.md", "documenti/FL-05.md"),
+    ("power-platform/powerbi/README.md", "documenti/power-bi.md"),
     ("docs/wiki/inventario-dataverse.md", "documenti/inventario-dataverse.md"),
     ("power-platform/app-scansione/README.md", "documenti/app-scansione.md"),
     ("docs/wiki/piano-bad.md", "documenti/piano-bad.md"),

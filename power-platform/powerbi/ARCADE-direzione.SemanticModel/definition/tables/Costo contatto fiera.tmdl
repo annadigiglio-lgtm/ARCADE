@@ -1,35 +1,42 @@
 table 'Costo contatto fiera'
+	lineageTag: 5400ca66-5257-4ef3-ad95-34c26f4fda54
 
 	measure 'Costo per contatto' = MAX('Costo contatto fiera'[costo_per_contatto])
 		formatString: #,0 €
+		lineageTag: 241de215-02b7-4e4a-87af-c1e70c3886ce
 
 	column edizione
 		dataType: string
+		lineageTag: aa576891-a89c-492e-87e0-b699735585d3
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column stand_con_contatti
 		dataType: int64
+		lineageTag: 5bc8f50c-ed4d-4de9-a67b-5de1aa60ec2b
 		summarizeBy: none
 		sourceColumn: stand_con_contatti
 
 	column contatti
 		dataType: double
+		lineageTag: ecb15f3d-16b1-4229-b0b7-1935faea0fec
 		summarizeBy: none
 		sourceColumn: contatti
 
 	column costo_per_contatto
 		dataType: double
+		lineageTag: d7c7ca44-2b12-4576-a2d1-1640d2e38c9f
 		summarizeBy: none
 		sourceColumn: costo_per_contatto
 
 	partition 'Costo contatto fiera' = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_costo_contatto_fiera"]}[Data],
-			    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"stand_con_contatti", Int64.Type}, {"contatti", type number}, {"costo_per_contatto", type number}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "stand_con_contatti", "contatti", "costo_per_contatto"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_costo_contatto_fiera"]}[Data],
+				    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"stand_con_contatti", Int64.Type}, {"contatti", type number}, {"costo_per_contatto", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "stand_con_contatti", "contatti", "costo_per_contatto"})
+				in
+				    Colonne
+

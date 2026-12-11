@@ -1,0 +1,272 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrStand:
+    Properties:
+      Fill: =nfSfondo
+    Children:
+      - st_recTesta:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =110
+            Width: =640
+      - st_lblLogo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =26
+            Text: ="ARCADE"
+            Width: =300
+            X: =24
+            Y: =14
+      - st_lblSub:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfCrema
+            Font: =nfFontTitolo
+            Height: =30
+            Size: =12
+            Text: ="SCAN · MILANO " & gblAnno
+            Width: =400
+            X: =24
+            Y: =60
+      - st_lblTitolo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =50
+            Size: =20
+            Text: =Upper("Scegli lo stand")
+            Width: =592
+            X: =24
+            Y: =130
+      - st_recTitoloRiga:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfGiallo
+            Height: =4
+            Width: =592
+            X: =24
+            Y: =182
+      - st_btnHome:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCrema
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =56
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCrema, -10%)
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCrema, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="MENU"
+            Width: =146
+            X: =470
+            Y: =28
+      - st_txtCerca:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Cerca stand o espositore"
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfTesto
+            Default: =""
+            Fill: =nfCard
+            Font: =nfFont
+            HintText: ="Cerca stand o espositore"
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =16
+            Width: =592
+            X: =24
+            Y: =200
+      - st_gal:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Flexible_SocialFeed_ver5.0
+          Properties:
+            AccessibleLabel: ="Elenco stand"
+            Height: =730
+            Items: =Sort(Filter(colFirmati, IsBlank(st_txtCerca.Text) || st_txtCerca.Text in CodStand || st_txtCerca.Text in RagSoc), CodStand)
+            OnSelect: |-
+              =Set(varFirm, ThisItem);
+              Set(varCod, ThisItem.CodStand);
+              Navigate(scrVisita, ScreenTransition.None)
+            TemplatePadding: =0
+            TemplateSize: =96
+            Width: =592
+            X: =24
+            Y: =290
+          Children:
+            - st_recRiga:
+                Control: Rectangle@2.3.0
+                Properties:
+                  AccessibleLabel: ="Elemento grafico"
+                  Fill: =nfCard
+                  Height: =96
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+            - st_lblCod:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfTesto
+                  Font: =nfFontTitolo
+                  FontWeight: =FontWeight.Bold
+                  Height: =40
+                  OnSelect: =Select(Parent)
+                  Size: =18
+                  Text: =ThisItem.CodStand
+                  Width: =200
+                  X: =16
+                  Y: =10
+            - st_lblRag:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfTestoSec
+                  Font: =nfFont
+                  Height: =36
+                  OnSelect: =Select(Parent)
+                  Size: =12
+                  Text: =ThisItem.RagSoc
+                  Width: =420
+                  X: =16
+                  Y: =50
+            - st_lblN:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =nfTesto
+                  Font: =nfFontTitolo
+                  FontWeight: =FontWeight.Bold
+                  Height: =60
+                  OnSelect: =Select(Parent)
+                  Size: =14
+                  Text: =CountRows(Filter(colVisite, CodStand = ThisItem.CodStand)) & " vis."
+                  Width: =136
+                  X: =440
+                  Y: =18
+            - st_recSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  AccessibleLabel: ="Elemento grafico"
+                  Fill: =nfBordo
+                  Height: =2
+                  OnSelect: =Select(Parent)
+                  Width: =592
+                  Y: =94
+      - st_recMenu:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfMenu
+            Height: =96
+            Width: =640
+            Y: =1040
+      - st_recMenuBordo:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =4
+            Width: =640
+            Y: =1036
+      - st_btnMenuScan:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrScan, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="SCANSIONA"
+            Width: =192
+            X: =16
+            Y: =1056
+      - st_btnMenuStand:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfGiallo, -10%)
+            OnSelect: =Navigate(scrStand, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfGiallo, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="STAND"
+            Width: =192
+            X: =224
+            Y: =1056
+      - st_btnMenuRiep:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrRiepilogo, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="VISITE"
+            Width: =192
+            X: =432
+            Y: =1056

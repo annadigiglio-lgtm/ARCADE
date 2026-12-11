@@ -57,3 +57,4 @@ relationship rel_vendite_biglietti
 relationship rel_conversione
 	fromColumn: Conversione.edizione
 	toColumn: Edizione.edizione
+

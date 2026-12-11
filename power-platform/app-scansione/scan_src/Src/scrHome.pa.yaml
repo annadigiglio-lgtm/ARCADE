@@ -1,0 +1,238 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrHome:
+    Properties:
+      Fill: =nfSfondo
+    Children:
+      - hm_recTesta:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =110
+            Width: =640
+      - hm_lblLogo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =26
+            Text: ="ARCADE"
+            Width: =300
+            X: =24
+            Y: =14
+      - hm_lblSub:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfCrema
+            Font: =nfFontTitolo
+            Height: =30
+            Size: =12
+            Text: ="SCAN · MILANO " & gblAnno
+            Width: =400
+            X: =24
+            Y: =60
+      - hm_lblTitolo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =50
+            Size: =20
+            Text: =Upper("Benvenuto")
+            Width: =592
+            X: =24
+            Y: =130
+      - hm_recTitoloRiga:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfGiallo
+            Height: =4
+            Width: =592
+            X: =24
+            Y: =182
+      - hm_lblIntro:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFont
+            Height: =90
+            Size: =13
+            Text: |-
+              ="Registra le visite agli stand: scansiona il QR sul pannello oppure scegli lo stand dall'elenco."
+            Width: =592
+            X: =24
+            Y: =200
+      - hm_recKpiOmbra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =190
+            Width: =592
+            X: =32
+            Y: =312
+      - hm_recKpi:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfCard
+            Height: =190
+            Width: =592
+            X: =24
+            Y: =304
+      - hm_lblKpiTit:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            Size: =12
+            Text: ="VISITE REGISTRATE"
+            Width: =540
+            X: =48
+            Y: =320
+      - hm_lblKpi:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =80
+            Size: =44
+            Text: =Text(CountRows(colVisite), "#,##0")
+            Width: =540
+            X: =48
+            Y: =356
+      - hm_lblKpiSub:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFont
+            Height: =34
+            Size: =11
+            Text: =Text(CountRows(colFirmati)) & " stand con contratto firmato " & gblAnno
+            Width: =540
+            X: =48
+            Y: =440
+      - hm_btnScan:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =110
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfGiallo, -10%)
+            OnSelect: =Navigate(scrScan, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfGiallo, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =20
+            Text: ="SCANSIONA QR"
+            Width: =592
+            X: =24
+            Y: =540
+      - hm_btnStand:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =90
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrStand, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =16
+            Text: ="SCEGLI LO STAND"
+            Width: =592
+            X: =24
+            Y: =670
+      - hm_btnRiep:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =90
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrRiepilogo, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =16
+            Text: ="RIEPILOGO VISITE"
+            Width: =592
+            X: =24
+            Y: =780
+      - hm_btnAggiorna:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfMenu
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfMenu, -10%)
+            OnSelect: |-
+              =Refresh(Contratti); Refresh('Scansioni stand');
+              ClearCollect(colFirmati, Filter(AddColumns(Contratti,
+                  AnnoEd, ThisRecord.Edizione.Anno,
+                  CodStand, ThisRecord.Stand.'Codice stand',
+                  RagSoc, ThisRecord.Espositore.'Ragione sociale',
+                  StatoTxt, Text(ThisRecord.'Stato (g5_stato)')),
+                  AnnoEd = gblAnno && StatoTxt = "firmato"));
+              ClearCollect(colVisite, ForAll(Filter('Scansioni stand', Origine = "app"),
+                  {CodStand: ThisRecord.Stand.'Codice stand', Ora: ThisRecord.'Rilevato il'}));
+              Notify("Dati aggiornati", NotificationType.Success)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfMenu, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="AGGIORNA DATI"
+            Width: =592
+            X: =24
+            Y: =900

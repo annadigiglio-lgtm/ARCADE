@@ -502,12 +502,16 @@
                   {
                     "tabella": "riga_contratto",
                     "righe": "@length(outputs('Elenca_riga_contratto')?['body/value'])"
+                  },
+                  {
+                    "tabella": "scansione_stand",
+                    "righe": "@length(outputs('Elenca_scansione_stand')?['body/value'])"
                   }
                 ],
                 "format": "CSV"
               },
               "runAfter": {
-                "CSV_riga_contratto": [
+                "CSV_scansione_stand": [
                   "Succeeded"
                 ]
               }
@@ -542,6 +546,10 @@
                 {
                   "nome": "riga_contratto.csv",
                   "contenuto": "@body('CSV_riga_contratto')"
+                },
+                {
+                  "nome": "scansione_stand.csv",
+                  "contenuto": "@if(empty(body('Seleziona_scansione_stand')),'g5_id_scansione,edizione,codice_stand,rilevato_il',body('CSV_scansione_stand'))"
                 },
                 {
                   "nome": "conteggi.csv",
@@ -624,6 +632,60 @@
                 "concurrency": {
                   "repetitions": 1
                 }
+              }
+            },
+            "Elenca_scansione_stand": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "g5_scansione_stands",
+                  "$filter": "g5_edizione/g5_anno ge '2026' and g5_origine eq 'app'"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "CSV_riga_contratto": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 5000
+                }
+              }
+            },
+            "Seleziona_scansione_stand": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('Elenca_scansione_stand')?['body/value']",
+                "select": {
+                  "g5_id_scansione": "@item()?['g5_id_scansione']",
+                  "edizione": "@{item()?['_g5_edizione_value@OData.Community.Display.V1.FormattedValue']}",
+                  "codice_stand": "@{item()?['_g5_stand_value@OData.Community.Display.V1.FormattedValue']}",
+                  "rilevato_il": "@{concat(formatDateTime(item()?['g5_rilevato_il'],'yyyy-MM-ddTHH:mm:ss'),'Z')}"
+                }
+              },
+              "runAfter": {
+                "Elenca_scansione_stand": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "CSV_scansione_stand": {
+              "type": "Table",
+              "inputs": {
+                "from": "@body('Seleziona_scansione_stand')",
+                "format": "CSV"
+              },
+              "runAfter": {
+                "Seleziona_scansione_stand": [
+                  "Succeeded"
+                ]
               }
             }
           },

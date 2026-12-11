@@ -1,63 +1,77 @@
 table 'Saturazione padiglione'
+	lineageTag: 3a6f4cee-758e-45e0-b1f0-343eaf1ae1fe
 
 	measure Saturazione = MAX('Saturazione padiglione'[saturazione_mq])
 		formatString: 0.0%
+		lineageTag: c7752eac-fe67-421b-9800-767d611b5c12
 
 	measure 'Mq venduti' = SUM('Saturazione padiglione'[mq_venduti])
 		formatString: #,0
+		lineageTag: 447136bd-6e9c-4e81-bba7-b27cd0cdcf04
 
 	measure 'Mq disponibili' = SUM('Saturazione padiglione'[mq_disponibili])
 		formatString: #,0
+		lineageTag: 66ca43cb-aa84-4761-b89d-c8d2e8861468
 
 	measure 'Stand venduti' = SUM('Saturazione padiglione'[stand_venduti])
 		formatString: #,0
+		lineageTag: c9b4cb7f-db5c-4c4b-8530-c571b3e1526d
 
 	measure 'Stand disponibili' = SUM('Saturazione padiglione'[stand_disponibili])
 		formatString: #,0
+		lineageTag: a3196fe6-10c8-47d6-8356-319203b7304e
 
 	column edizione
 		dataType: string
+		lineageTag: 0125dadb-a1b4-4d13-8aef-c93117989d75
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column padiglione
 		dataType: string
+		lineageTag: 6f43334d-c7ce-4beb-b862-de7ee901b8aa
 		summarizeBy: none
 		sourceColumn: padiglione
 
 	column stand_disponibili
 		dataType: int64
+		lineageTag: 6c5dc97f-8b20-4c20-aa70-f812cac346d7
 		summarizeBy: none
 		sourceColumn: stand_disponibili
 
 	column stand_venduti
 		dataType: int64
+		lineageTag: 898ecea7-bc96-42ce-bae0-e3bea258ec18
 		summarizeBy: none
 		sourceColumn: stand_venduti
 
 	column mq_disponibili
 		dataType: double
+		lineageTag: bb2c2de3-7654-4fd7-a853-3fac71ebcf4e
 		summarizeBy: none
 		sourceColumn: mq_disponibili
 
 	column mq_venduti
 		dataType: double
+		lineageTag: c18e1552-79b3-47a6-ac57-a8ca6f6f588b
 		summarizeBy: none
 		sourceColumn: mq_venduti
 
 	column saturazione_mq
 		dataType: double
+		lineageTag: b8276881-8409-4762-8a53-a9df5ea47068
 		summarizeBy: none
 		sourceColumn: saturazione_mq
 
 	partition 'Saturazione padiglione' = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_saturazione"]}[Data],
-			    Righe = Table.SelectRows(Vista, each [padiglione] <> null),
-			    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"padiglione", type text}, {"stand_disponibili", Int64.Type}, {"stand_venduti", Int64.Type}, {"mq_disponibili", type number}, {"mq_venduti", type number}, {"saturazione_mq", type number}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "padiglione", "stand_disponibili", "stand_venduti", "mq_disponibili", "mq_venduti", "saturazione_mq"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_saturazione"]}[Data],
+				    Righe = Table.SelectRows(Vista, each [padiglione] <> null),
+				    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"padiglione", type text}, {"stand_disponibili", Int64.Type}, {"stand_venduti", Int64.Type}, {"mq_disponibili", type number}, {"mq_venduti", type number}, {"saturazione_mq", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "padiglione", "stand_disponibili", "stand_venduti", "mq_disponibili", "mq_venduti", "saturazione_mq"})
+				in
+				    Colonne
+

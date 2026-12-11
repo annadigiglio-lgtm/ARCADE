@@ -25,6 +25,26 @@ Responsabili: **Cristian Provenzano** e **Yenje Boum Durand**. Consultati: Anna 
 
 Il report che la direzione usa per rispondere alle sei domande del brief e leggere i KPI. Qui c'è cosa costruire, da quali dati, in che ordine e come si verifica.
 
+## Stato al 2026-12-11
+
+| Voce | Valore |
+|---|---|
+| File | `ARCADE-direzione.pbip`, generato da [`genera_report.py`](genera_report.py): 16 tabelle, 32 misure, 7 pagine |
+| Dati | aggiornati l'11/12 da Supabase con `bad_powerbi` |
+| Pubblicazione | servizio Power BI, area di lavoro personale, report *ARCADE-direzione* |
+| Grafica | tema **ARCADE** (`StaticResources/RegisteredResources/ARCADE.json`): sfondo crema, riquadri con bordo nero e ombra, titoli in Courier New, testi in Verdana, serie gialle, nere, rosse e blu; fascia nera con il titolo su ogni pagina; su PB-04 riquadri Contratti firmati, Preventivi aperti, Imponibile dei firmati |
+| Dal back-office | schermata **10 Report Power BI**: pulsante "Apri il report" e una riga per pagina; il link sta nella formula `nfReportUrl` (App → Formulas) |
+
+| Verifica (2026-12-11) | Esito |
+|---|---|
+| PB-04 filtrata sul 2026 | C2026-0200, P1-A03, firmato, imponibile 10.838 €, saldo registrato: uguale a Dataverse e Supabase |
+| PB-01, PB-02, PB-03, PB-05, PB-07 | dati presenti per 2024 e 2025; 2026 con i soli contratti già caricati su Supabase |
+| PB-06 | curva delle presenze vuota e colonna `istante` vuota nelle tabelle dei picchi: la conversione in ora italiana andava in errore. Corretto `ORA_ROMA` in `genera_report.py` (gestisce l'istante con e senza fuso); va rigenerato, aggiornato e ripubblicato |
+
+**Connessione da Power BI Desktop.** Se compare "Il certificato remoto non è stato ritenuto valido", Windows non conosce l'autorità che firma il certificato di Supabase. Soluzione: scaricare il certificato da Supabase (Project Settings → Database → SSL Configuration) e installarlo per l'utente corrente in *Autorità di certificazione radice attendibili*, poi riaprire Desktop.
+
+**Ripubblicare dopo una modifica.** `python -I genera_report.py` → in Desktop *Applica modifiche esterne* (o riaprire il `.pbip`) → Aggiorna → Pubblica nella stessa area di lavoro, scegliendo *Sostituisci*. Il link del report resta lo stesso.
+
 ## Regole
 
 - Power BI legge **PostgreSQL su Supabase** (schema `arcade`) con l'utente **`bad_powerbi`**, in sola lettura. Non legge Dataverse ([decisione 0005](../../docs/wiki/decisioni/0005-dataverse-sincronizzato-con-postgresql.md)): così i numeri sono gli stessi del cruscotto e del portale.

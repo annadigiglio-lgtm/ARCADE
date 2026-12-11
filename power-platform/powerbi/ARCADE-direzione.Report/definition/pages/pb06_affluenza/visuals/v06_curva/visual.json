@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "v06_curva",
   "position": {
     "x": 340,
     "y": 20,
     "z": 0,
-    "width": 920,
     "height": 420,
+    "width": 920,
     "tabOrder": 0
   },
   "visual": {
@@ -27,25 +27,8 @@
                 }
               },
               "queryRef": "Presenze.istante",
-              "nativeQueryRef": "istante"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Presenze"
-                    }
-                  },
-                  "Property": "Presenti stimati"
-                }
-              },
-              "queryRef": "Presenze.Presenti stimati",
-              "nativeQueryRef": "Presenti stimati"
+              "nativeQueryRef": "istante",
+              "active": true
             }
           ]
         },
@@ -66,10 +49,27 @@
               "nativeQueryRef": "padiglione"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presenze"
+                    }
+                  },
+                  "Property": "Presenti stimati"
+                }
+              },
+              "queryRef": "Presenze.Presenti stimati",
+              "nativeQueryRef": "Presenti stimati"
+            }
+          ]
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -91,6 +91,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

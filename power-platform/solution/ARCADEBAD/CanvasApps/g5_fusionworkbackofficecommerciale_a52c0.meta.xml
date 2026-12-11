@@ -1,20 +1,20 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>g5_fusionworkbackofficecommerciale_a52c0</Name>
-  <AppVersion>2026-11-04T16:23:38Z</AppVersion>
+  <AppVersion>2026-12-11T11:06:00Z</AppVersion>
   <Status>Ready</Status>
-  <CreatedByClientVersion>3.26104.17.0</CreatedByClientVersion>
-  <MinClientVersion>3.26104.17.0</MinClientVersion>
-  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","showStatusBar":"false","publisherVersion":"3.26104.17","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0"}</Tags>
+  <CreatedByClientVersion>3.26121.6.0</CreatedByClientVersion>
+  <MinClientVersion>3.26121.6.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","showStatusBar":"false","publisherVersion":"3.26121.6","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0"}</Tags>
   <IsCdsUpgraded>0</IsCdsUpgraded>
   <GalleryItemId xsi:nil="true"></GalleryItemId>
   <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
   <DisplayName>FUSIONWORK-BACKOFFICE Commerciale</DisplayName>
-  <Description xsi:nil="true"></Description>
-  <CommitMessage xsi:nil="true"></CommitMessage>
-  <Publisher xsi:nil="true"></Publisher>
+  <Description></Description>
+  <CommitMessage></CommitMessage>
+  <Publisher></Publisher>
   <AuthorizationReferences>[]</AuthorizationReferences>
-  <ConnectionReferences>{}</ConnectionReferences>
+  <ConnectionReferences>{"b9834994-7204-429e-a948-c2c83eba9fd8":{"id":"/providers/microsoft.powerapps/apis/shared_logicflows","displayName":"Flussi di logica","iconUri":"https://conn-afd-prod-endpoint-bmc9bqahasf3grgk.b01.azurefd.net/v1.0.1766/1.0.1766.4330/logicflows/icon.png","dataSources":["ARCADE–FL-06–Invitoalrinnovoeprelazione"],"dependencies":["dc164a16-0fad-4fe9-b95e-da3e2abfa83a"],"dependents":[],"parameterHints":{"workflowName":{"value":"30ac9051-efec-4d49-a230-4d1e0a8f1f56"},"workflowEntityId":{"value":"b949f8c5-4ddf-f111-84e8-000d3ad8aa9c"},"workflowDisplayName":{"value":"ARCADE – FL-06 – Invito al rinnovo e prelazione"},"dc164a16-0fad-4fe9-b95e-da3e2abfa83a":{"value":"shared_commondataserviceforapps"}},"parameterHintsV2":{"workflowName":{"value":"30ac9051-efec-4d49-a230-4d1e0a8f1f56"},"workflowEntityId":{"value":"b949f8c5-4ddf-f111-84e8-000d3ad8aa9c"},"workflowDisplayName":{"value":"ARCADE – FL-06 – Invito al rinnovo e prelazione"},"shared_commondataserviceforapps":{"value":"dc164a16-0fad-4fe9-b95e-da3e2abfa83a"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["Run"]},"dc164a16-0fad-4fe9-b95e-da3e2abfa83a":{"id":"/providers/microsoft.powerapps/apis/shared_commondataserviceforapps","displayName":"Microsoft Dataverse","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1836/1.0.1836.5148/commondataserviceforapps/icon.png","dataSources":[],"dependencies":[],"dependents":["b9834994-7204-429e-a948-c2c83eba9fd8","76c07814-ab95-4336-86e9-489f65a3bafa"],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Premium","authenticationType":"Oauth"},"76c07814-ab95-4336-86e9-489f65a3bafa":{"id":"/providers/microsoft.powerapps/apis/shared_logicflows","displayName":"Flussi di logica","iconUri":"https://conn-afd-prod-endpoint-bmc9bqahasf3grgk.b01.azurefd.net/v1.0.1766/1.0.1766.4330/logicflows/icon.png","dataSources":["ARCADE–FL-03–InviopreventivoPDF"],"dependencies":["dc164a16-0fad-4fe9-b95e-da3e2abfa83a"],"dependents":[],"parameterHints":{"workflowName":{"value":"08947b82-ead6-48ca-a4ff-ed20e66da195"},"workflowEntityId":{"value":"8c49f8c5-4ddf-f111-84e8-000d3ad8aa9c"},"workflowDisplayName":{"value":"ARCADE – FL-03 – Invio preventivo PDF"},"dc164a16-0fad-4fe9-b95e-da3e2abfa83a":{"value":"shared_commondataserviceforapps"}},"parameterHintsV2":{"workflowName":{"value":"08947b82-ead6-48ca-a4ff-ed20e66da195"},"workflowEntityId":{"value":"8c49f8c5-4ddf-f111-84e8-000d3ad8aa9c"},"workflowDisplayName":{"value":"ARCADE – FL-03 – Invio preventivo PDF"},"shared_commondataserviceforapps":{"value":"dc164a16-0fad-4fe9-b95e-da3e2abfa83a"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["Run"]}}</ConnectionReferences>
   <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"Contratti":{"entitySetName":"g5_contratti","logicalName":"g5_contratto"},"Edizioni":{"entitySetName":"g5_edizioni","logicalName":"g5_edizione"},"Espositori":{"entitySetName":"g5_espositori","logicalName":"g5_espositore"},"Padiglioni":{"entitySetName":"g5_padiglioni","logicalName":"g5_padiglione"},"Righe contratto":{"entitySetName":"g5_righe_contratto","logicalName":"g5_riga_contratto"},"Stand":{"entitySetName":"g5_stands","logicalName":"g5_stand"},"Voci listino":{"entitySetName":"g5_voci_listino","logicalName":"g5_voce_listino"}}}}</DatabaseReferences>
   <AppComponents>[]</AppComponents>
   <AppComponentDependencies>[]</AppComponentDependencies>
@@ -24,7 +24,7 @@
   <AdminControlBypassConsent>0</AdminControlBypassConsent>
   <EmbeddedApp xsi:nil="true"></EmbeddedApp>
   <IntroducedVersion>1.0</IntroducedVersion>
-  <CdsDependencies>{"cdsdependencies":[{"logicalname":"g5_contratto","componenttype":1},{"logicalname":"g5_edizione","componenttype":1},{"logicalname":"g5_espositore","componenttype":1},{"logicalname":"g5_padiglione","componenttype":1},{"logicalname":"g5_riga_contratto","componenttype":1},{"logicalname":"g5_stand","componenttype":1},{"logicalname":"g5_voce_listino","componenttype":1}]}</CdsDependencies>
+  <CdsDependencies>{"cdsdependencies":[{"componenttype":29,"dependencyid":"b949f8c5-4ddf-f111-84e8-000d3ad8aa9c","componenttypeplatformname":"Workflow"},{"componenttype":29,"dependencyid":"8c49f8c5-4ddf-f111-84e8-000d3ad8aa9c","componenttypeplatformname":"Workflow"},{"componenttype":1,"logicalname":"g5_contratto"},{"componenttype":1,"logicalname":"g5_edizione"},{"componenttype":1,"logicalname":"g5_espositore"},{"componenttype":1,"logicalname":"g5_padiglione"},{"componenttype":1,"logicalname":"g5_riga_contratto"},{"componenttype":1,"logicalname":"g5_stand"},{"componenttype":1,"logicalname":"g5_voce_listino"}]}</CdsDependencies>
   <IsCustomizable>1</IsCustomizable>
   <BackgroundImageUri>/CanvasApps/g5_fusionworkbackofficecommerciale_a52c0_BackgroundImageUri</BackgroundImageUri>
   <DocumentUri>/CanvasApps/g5_fusionworkbackofficecommerciale_a52c0_DocumentUri.msapp</DocumentUri>

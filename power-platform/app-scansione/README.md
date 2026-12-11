@@ -2,7 +2,39 @@
 
 Responsabili: **Alessandro Terlingo** e **Lorenzo Musto**. Consultati: Anna (tabella `scansione_stand` e caricamento), Daniel (cruscotto e portale che mostrano le visite).
 
-Stato: **da fare**. Qui c'è l'analisi: a cosa serve l'app, come è fatta, quali tabelle e dati mancano, come arriva a BID e in che ordine la costruiamo.
+Stato: **fatta e provata il 2026-12-11** (versione ridotta). Sotto, prima lo stato attuale, poi l'analisi da cui siamo partiti.
+
+## 0. Stato al 2026-12-11
+
+| Voce | Valore |
+|---|---|
+| Nome nella soluzione | **Scansione Stand** (`g5_scansionestand_a9f2c`), app Canvas formato telefono in ARCADE BAD |
+| Dati | Contratti, Espositori, Stand, Padiglioni, Edizioni, Scansioni stand |
+| Stile | lo stesso del back-office: testata nera con ARCADE in giallo, sfondo crema, Courier New e Verdana |
+| Sorgenti | [`scan_src/`](scan_src/) (formato `pa.yaml`) |
+
+| Schermata | Cosa fa |
+|---|---|
+| `scrHome` | visite registrate, stand con contratto firmato, pulsanti Scansiona QR, Scegli lo stand, Riepilogo, Aggiorna dati |
+| `scrScan` | lettore di codici QR; in alternativa si scrive il codice dello stand (es. `P1-A13`) o del contratto |
+| `scrStand` | elenco con ricerca degli stand con contratto **firmato** nell'edizione, con le visite di ognuno |
+| `scrVisita` | espositore e contratto, contatore delle visite, ora dell'ultima, pulsante **+1 VISITA** e **Annulla ultima** (solo entro 30 secondi) |
+| `scrRiepilogo` | totale, visite di oggi, stand visitati, classifica degli stand con barra |
+
+**+1 VISITA** crea una riga di `g5_scansione_stand` con `g5_id_scansione = GUID()`, edizione e stand del contratto, `g5_rilevato_il = Now()`, quantità 1, origine `app`. Uno stand senza contratto firmato non si può scegliere.
+
+| Prova (2026-12-11) | Esito |
+|---|---|
+| Elenco degli stand | 2 stand con contratto firmato 2026: P1-A03 (C2026-0200) e P1-A13 (C2026-0204) |
+| Due visite su P1-A13 e una su P1-A03 | 3 righe in Dataverse, edizione 2026, origine `app`, ora in UTC |
+| Riepilogo | 3 visite, 2 stand visitati |
+| FL-05 avviato a mano | riuscito; `scansione_stand.csv` scritto in `/ARCADE/Export` |
+
+Prova di "Annulla ultima" (2026-12-11 12:09): +1 su P1-A13 e annullo, contatore da 3 a 2, riga eliminata da Dataverse. Rispetto all'analisi mancano la modalità senza rete, il PDF con i QR dei 130 stand (il QR contiene solo il codice dello stand) e il ruolo di sicurezza ARCADE Scansione.
+
+**Modifiche fuori da Studio.** Dopo `pac canvas pack` e l'import della soluzione il lettore di codici a barre perde la sua definizione e `OnScan` risulta in errore. Si risolve aprendo l'app in Studio, selezionando il lettore in `scrScan` (gli errori spariscono), poi Salva e Pubblica.
+
+Qui sotto c'è l'analisi di partenza.
 
 ## 1. A cosa serve
 
