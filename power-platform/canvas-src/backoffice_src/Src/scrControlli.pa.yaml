@@ -24,9 +24,9 @@ Screens:
         Collect(colAnom, ForAll(Filter(Espositori, !IsMatch('Partita IVA', "\d{11}")) As x,
             {Chk: "3", Rif: x.'ID espositore', Dett: "Partita IVA non valida: " & x.'Partita IVA'}));
         Collect(colAnom, ForAll(Filter(colContratti As a, a.StatoTxt <> "annullato" && Abs(Sum(Filter(colRighe, IdC = a.'ID contratto'), Importo) - a.'Imponibile a listino') > 0.01) As x,
-            {Chk: "4", Rif: x.'ID contratto', Dett: "Somma righe " & Text(Sum(Filter(colRighe, IdC = x.'ID contratto'), Importo), "#,##0.00") & " diversa dal totale a listino " & Text(x.'Imponibile a listino', "#,##0.00")}));
+            {Chk: "4", Rif: x.'ID contratto', Dett: "Somma righe " & Text(Sum(Filter(colRighe, IdC = x.'ID contratto'), Importo), "[$-it-IT]#.##0,00") & " diversa dal totale a listino " & Text(x.'Imponibile a listino', "[$-it-IT]#.##0,00")}));
         Collect(colAnom, ForAll(Filter(colContratti, Abs('Imponibile a listino' * (1 - Sconto) - Imponibile) > 0.01) As x,
-            {Chk: "5", Rif: x.'ID contratto', Dett: "Imponibile " & Text(x.Imponibile, "#,##0.00") & " diverso da listino meno sconto"}));
+            {Chk: "5", Rif: x.'ID contratto', Dett: "Imponibile " & Text(x.Imponibile, "[$-it-IT]#.##0,00") & " diverso da listino meno sconto"}));
         Collect(colAnom, ForAll(Filter(colContratti, !IsBlank('Data firma') && ((!IsBlank('Acconto pagato il') && 'Acconto pagato il' < 'Data firma') || (!IsBlank('Saldo pagato il') && 'Saldo pagato il' < 'Data firma'))) As x,
             {Chk: "6", Rif: x.'ID contratto', Dett: "Pagamento registrato prima della firma"}));
         Collect(colAnom, ForAll(Filter(colContratti, StatoTxt = "firmato" && (IsBlank('Scadenza acconto') || IsBlank('Scadenza saldo'))) As x,
@@ -324,6 +324,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - ck_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - ck_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -503,11 +529,11 @@ Screens:
             FocusedBorderThickness: =2
             Font: =nfFont
             Height: =18
-            Size: =9
-            Text: ="da correggere prima della sincronizzazione"
+            Size: =8
+            Text: ="da correggere prima di sincronizzare"
             Width: =227
-            X: =539
-            Y: =170
+            X: =546
+            Y: =174
       - ck_recKpi2Ombra:
           Control: Rectangle@2.3.0
           Properties:
@@ -570,8 +596,8 @@ Screens:
             FocusedBorderThickness: =2
             Font: =nfFont
             Height: =18
-            Size: =9
-            Text: ="tutte le edizioni, compresi gli annullati"
+            Size: =8
+            Text: ="tutte le edizioni, anche annullati"
             Width: =227
             X: =814
             Y: =170
@@ -621,9 +647,9 @@ Screens:
               Collect(colAnom, ForAll(Filter(Espositori, !IsMatch('Partita IVA', "\d{11}")) As x,
                   {Chk: "3", Rif: x.'ID espositore', Dett: "Partita IVA non valida: " & x.'Partita IVA'}));
               Collect(colAnom, ForAll(Filter(colContratti As a, a.StatoTxt <> "annullato" && Abs(Sum(Filter(colRighe, IdC = a.'ID contratto'), Importo) - a.'Imponibile a listino') > 0.01) As x,
-                  {Chk: "4", Rif: x.'ID contratto', Dett: "Somma righe " & Text(Sum(Filter(colRighe, IdC = x.'ID contratto'), Importo), "#,##0.00") & " diversa dal totale a listino " & Text(x.'Imponibile a listino', "#,##0.00")}));
+                  {Chk: "4", Rif: x.'ID contratto', Dett: "Somma righe " & Text(Sum(Filter(colRighe, IdC = x.'ID contratto'), Importo), "[$-it-IT]#.##0,00") & " diversa dal totale a listino " & Text(x.'Imponibile a listino', "[$-it-IT]#.##0,00")}));
               Collect(colAnom, ForAll(Filter(colContratti, Abs('Imponibile a listino' * (1 - Sconto) - Imponibile) > 0.01) As x,
-                  {Chk: "5", Rif: x.'ID contratto', Dett: "Imponibile " & Text(x.Imponibile, "#,##0.00") & " diverso da listino meno sconto"}));
+                  {Chk: "5", Rif: x.'ID contratto', Dett: "Imponibile " & Text(x.Imponibile, "[$-it-IT]#.##0,00") & " diverso da listino meno sconto"}));
               Collect(colAnom, ForAll(Filter(colContratti, !IsBlank('Data firma') && ((!IsBlank('Acconto pagato il') && 'Acconto pagato il' < 'Data firma') || (!IsBlank('Saldo pagato il') && 'Saldo pagato il' < 'Data firma'))) As x,
                   {Chk: "6", Rif: x.'ID contratto', Dett: "Pagamento registrato prima della firma"}));
               Collect(colAnom, ForAll(Filter(colContratti, StatoTxt = "firmato" && (IsBlank('Scadenza acconto') || IsBlank('Scadenza saldo'))) As x,

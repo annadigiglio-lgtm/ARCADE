@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26112.139" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26112.139" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00135">
+<ImportExportXml version="9.2.26114.151" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.151" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00156">
   <SolutionManifest>
     <UniqueName>ARCADEBAD</UniqueName>
     <LocalizedNames>
       <LocalizedName description="ARCADE BAD" languagecode="1040" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.12</Version>
+    <Version>1.0.0.15</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Gruppo5BAD</UniqueName>
@@ -96,6 +96,8 @@
       <RootComponent type="29" id="{c749f8c5-4ddf-f111-84e8-000d3ad8aa9c}" behavior="0" />
       <RootComponent type="29" id="{d849f8c5-4ddf-f111-84e8-000d3ad8aa9c}" behavior="0" />
       <RootComponent type="300" schemaName="g5_fusionworkbackofficecommerciale_a52c0" behavior="0" />
+      <RootComponent type="300" schemaName="g5_scanqr_299ae" behavior="0" />
+      <RootComponent type="300" schemaName="g5_scansionestand_a9f2c" behavior="0" />
     </RootComponents>
     <MissingDependencies />
   </SolutionManifest>

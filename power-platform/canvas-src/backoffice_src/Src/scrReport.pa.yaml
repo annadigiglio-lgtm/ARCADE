@@ -1,0 +1,579 @@
+# ARCADE back-office
+Screens:
+  scrReport:
+    Properties:
+      Fill: =nfSfondo
+    Children:
+      - rpb_recMarquee:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =48
+            Width: =1366
+      - rpb_lblLogoSub:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfCrema
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            Size: =10
+            Text: ="MILANO · BACK-OFFICE"
+            Width: =260
+            X: =160
+            Y: =4
+      - rpb_lblUtente:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =nfCrema
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            Size: =9
+            Text: =Upper(User().FullName)
+            Width: =380
+            X: =640
+            Y: =4
+      - rpb_recSidebar:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfMenu
+            Height: =720
+            Width: =220
+            Y: =48
+      - rpb_recSideBordo:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =720
+            Width: =3
+            X: =217
+            Y: =48
+      - rpb_btnNavHome:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("01  Panoramica")
+            Width: =190
+            X: =12
+            Y: =64
+      - rpb_btnNavStand:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrStand, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("02  Planimetria")
+            Width: =190
+            X: =12
+            Y: =110
+      - rpb_btnNavEspositori:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrEspositori, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("03  Espositori")
+            Width: =190
+            X: =12
+            Y: =156
+      - rpb_btnNavContratti:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrContratti, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("04  Contratti")
+            Width: =190
+            X: =12
+            Y: =202
+      - rpb_btnNavNuovo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrNuovo, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("05  Nuovo contratto")
+            Width: =190
+            X: =12
+            Y: =248
+      - rpb_btnNavScadenze:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrScadenze, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("06  Scadenze")
+            Width: =190
+            X: =12
+            Y: =294
+      - rpb_btnNavRinnovi:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrRinnovi, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("07  Rinnovi")
+            Width: =190
+            X: =12
+            Y: =340
+      - rpb_btnNavListino:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrListino, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("08  Listino 2026")
+            Width: =190
+            X: =12
+            Y: =386
+      - rpb_btnNavControlli:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrControlli, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("09  Controlli dati")
+            Width: =190
+            X: =12
+            Y: =432
+      - rpb_recNavOmbra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =38
+            Width: =190
+            X: =15
+            Y: =481
+      - rpb_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfGiallo, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfGiallo, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
+      - rpb_lblEdizioneSide:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfInchiostro
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =20
+            Size: =10
+            Text: ="EDIZIONE " & gblAnno
+            Width: =190
+            X: =16
+            Y: =708
+      - rpb_lblCrediti:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            Height: =18
+            Size: =8
+            Text: ="FACTORY STUDIOS · CREDIT 01"
+            Width: =190
+            X: =16
+            Y: =730
+      - rpb_lblTitolo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Size: =18
+            Text: |-
+              =Upper("Report Power BI")
+            X: =248
+            Y: =52
+            Width: =700
+            Height: =32
+      - rpb_lblSottotitolo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFont
+            Size: =9
+            Text: |-
+              ="Report ARCADE-direzione · 7 pagine per la direzione · numeri dalle viste SQL di PostgreSQL (BID), aggiornati ogni giorno"
+            X: =248
+            Y: =82
+            Width: =900
+            Height: =16
+      - rpb_recApriOmbra:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            X: =254
+            Y: =118
+            Width: =1090
+            Height: =120
+      - rpb_recApri:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfCard
+            X: =248
+            Y: =112
+            Width: =1090
+            Height: =120
+      - rpb_recApriBar:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfGiallo
+            X: =248
+            Y: =112
+            Width: =1090
+            Height: =6
+      - rpb_lblApriTit:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Size: =14
+            Text: |-
+              ="ARCADE-DIREZIONE"
+            X: =268
+            Y: =128
+            Width: =700
+            Height: =28
+      - rpb_lblApriTxt:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFont
+            Size: =10
+            Text: |-
+              =If(nfReportUrl <> "https://app.powerbi.com/home", "Il report si apre in una nuova scheda del browser. Serve una licenza Power BI e l'accesso all'area di lavoro ARCADE.", "Report non ancora pubblicato: il pulsante apre Power BI. Dopo la pubblicazione incollare il link del report nella formula nfReportUrl (App → Formulas).")
+            X: =268
+            Y: =160
+            Width: =760
+            Height: =60
+      - rpb_btnApri:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =2
+            Color: =Color.White
+            Fill: =nfAccento
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =Color.White
+            HoverFill: =ColorFade(nfAccento, -10%)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfAccento, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =12
+            Text: ="APRI IL REPORT"
+            OnSelect: =Launch(nfReportUrl, {}, LaunchTarget.New)
+            X: =1060
+            Y: =140
+            Width: =250
+            Height: =60
+      - rpb_lblPagine:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Size: =12
+            Text: |-
+              ="LE 7 PAGINE · CLICCA UNA RIGA PER APRIRE LA PAGINA"
+            X: =248
+            Y: =256
+            Width: =700
+            Height: =24
+      - rpb_galPagine:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Flexible_SocialFeed_ver5.0
+          Properties:
+            AccessibleLabel: ="Pagine del report"
+            Items: |-
+              =Table({Cod: "PB-01", Pag: "pb01_sintesi", Nome: "Sintesi direzione", Desc: "Visitatori, picco, saturazione, ricavo al m², imponibile firmato, costo per contatto", Domanda: "Come va il 2026 rispetto al 2025?"}, {Cod: "PB-02", Pag: "pb02_padiglioni", Nome: "Padiglioni e spazi", Desc: "Saturazione, ricavo al m² e ricavo per padiglione", Domanda: "Quali padiglioni rendono di più?"}, {Cod: "PB-03", Pag: "pb03_rinnovi", Nome: "Espositori e rinnovi", Desc: "Rinnovati, persi, nuovi e tasso di rinnovo", Domanda: "Chi torna e chi perdiamo?"}, {Cod: "PB-04", Pag: "pb04_vendite", Nome: "Vendite 2026 e incassi", Desc: "Contratti per stato, pagamenti, imponibile, scadenze di acconto e saldo", Domanda: "Quanto abbiamo venduto e incassato?"}, {Cod: "PB-05", Pag: "pb05_pubblico", Nome: "Pubblico e biglietteria", Desc: "Biglietti per giorno e canale, ricavo, conversione in ingressi", Domanda: "Quando e dove si comprano i biglietti?"}, {Cod: "PB-06", Pag: "pb06_affluenza", Nome: "Affluenza", Desc: "Presenze stimate durante il giorno, picchi per padiglione e fiera", Domanda: "A che ora i padiglioni sono più pieni?"}, {Cod: "PB-07", Pag: "pb07_stand", Nome: "Stand e contatti", Desc: "Visite agli stand per ora (anche dall'app Scansione Stand) e costo per contatto", Domanda: "Quanta gente passa dagli stand?"})
+            OnSelect: =Launch(nfReportUrl & "/" & ThisItem.Pag, {}, LaunchTarget.New)
+            TemplatePadding: =0
+            TemplateSize: =62
+            X: =248
+            Y: =284
+            Width: =1090
+            Height: =440
+          Children:
+            - rpb_recRiga:
+                Control: Rectangle@2.3.0
+                Properties:
+                  OnSelect: =Select(Parent)
+                  AccessibleLabel: ="Elemento grafico"
+                  Fill: =nfCard
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =62
+            - rpb_lblCod:
+                Control: Label@2.5.1
+                Properties:
+                  OnSelect: =Select(Parent)
+                  Color: =nfTesto
+                  Font: =nfFontTitolo
+                  FontWeight: =FontWeight.Bold
+                  Size: =11
+                  Text: |-
+                    =ThisItem.Cod
+                  X: =16
+                  Y: =10
+                  Width: =90
+                  Height: =22
+            - rpb_lblNome:
+                Control: Label@2.5.1
+                Properties:
+                  OnSelect: =Select(Parent)
+                  Color: =nfTesto
+                  Font: =nfFont
+                  FontWeight: =FontWeight.Bold
+                  Size: =11
+                  Text: |-
+                    =ThisItem.Nome
+                  X: =110
+                  Y: =10
+                  Width: =330
+                  Height: =22
+            - rpb_lblDesc:
+                Control: Label@2.5.1
+                Properties:
+                  OnSelect: =Select(Parent)
+                  Color: =nfTestoSec
+                  Font: =nfFont
+                  Size: =9
+                  Text: |-
+                    =ThisItem.Desc
+                  X: =110
+                  Y: =32
+                  Width: =700
+                  Height: =22
+            - rpb_lblDomanda:
+                Control: Label@2.5.1
+                Properties:
+                  OnSelect: =Select(Parent)
+                  Color: =nfTestoSec
+                  Font: =nfFont
+                  Size: =9
+                  Text: |-
+                    =ThisItem.Domanda
+                  X: =820
+                  Y: =10
+                  Width: =250
+                  Height: =44
+            - rpb_recSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  OnSelect: =Select(Parent)
+                  AccessibleLabel: ="Elemento grafico"
+                  Fill: =nfBordo
+                  X: =0
+                  Y: =60
+                  Width: =Parent.TemplateWidth
+                  Height: =2
+      - rpb_lblLogo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =17
+            Text: |-
+              ="ARCADE
+              "
+            Width: =140
+            X: =20
+            Y: =6
+      - rpb_lblLogo2:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            FocusedBorderThickness: =2
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =18
+            Size: =12
+            Text: ="FusionWork"
+            Width: =140
+            X: =20
+            Y: =26

@@ -305,6 +305,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - ls_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - ls_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -644,8 +670,9 @@ Screens:
                   FontWeight: =FontWeight.Bold
                   Height: =22
                   Size: =11
-                  Text: =If(IsBlank(ThisItem.'Prezzo unitario'), "-", Text(ThisItem.'Prezzo unitario', "#,##0.00") & " " & Coalesce(ThisItem.Unità, ""))
-                  X: =506
+                  Text: =If(IsBlank(ThisItem.'Prezzo unitario'), "-", Text(ThisItem.'Prezzo unitario', "[$-it-IT]#.##0,00") & " " & Coalesce(ThisItem.Unità, ""))
+                  Width: =170
+                  X: =466
                   Y: =6
             - ls_lblCod:
                 Control: Label@2.5.1
@@ -670,7 +697,7 @@ Screens:
                   Text: |-
                     =If(IsBlank(ThisItem.Disponibilità), "disponibilità illimitata", "disponibili: " & ThisItem.Disponibilità)
                   Width: =260
-                  X: =396
+                  X: =376
                   Y: =30
             - ls_recRigaSep:
                 Control: Rectangle@2.3.0

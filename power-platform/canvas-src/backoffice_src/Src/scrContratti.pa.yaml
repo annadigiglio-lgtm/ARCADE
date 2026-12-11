@@ -308,6 +308,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - ct_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - ct_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -680,9 +706,9 @@ Screens:
                   Font: =nfFont
                   FontWeight: =FontWeight.Semibold
                   Height: =22
-                  Size: =10
+                  Size: =9
                   Text: =ThisItem.RagSoc
-                  Width: =170
+                  Width: =188
                   X: =122
                   Y: =6
             - ct_lblCStand:
@@ -708,7 +734,7 @@ Screens:
                   Height: =52
                   Size: =10
                   Text: |-
-                    =Text(ThisItem.Imponibile, "[$-it-IT]€ #,##0")
+                    =Text(ThisItem.Imponibile, "[$-it-IT]€ #.##0")
                   Width: =80
                   X: =292
             - ct_lblCStato:
@@ -924,7 +950,7 @@ Screens:
                   FocusedBorderThickness: =2
                   Font: =nfFont
                   Height: =20
-                  Size: =9
+                  Size: =8
                   Text: =ThisItem.Descrizione
                   Width: =238
                   X: =92
@@ -938,7 +964,7 @@ Screens:
                   Font: =nfFontTitolo
                   Height: =20
                   Size: =9
-                  Text: =Text(ThisItem.Quantità, "#,##0.##")
+                  Text: =Text(ThisItem.Quantità, "[$-it-IT]#.##0")
                   Width: =50
                   X: =334
                   Y: =4
@@ -952,7 +978,7 @@ Screens:
                   Height: =20
                   Size: =9
                   Text: |-
-                    =Text(ThisItem.'Prezzo unitario', "[$-it-IT]€ #,##0.00")
+                    =Text(ThisItem.'Prezzo unitario', "[$-it-IT]€ #.##0,00")
                   Width: =90
                   X: =388
                   Y: =4
@@ -967,7 +993,7 @@ Screens:
                   Height: =20
                   Size: =9
                   Text: |-
-                    =Text(ThisItem.Importo, "[$-it-IT]€ #,##0.00")
+                    =Text(ThisItem.Importo, "[$-it-IT]€ #.##0,00")
                   Width: =94
                   X: =480
                   Y: =4
@@ -1007,7 +1033,7 @@ Screens:
             Height: =20
             Size: =9
             Text: |-
-              =Text(ct_galContratti.Selected.'Imponibile a listino', "[$-it-IT]€ #,##0.00")
+              =Text(ct_galContratti.Selected.'Imponibile a listino', "[$-it-IT]€ #.##0,00")
             Width: =287
             X: =1039
             Y: =458
@@ -1035,7 +1061,7 @@ Screens:
             Height: =20
             Size: =9
             Text: |-
-              ="− " & Text(ct_galContratti.Selected.'Imponibile a listino' - ct_galContratti.Selected.Imponibile, "[$-it-IT]€ #,##0.00")
+              ="− " & Text(ct_galContratti.Selected.'Imponibile a listino' - ct_galContratti.Selected.Imponibile, "[$-it-IT]€ #.##0,00")
             Width: =287
             X: =1039
             Y: =480
@@ -1063,7 +1089,7 @@ Screens:
             Height: =28
             Size: =14
             Text: |-
-              =Text(ct_galContratti.Selected.Imponibile, "[$-it-IT]€ #,##0.00")
+              =Text(ct_galContratti.Selected.Imponibile, "[$-it-IT]€ #.##0,00")
             Width: =287
             X: =1039
             Y: =502
@@ -1089,7 +1115,7 @@ Screens:
             Height: =22
             Size: =11
             Text: |-
-              ="ACCONTO 30% · " & Text(Round(ct_galContratti.Selected.Imponibile * 0.3, 2), "[$-it-IT]€ #,##0.00")
+              ="ACCONTO 30% · " & Text(Round(ct_galContratti.Selected.Imponibile * 0.3, 2), "[$-it-IT]€ #.##0,00")
             Width: =404
             X: =752
             Y: =552
@@ -1172,7 +1198,7 @@ Screens:
             Height: =22
             Size: =11
             Text: |-
-              ="SALDO 70% · " & Text(ct_galContratti.Selected.Imponibile - Round(ct_galContratti.Selected.Imponibile * 0.3, 2), "[$-it-IT]€ #,##0.00")
+              ="SALDO 70% · " & Text(ct_galContratti.Selected.Imponibile - Round(ct_galContratti.Selected.Imponibile * 0.3, 2), "[$-it-IT]€ #.##0,00")
             Width: =404
             X: =752
             Y: =608
@@ -1388,7 +1414,7 @@ Screens:
                       & "&body=" & EncodeUrl("Gentile " & em.Referente & "," & Char(10) & Char(10)
                       & "ci risulta ancora da incassare " & If(acc, "l'acconto del 30%", "il saldo") & " del contratto " & ct_galContratti.Selected.'ID contratto'
                       & " (stand " & ct_galContratti.Selected.CodStand & "), pari a € "
-                      & Text(If(acc, Round(ct_galContratti.Selected.Imponibile * 0.3, 2), ct_galContratti.Selected.Imponibile - Round(ct_galContratti.Selected.Imponibile * 0.3, 2)), "#,##0.00")
+                      & Text(If(acc, Round(ct_galContratti.Selected.Imponibile * 0.3, 2), ct_galContratti.Selected.Imponibile - Round(ct_galContratti.Selected.Imponibile * 0.3, 2)), "[$-it-IT]#.##0,00")
                       & ", con scadenza " & Text(If(acc, ct_galContratti.Selected.'Scadenza acconto', ct_galContratti.Selected.'Scadenza saldo'), "dd/mm/yyyy") & "."
                       & Char(10) & Char(10) & "Cordiali saluti," & Char(10) & "Ufficio commerciale ARCADE Milano")))
             PressedBorderColor: =nfInchiostro

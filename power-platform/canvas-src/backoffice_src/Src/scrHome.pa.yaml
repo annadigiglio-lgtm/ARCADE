@@ -328,6 +328,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - hm_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - hm_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -672,7 +698,7 @@ Screens:
             FontWeight: =FontWeight.Bold
             Size: =22
             Text: |-
-              =Text(Sum(Filter(colContratti, AnnoEd = gblAnno && StatoTxt = "firmato"), Imponibile), "[$-it-IT]€ #,##0")
+              =Text(Sum(Filter(colContratti, AnnoEd = gblAnno && StatoTxt = "firmato"), Imponibile), "[$-it-IT]€ #.##0")
             Width: =227
             X: =814
             Y: =134
@@ -944,7 +970,7 @@ Screens:
                   Height: =20
                   Size: =9
                   Text: |-
-                    =CountRows(Filter(colContratti, AnnoEd = gblAnno && Left(CodStand, 2) = ThisItem.Codice && StatoTxt = "firmato")) & " venduti, " & CountRows(Filter(colContratti, AnnoEd = gblAnno && Left(CodStand, 2) = ThisItem.Codice && StatoTxt <> "annullato")) & " prenotati / " & CountRows(Filter(colStand, CodPad = ThisItem.Codice && AnnoAtt <= Value(gblAnno))) & " stand · " & Text(Sum(Filter(colContratti, AnnoEd = gblAnno && Left(CodStand, 2) = ThisItem.Codice && StatoTxt = "firmato"), Imponibile), "[$-it-IT]€ #,##0")
+                    =CountRows(Filter(colContratti, AnnoEd = gblAnno && Left(CodStand, 2) = ThisItem.Codice && StatoTxt = "firmato")) & " venduti, " & CountRows(Filter(colContratti, AnnoEd = gblAnno && Left(CodStand, 2) = ThisItem.Codice && StatoTxt <> "annullato")) & " prenotati / " & CountRows(Filter(colStand, CodPad = ThisItem.Codice && AnnoAtt <= Value(gblAnno))) & " stand · " & Text(Sum(Filter(colContratti, AnnoEd = gblAnno && Left(CodStand, 2) = ThisItem.Codice && StatoTxt = "firmato"), Imponibile), "[$-it-IT]€ #.##0")
                   Width: =398
                   Y: =62
             - hm_recPSep:
@@ -1199,7 +1225,7 @@ Screens:
                   Height: =56
                   Size: =12
                   Text: |-
-                    =Text(ThisItem.Imponibile, "[$-it-IT]€ #,##0")
+                    =Text(ThisItem.Imponibile, "[$-it-IT]€ #.##0")
                   Width: =112
                   X: =500
             - hm_recCSep:

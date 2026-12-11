@@ -20,7 +20,9 @@ Screens:
         Set(gblEspIniz, Blank());
         Set(gblStandIniz, Blank());
         ClearCollect(colListino, Filter(AddColumns('Voci listino', AnnoEd, ThisRecord.Edizione.Anno), AnnoEd = gblAnno));
+        ClearCollect(colUsati, ForAll(Filter(colListino, !IsBlank(Disponibilità)) As v, {CodU: v.Codice, Usati: Sum(Filter(Filter('Righe contratto', 'Codice voce' = v.Codice), Contratto.Edizione.Anno = gblAnno && Text(Contratto.'Stato (g5_stato)') <> "annullato"), Quantità)}));
         ClearCollect(colExtra, AddColumns(Filter(colListino, StartsWith(Codice, "EX-") || StartsWith(Codice, "SP-")),
+            Residuo, If(IsBlank(Disponibilità), Blank(), Disponibilità - Coalesce(LookUp(colUsati, CodU = Codice).Usati, 0)),
             Qta, 0, Ord, Switch(Codice, "EX-ARR", 1, "EX-EL3", 2, "EX-EL6", 3, "EX-FIBRA", 4, "EX-PARK", 5, "EX-PASS", 6, "SP-BADGE", 7, "SP-COSPLAY", 8, "SP-INDIE", 9, "SP-SOCIAL", 10, "SP-STAGE", 11, "SP-TORNEO", 12, 99)))
     Children:
       - nv_recMarquee:
@@ -313,6 +315,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - nv_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - nv_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -712,7 +740,7 @@ Screens:
                   Height: =24
                   Size: =11
                   Text: |-
-                    =Text(ThisItem.Imponibile, "[$-it-IT]€ #,##0")
+                    =Text(ThisItem.Imponibile, "[$-it-IT]€ #.##0")
                   Width: =200
                   X: =360
                   Y: =8
@@ -921,7 +949,7 @@ Screens:
                   Height: =20
                   Size: =10
                   Text: |-
-                    ="Area " & Text(ThisItem.'Metri quadri' * LookUp(colListino, Codice = "SPAZIO-" & ThisItem.CodPad).'Prezzo unitario', "[$-it-IT]€ #,##0")
+                    ="Area " & Text(ThisItem.'Metri quadri' * LookUp(colListino, Codice = "SPAZIO-" & ThisItem.CodPad).'Prezzo unitario', "[$-it-IT]€ #.##0")
                   Width: =Parent.TemplateWidth - 32
                   X: =16
                   Y: =58
@@ -1021,7 +1049,7 @@ Screens:
             Height: =24
             Size: =11
             Text: |-
-              ="Area: " & Text(locStand.'Metri quadri') & " m² × " & Text(locPrezzoMq, "[$-it-IT]€ #,##0")
+              ="Area: " & Text(locStand.'Metri quadri') & " m² × " & Text(locPrezzoMq, "[$-it-IT]€ #.##0")
             Visible: =locPasso = 3
             Width: =250
             X: =288
@@ -1037,7 +1065,7 @@ Screens:
             Height: =24
             Size: =11
             Text: |-
-              =Text((locStand.'Metri quadri' * locPrezzoMq), "[$-it-IT]€ #,##0.00")
+              =Text((locStand.'Metri quadri' * locPrezzoMq), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 3
             Width: =138
             X: =538
@@ -1066,7 +1094,7 @@ Screens:
             Height: =24
             Size: =11
             Text: |-
-              =Text(Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2), "[$-it-IT]€ #,##0.00")
+              =Text(Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 3 && locPct > 0
             Width: =138
             X: =538
@@ -1095,7 +1123,7 @@ Screens:
             Height: =24
             Size: =11
             Text: |-
-              =Text(Sum(colExtra, Qta * 'Prezzo unitario'), "[$-it-IT]€ #,##0.00")
+              =Text(Sum(colExtra, Qta * 'Prezzo unitario'), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 3
             Width: =138
             X: =538
@@ -1134,7 +1162,7 @@ Screens:
             Height: =34
             Size: =18
             Text: |-
-              =Text(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')), "[$-it-IT]€ #,##0.00")
+              =Text(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 3
             Width: =208
             X: =468
@@ -1203,7 +1231,7 @@ Screens:
                   Height: =20
                   Size: =10
                   Text: |-
-                    =Text(ThisItem.'Prezzo unitario', "[$-it-IT]€ #,##0") & " " & Coalesce(ThisItem.Unità, "")
+                    =Text(ThisItem.'Prezzo unitario', "[$-it-IT]€ #.##0") & " " & Coalesce(ThisItem.Unità, "") & If(IsBlank(ThisItem.Residuo), "", " · restano " & Max(0, ThisItem.Residuo))
                   Width: =270
                   X: =12
                   Y: =34
@@ -1242,7 +1270,7 @@ Screens:
                   Font: =nfFontTitolo
                   FontWeight: =FontWeight.Bold
                   Height: =36
-                  Text: =Text(ThisItem.Qta, "#,##0.##")
+                  Text: =Text(ThisItem.Qta, "[$-it-IT]#.##0")
                   Width: =56
                   X: =326
                   Y: =14
@@ -1259,7 +1287,7 @@ Screens:
                   HoverColor: =nfInchiostro
                   HoverFill: =ColorFade(nfGiallo, -10%)
                   OnSelect: |-
-                    =Patch(colExtra, ThisItem, {Qta: Min(Coalesce(ThisItem.Disponibilità, 9999), ThisItem.Qta + If(ThisItem.Unità = "m²", locStand.'Metri quadri', 1))})
+                    =Patch(colExtra, ThisItem, {Qta: Min(If(IsBlank(ThisItem.Residuo), 9999, Max(0, ThisItem.Residuo)), ThisItem.Qta + If(ThisItem.Unità = "m²", locStand.'Metri quadri', 1))})
                   PressedBorderColor: =nfInchiostro
                   PressedFill: =ColorFade(nfGiallo, -20%)
                   RadiusBottomLeft: =0
@@ -1282,7 +1310,7 @@ Screens:
                   Height: =36
                   Size: =12
                   Text: |-
-                    =If(ThisItem.Qta > 0, Text(ThisItem.Qta * ThisItem.'Prezzo unitario', "[$-it-IT]€ #,##0"), "-")
+                    =If(ThisItem.Qta > 0, Text(ThisItem.Qta * ThisItem.'Prezzo unitario', "[$-it-IT]€ #.##0"), "-")
                   X: =430
                   Y: =14
             - nv_recExSep:
@@ -1379,7 +1407,7 @@ Screens:
             Height: =24
             Size: =11
             Text: |-
-              ="Area espositiva  " & Text(locStand.'Metri quadri') & " m² × " & Text(locPrezzoMq, "[$-it-IT]€ #,##0")
+              ="Area espositiva  " & Text(locStand.'Metri quadri') & " m² × " & Text(locPrezzoMq, "[$-it-IT]€ #.##0")
             Visible: =locPasso = 4
             Width: =330
             X: =288
@@ -1395,7 +1423,7 @@ Screens:
             Height: =24
             Size: =11
             Text: |-
-              =Text((locStand.'Metri quadri' * locPrezzoMq), "[$-it-IT]€ #,##0.00")
+              =Text((locStand.'Metri quadri' * locPrezzoMq), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 4
             Width: =158
             X: =618
@@ -1424,7 +1452,7 @@ Screens:
             Height: =24
             Size: =11
             Text: |-
-              =Text(Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2), "[$-it-IT]€ #,##0.00")
+              =Text(Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 4 && locPct > 0
             Width: =158
             X: =618
@@ -1464,7 +1492,7 @@ Screens:
                   Font: =nfFont
                   Height: =24
                   Size: =10
-                  Text: =Text(ThisItem.Qta, "#,##0.##") & " × " & Text(ThisItem.'Prezzo unitario', "#,##0")
+                  Text: =Text(ThisItem.Qta, "[$-it-IT]#.##0") & " × " & Text(ThisItem.'Prezzo unitario', "[$-it-IT]#.##0")
                   Width: =120
                   X: =250
                   Y: =4
@@ -1479,7 +1507,7 @@ Screens:
                   Height: =24
                   Size: =11
                   Text: |-
-                    =Text(ThisItem.Qta * ThisItem.'Prezzo unitario', "[$-it-IT]€ #,##0.00")
+                    =Text(ThisItem.Qta * ThisItem.'Prezzo unitario', "[$-it-IT]€ #.##0,00")
                   Width: =118
                   X: =370
                   Y: =4
@@ -1646,7 +1674,7 @@ Screens:
             Height: =30
             Size: =12
             Text: |-
-              =Text(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')), "[$-it-IT]€ #,##0.00")
+              =Text(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 4
             Width: =200
             X: =1118
@@ -1675,7 +1703,7 @@ Screens:
             Height: =30
             Size: =12
             Text: |-
-              ="- " & Text(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) - Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2), "[$-it-IT]€ #,##0.00")
+              ="- " & Text(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) - Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 4
             Width: =200
             X: =1118
@@ -1705,7 +1733,7 @@ Screens:
             Height: =30
             Size: =18
             Text: |-
-              =Text(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2), "[$-it-IT]€ #,##0.00")
+              =Text(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 4
             Width: =200
             X: =1118
@@ -1734,7 +1762,7 @@ Screens:
             Height: =30
             Size: =12
             Text: |-
-              =Text(Round(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2) * 0.3, 2), "[$-it-IT]€ #,##0.00")
+              =Text(Round(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2) * 0.3, 2), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 4
             Width: =200
             X: =1118
@@ -1763,7 +1791,7 @@ Screens:
             Height: =30
             Size: =12
             Text: |-
-              =Text(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2) - Round(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2) * 0.3, 2), "[$-it-IT]€ #,##0.00")
+              =Text(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2) - Round(Round(((locStand.'Metri quadri' * locPrezzoMq) + Round((locStand.'Metri quadri' * locPrezzoMq) * locPct, 2) + Sum(colExtra, Qta * 'Prezzo unitario')) * (1 - locSconto), 2) * 0.3, 2), "[$-it-IT]€ #.##0,00")
             Visible: =locPasso = 4
             Width: =200
             X: =1118
@@ -1895,6 +1923,7 @@ Screens:
               =UpdateContext({locPasso: 3, locPrezzoMq: LookUp(colListino, Codice = "SPAZIO-" & locStand.CodPad).'Prezzo unitario',
                   locPct: If(locStand.PosTxt = "linea", 0, LookUp(colListino, Codice = "MAGG-" & Upper(locStand.PosTxt)).'Prezzo unitario')});
               ClearCollect(colExtra, AddColumns(Filter(colListino, StartsWith(Codice, "EX-") || StartsWith(Codice, "SP-")),
+                  Residuo, If(IsBlank(Disponibilità), Blank(), Disponibilità - Coalesce(LookUp(colUsati, CodU = Codice).Usati, 0)),
                   Qta, Switch(Codice, "EX-PASS", 5, "EX-EL3", 1, 0), Ord, Switch(Codice, "EX-ARR", 1, "EX-EL3", 2, "EX-EL6", 3, "EX-FIBRA", 4, "EX-PARK", 5, "EX-PASS", 6, "SP-BADGE", 7, "SP-COSPLAY", 8, "SP-INDIE", 9, "SP-SOCIAL", 10, "SP-STAGE", 11, "SP-TORNEO", 12, 99)))
             PressedBorderColor: =nfInchiostro
             PressedFill: =ColorFade(nfAccento, -20%)

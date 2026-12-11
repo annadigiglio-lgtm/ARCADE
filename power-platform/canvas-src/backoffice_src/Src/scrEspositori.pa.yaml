@@ -303,6 +303,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - es_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - es_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -579,7 +605,7 @@ Screens:
                   Size: =11
                   Text: =CountRows(Filter(colContratti, IdEsp = ThisItem.'ID espositore'))
                   Width: =50
-                  X: =662
+                  X: =636
             - es_recRigaSep:
                 Control: Rectangle@2.3.0
                 Properties:

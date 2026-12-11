@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>g5_scanqr_299ae</Name>
+  <AppVersion>2026-12-11T10:16:20Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.26121.6.0</CreatedByClientVersion>
+  <MinClientVersion>3.26121.6.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"640","primaryDeviceHeight":"1136","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Phone","showStatusBar":"false","publisherVersion":"3.26121.6","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
+  <DisplayName>scan qr</DisplayName>
+  <Description></Description>
+  <CommitMessage></CommitMessage>
+  <Publisher></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"Contratti":{"entitySetName":"g5_contratti","logicalName":"g5_contratto"},"g5_espositori":{"entitySetName":"g5_espositori","logicalName":"g5_espositore"},"Espositori":{"entitySetName":"g5_espositori","logicalName":"g5_espositore"},"g5_stands":{"entitySetName":"g5_stands","logicalName":"g5_stand"},"Stand":{"entitySetName":"g5_stands","logicalName":"g5_stand"},"g5_padiglione":{"entitySetName":"g5_padiglione","logicalName":"g5_padiglione"},"g5_edizione":{"entitySetName":"g5_edizione","logicalName":"g5_edizione"},"Padiglioni":{"entitySetName":"g5_padiglioni","logicalName":"g5_padiglione"},"Edizioni":{"entitySetName":"g5_edizioni","logicalName":"g5_edizione"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>0</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"componenttype":1,"logicalname":"g5_contratto"},{"componenttype":1,"logicalname":"g5_espositore"},{"componenttype":1,"logicalname":"g5_stand"},{"componenttype":1,"logicalname":"g5_padiglione"},{"componenttype":1,"logicalname":"g5_edizione"}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <BackgroundImageUri>/CanvasApps/g5_scanqr_299ae_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/g5_scanqr_299ae_DocumentUri.msapp</DocumentUri>
+  <AdditionalUris>
+    <AdditionalUri>/CanvasApps/g5_scanqr_299ae_AdditionalUris0_identity.json</AdditionalUri>
+  </AdditionalUris>
+</CanvasApp>

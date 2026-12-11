@@ -1,0 +1,287 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrScan:
+    Properties:
+      Fill: =nfSfondo
+    Children:
+      - sc_recTesta:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =110
+            Width: =640
+      - sc_lblLogo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =26
+            Text: ="ARCADE"
+            Width: =300
+            X: =24
+            Y: =14
+      - sc_lblSub:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfCrema
+            Font: =nfFontTitolo
+            Height: =30
+            Size: =12
+            Text: ="SCAN · MILANO " & gblAnno
+            Width: =400
+            X: =24
+            Y: =60
+      - sc_lblTitolo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTesto
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =50
+            Size: =20
+            Text: =Upper("Scansiona lo stand")
+            Width: =592
+            X: =24
+            Y: =130
+      - sc_recTitoloRiga:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfGiallo
+            Height: =4
+            Width: =592
+            X: =24
+            Y: =182
+      - sc_btnHome:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCrema
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =56
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCrema, -10%)
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCrema, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="MENU"
+            Width: =146
+            X: =470
+            Y: =28
+      - sc_lblIstr:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFont
+            Height: =60
+            Size: =13
+            Text: ="Inquadra il QR code sul pannello dello stand."
+            Width: =592
+            X: =24
+            Y: =200
+      - sc_barcode:
+          Control: BarcodeReader@1.0.25
+          Properties:
+            FillColor: =nfGiallo
+            FontSize: =22
+            FontWeight: =FontWeight.Bold
+            Height: =140
+            OnScan: |-
+              =Set(varCod, Upper(Trim(First(Self.Barcodes).Value)));
+              Set(varFirm, LookUp(colFirmati, CodStand = varCod || 'ID contratto' = varCod));
+              If(
+                  IsBlank(varFirm),
+                  Notify("Nessun contratto firmato " & gblAnno & " per " & varCod, NotificationType.Error),
+                  Set(varCod, varFirm.CodStand);
+                  Navigate(scrVisita, ScreenTransition.None)
+              )
+            Text: ="AVVIA SCANSIONE"
+            Width: =592
+            X: =24
+            Y: =280
+      - sc_recSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfBordo
+            Height: =2
+            Width: =592
+            X: =24
+            Y: =470
+      - sc_lblOppure:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfTestoSec
+            Font: =nfFont
+            Height: =40
+            Size: =13
+            Text: ="Oppure scrivi il codice dello stand"
+            Width: =592
+            X: =24
+            Y: =490
+      - sc_txtCodice:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Codice stand"
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfTesto
+            Default: =""
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            Height: =80
+            HintText: ="Es. P1-A13"
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =20
+            Width: =592
+            X: =24
+            Y: =540
+      - sc_btnCerca:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =90
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: |-
+              =Set(varCod, Upper(Trim(sc_txtCodice.Text)));
+              If(IsBlank(varCod), Notify("Scrivi un codice stand", NotificationType.Warning),
+                  Set(varFirm, LookUp(colFirmati, CodStand = varCod || 'ID contratto' = varCod));
+                  If(
+                      IsBlank(varFirm),
+                      Notify("Nessun contratto firmato " & gblAnno & " per " & varCod, NotificationType.Error),
+                      Set(varCod, varFirm.CodStand);
+                      Navigate(scrVisita, ScreenTransition.None)
+                  );
+                  Reset(sc_txtCodice)
+              )
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =16
+            Text: ="APRI LO STAND"
+            Width: =592
+            X: =24
+            Y: =640
+      - sc_recMenu:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfMenu
+            Height: =96
+            Width: =640
+            Y: =1040
+      - sc_recMenuBordo:
+          Control: Rectangle@2.3.0
+          Properties:
+            AccessibleLabel: ="Elemento grafico"
+            Fill: =nfInchiostro
+            Height: =4
+            Width: =640
+            Y: =1036
+      - sc_btnMenuScan:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfGiallo
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfGiallo, -10%)
+            OnSelect: =Navigate(scrScan, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfGiallo, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="SCANSIONA"
+            Width: =192
+            X: =16
+            Y: =1056
+      - sc_btnMenuStand:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrStand, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="STAND"
+            Width: =192
+            X: =224
+            Y: =1056
+      - sc_btnMenuRiep:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =64
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrRiepilogo, ScreenTransition.None)
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="VISITE"
+            Width: =192
+            X: =432
+            Y: =1056

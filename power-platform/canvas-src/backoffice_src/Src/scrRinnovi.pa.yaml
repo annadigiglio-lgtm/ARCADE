@@ -312,6 +312,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - rn_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - rn_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -697,7 +723,7 @@ Screens:
             Height: =36
             Size: =20
             Text: |-
-              =Text(Sum(Filter(colRinn As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))), ImpPrec), "[$-it-IT]€ #,##0")
+              =Text(Sum(Filter(colRinn As r, IsBlank(LookUp(colContratti, IdEsp = r.IdEsp && AnnoEd = gblAnno && StatoTxt <> "annullato"))), ImpPrec), "[$-it-IT]€ #.##0")
             Width: =227
             X: =1089
             Y: =132
@@ -1155,7 +1181,7 @@ Screens:
                   Font: =nfFont
                   FontWeight: =FontWeight.Semibold
                   Height: =20
-                  Size: =10
+                  Size: =8
                   Text: |-
                     =If(IsBlank(LookUp(colContratti, AnnoEd = gblAnno && CodStand = ThisItem.StandPrec && StatoTxt <> "annullato")), "Libero: prelazione", "Già venduto")
                   Width: =130
@@ -1171,7 +1197,7 @@ Screens:
                   Height: =22
                   Size: =12
                   Text: |-
-                    =Text(ThisItem.ImpPrec, "[$-it-IT]€ #,##0")
+                    =Text(ThisItem.ImpPrec, "[$-it-IT]€ #.##0")
                   Width: =110
                   X: =470
                   Y: =6

@@ -313,6 +313,32 @@ Screens:
             Width: =190
             X: =12
             Y: =432
+      - sc_btnNavReport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =nfInchiostro
+            Color: =nfInchiostro
+            Fill: =nfCard
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =38
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =nfInchiostro
+            HoverFill: =ColorFade(nfCard, -10%)
+            OnSelect: =Navigate(scrReport, ScreenTransition.None)
+            PaddingLeft: =10
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfCard, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =Upper("10  Report Power BI")
+            Width: =190
+            X: =12
+            Y: =478
       - sc_lblEdizioneSide:
           Control: Label@2.5.1
           Properties:
@@ -442,7 +468,7 @@ Screens:
             Height: =36
             Size: =20
             Text: |-
-              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), IsBlank(Pagato)), Importo), "[$-it-IT]€ #,##0")
+              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), IsBlank(Pagato)), Importo), "[$-it-IT]€ #.##0")
             Width: =227
             X: =264
             Y: =132
@@ -501,7 +527,7 @@ Screens:
             Height: =36
             Size: =20
             Text: |-
-              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), Esito = "Scaduto"), Importo), "[$-it-IT]€ #,##0")
+              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), Esito = "Scaduto"), Importo), "[$-it-IT]€ #.##0")
             Width: =227
             X: =539
             Y: =132
@@ -560,7 +586,7 @@ Screens:
             Height: =36
             Size: =20
             Text: |-
-              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), Esito = "In scadenza"), Importo), "[$-it-IT]€ #,##0")
+              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), Esito = "In scadenza"), Importo), "[$-it-IT]€ #.##0")
             Width: =227
             X: =814
             Y: =132
@@ -619,7 +645,7 @@ Screens:
             Height: =36
             Size: =20
             Text: |-
-              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), !IsBlank(Pagato)), Importo), "[$-it-IT]€ #,##0")
+              =Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), !IsBlank(Pagato)), Importo), "[$-it-IT]€ #.##0")
             Width: =227
             X: =1089
             Y: =132
@@ -925,7 +951,7 @@ Screens:
             Height: =20
             Size: =10
             Text: |-
-              =CountRows(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), (locEsito = "Tutti" || (locEsito = "Aperti" && IsBlank(Pagato)) || (locEsito = "Pagati" && !IsBlank(Pagato)) || Esito = locEsito) && (IsBlank(sc_txtCerca.Text) || sc_txtCerca.Text in IdC || sc_txtCerca.Text in RagSoc || sc_txtCerca.Text in CodStand))) & " pagamenti · " & Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), (locEsito = "Tutti" || (locEsito = "Aperti" && IsBlank(Pagato)) || (locEsito = "Pagati" && !IsBlank(Pagato)) || Esito = locEsito) && (IsBlank(sc_txtCerca.Text) || sc_txtCerca.Text in IdC || sc_txtCerca.Text in RagSoc || sc_txtCerca.Text in CodStand)), Importo), "[$-it-IT]€ #,##0")
+              =CountRows(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), (locEsito = "Tutti" || (locEsito = "Aperti" && IsBlank(Pagato)) || (locEsito = "Pagati" && !IsBlank(Pagato)) || Esito = locEsito) && (IsBlank(sc_txtCerca.Text) || sc_txtCerca.Text in IdC || sc_txtCerca.Text in RagSoc || sc_txtCerca.Text in CodStand))) & " pagamenti · " & Text(Sum(Filter(Filter(colPag, locEdiz = "Tutte" || AnnoEd = locEdiz), (locEsito = "Tutti" || (locEsito = "Aperti" && IsBlank(Pagato)) || (locEsito = "Pagati" && !IsBlank(Pagato)) || Esito = locEsito) && (IsBlank(sc_txtCerca.Text) || sc_txtCerca.Text in IdC || sc_txtCerca.Text in RagSoc || sc_txtCerca.Text in CodStand)), Importo), "[$-it-IT]€ #.##0")
             Width: =240
             X: =1088
             Y: =274
@@ -997,7 +1023,7 @@ Screens:
                   Height: =20
                   Size: =10
                   Text: |-
-                    =Text(ThisItem.Importo, "[$-it-IT]€ #,##0.00")
+                    =Text(ThisItem.Importo, "[$-it-IT]€ #.##0,00")
                   Width: =120
                   X: =390
                   Y: =30
@@ -1115,7 +1141,7 @@ Screens:
                             & "&body=" & EncodeUrl("Gentile " & em.Referente & "," & Char(10) & Char(10)
                             & If(ThisItem.Esito = "Scaduto", "ci risulta ancora da incassare ", "ricordiamo che sta per scadere ")
                             & If(ThisItem.Tipo = "Acconto", "l'acconto del 30%", "il saldo") & " del contratto " & ThisItem.IdC
-                            & " (stand " & ThisItem.CodStand & "), pari a € " & Text(ThisItem.Importo, "#,##0.00")
+                            & " (stand " & ThisItem.CodStand & "), pari a € " & Text(ThisItem.Importo, "[$-it-IT]#.##0,00")
                             & ", con scadenza " & Text(ThisItem.Scad, "dd/mm/yyyy") & "." & Char(10) & Char(10)
                             & "Cordiali saluti," & Char(10) & "Ufficio commerciale ARCADE Milano")))
                   PressedBorderColor: =nfInchiostro

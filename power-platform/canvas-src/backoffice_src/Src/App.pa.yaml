@@ -30,6 +30,7 @@ App:
       nfAmbraChiaro = ColorValue("#FFE08A");
       nfFont = Font.Verdana;
       nfFontTitolo = Font.'Courier New';
+      nfReportUrl = "https://app.powerbi.com/groups/me/reports/b242dba5-3e2e-4353-a799-f5676afaa1cb";
     OnStart: |-
       =Set(gblAnno, "2026");
       ClearCollect(colContratti, AddColumns(Contratti,
