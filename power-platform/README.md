@@ -1,3 +1,7 @@
+## Consegna finale BAD
+
+Il [pacchetto FAD dell'11 dicembre 2026](consegna-finale-bad/LEGGIMI.md) include la soluzione Dataverse 1.0.0.16, il back-office v17, l'app di scansione, il progetto Power BI, i flussi e i materiali di integrazione BID.
+
 # Primo scambio commerciale con BAD
 
 Scansioni app: formato CSV, migrazione UUID e import senza duplicati disponibili

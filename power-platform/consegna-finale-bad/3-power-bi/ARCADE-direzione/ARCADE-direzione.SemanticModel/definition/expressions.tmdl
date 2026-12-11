@@ -1,0 +1,10 @@
+expression Server = "aws-1-eu-central-1.pooler.supabase.com:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f836f424-3d72-40cd-b4f5-dab8dae91b12
+
+	annotation PBI_ResultType = Text
+
+expression Database = "postgres" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8a3ee372-b451-46d9-a580-3b178e510ae5
+
+	annotation PBI_ResultType = Text
+

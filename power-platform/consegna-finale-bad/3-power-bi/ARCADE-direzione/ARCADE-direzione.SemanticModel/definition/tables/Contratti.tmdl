@@ -1,0 +1,92 @@
+table Contratti
+	lineageTag: 8b906b44-78c3-469e-b6aa-6c997f1eb164
+
+	measure 'Numero contratti' = COUNTROWS(Contratti)
+		formatString: #,0
+		lineageTag: a626b396-a748-47a4-916b-abb2ca4d8679
+
+	measure 'Imponibile contratti' = SUM(Contratti[imponibile])
+		formatString: #,0 €
+		lineageTag: 485d9e30-8b79-4a32-911f-3965eb035d9f
+
+	column id_contratto
+		dataType: string
+		lineageTag: fd9ebd52-f4ff-442a-a560-12d988fc1e81
+		summarizeBy: none
+		sourceColumn: id_contratto
+
+	column edizione
+		dataType: string
+		lineageTag: 5ebc6ef6-89f6-4a07-b74c-be0467f7f258
+		summarizeBy: none
+		sourceColumn: edizione
+
+	column id_espositore
+		dataType: string
+		lineageTag: e84535cb-a321-453f-bd48-4d12a2c3aafb
+		summarizeBy: none
+		sourceColumn: id_espositore
+
+	column codice_stand
+		dataType: string
+		lineageTag: c83eae7c-bc5e-4d22-bd71-b00d0f4cb66b
+		summarizeBy: none
+		sourceColumn: codice_stand
+
+	column stato
+		dataType: string
+		lineageTag: 25727e12-ca0b-44bc-b3de-076c67a058b6
+		summarizeBy: none
+		sourceColumn: stato
+
+	column imponibile
+		dataType: double
+		lineageTag: b98c88cc-9b02-45f0-a199-905cc130e6f1
+		summarizeBy: none
+		sourceColumn: imponibile
+
+	column acconto_scadenza
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c6e7dca4-c92b-4465-b890-23e5f9fac7a1
+		summarizeBy: none
+		sourceColumn: acconto_scadenza
+
+	column acconto_pagato_il
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 92c4c1fd-d430-40c6-b971-7af35d481288
+		summarizeBy: none
+		sourceColumn: acconto_pagato_il
+
+	column saldo_scadenza
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3fa17704-1464-4ecd-908d-d1b5e38596a8
+		summarizeBy: none
+		sourceColumn: saldo_scadenza
+
+	column saldo_pagato_il
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: cbb022f6-1c70-48fa-b8a4-76ffac3a99e2
+		summarizeBy: none
+		sourceColumn: saldo_pagato_il
+
+	column stato_pagamenti
+		dataType: string
+		lineageTag: 9ee01ecf-fde2-477f-a44b-4a0c1bdab90f
+		summarizeBy: none
+		sourceColumn: stato_pagamenti
+
+	partition Contratti = m
+		mode: import
+		source =
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_incassi_contratto"]}[Data],
+				    Tipi = Table.TransformColumnTypes(Vista, {{"id_contratto", type text}, {"edizione", type text}, {"id_espositore", type text}, {"codice_stand", type text}, {"stato", type text}, {"imponibile", type number}, {"acconto_scadenza", type date}, {"acconto_pagato_il", type date}, {"saldo_scadenza", type date}, {"saldo_pagato_il", type date}, {"stato_pagamenti", type text}}),
+				    Colonne = Table.SelectColumns(Tipi, {"id_contratto", "edizione", "id_espositore", "codice_stand", "stato", "imponibile", "acconto_scadenza", "acconto_pagato_il", "saldo_scadenza", "saldo_pagato_il", "stato_pagamenti"})
+				in
+				    Colonne
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ARCADE-direzione"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a8db970e-f546-4d81-94d2-ff3df084feda"
+  }
+}

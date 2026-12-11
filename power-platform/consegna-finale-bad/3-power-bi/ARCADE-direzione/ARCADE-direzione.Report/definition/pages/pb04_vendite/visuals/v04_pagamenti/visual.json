@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "v04_pagamenti",
+  "position": {
+    "x": 810,
+    "y": 20,
+    "z": 0,
+    "height": 300,
+    "width": 450,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Contratti"
+                    }
+                  },
+                  "Property": "stato_pagamenti"
+                }
+              },
+              "queryRef": "Contratti.stato_pagamenti",
+              "nativeQueryRef": "stato_pagamenti",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Contratti"
+                    }
+                  },
+                  "Property": "Numero contratti"
+                }
+              },
+              "queryRef": "Contratti.Numero contratti",
+              "nativeQueryRef": "Numero contratti"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Stato dei pagamenti'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

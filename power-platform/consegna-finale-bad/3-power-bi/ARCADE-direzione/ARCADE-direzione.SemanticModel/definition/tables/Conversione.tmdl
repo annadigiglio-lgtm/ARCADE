@@ -1,0 +1,42 @@
+table Conversione
+	lineageTag: 57d2c590-ddf3-4630-8834-d139eb303806
+
+	measure 'Tasso di conversione' = MAX(Conversione[tasso_conversione])
+		formatString: 0.0%
+		lineageTag: 322281ee-dac0-4bb7-a0bc-a4fad00f0984
+
+	column edizione
+		dataType: string
+		lineageTag: 17d08ab1-3255-4c22-8cd8-962962e08532
+		summarizeBy: none
+		sourceColumn: edizione
+
+	column biglietti_venduti
+		dataType: int64
+		lineageTag: 2a01a16c-3943-4c77-a75f-2897155afaf8
+		summarizeBy: none
+		sourceColumn: biglietti_venduti
+
+	column biglietti_entrati
+		dataType: int64
+		lineageTag: 471ed6e6-51ce-42e9-94db-e98a4321c766
+		summarizeBy: none
+		sourceColumn: biglietti_entrati
+
+	column tasso_conversione
+		dataType: double
+		lineageTag: 21145a81-a7ed-4a5d-8925-4f6daa2d2697
+		summarizeBy: none
+		sourceColumn: tasso_conversione
+
+	partition Conversione = m
+		mode: import
+		source =
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_conversione"]}[Data],
+				    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"biglietti_venduti", Int64.Type}, {"biglietti_entrati", Int64.Type}, {"tasso_conversione", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "biglietti_venduti", "biglietti_entrati", "tasso_conversione"})
+				in
+				    Colonne
+
