@@ -6,6 +6,16 @@ Come si genera, si apre e si corregge l'app *FUSIONWORK-BACKOFFICE Commerciale*.
 >
 > Dopo ogni modifica in Studio: Salva, Pubblica, poi export della soluzione e nuovo `unpack` dei sorgenti (procedura in [`README_STATO_BAD.md`](../../power-platform/README_STATO_BAD.md#esportare-la-soluzione-aggiornata)).
 
+## Novità della consegna (2026-12-10/11)
+
+| Funzione | Schermata | Come funziona |
+|---|---|---|
+| Planimetria 3D | `scrStand` (02) | vista isometrica del padiglione disegnata in SVG dentro un controllo Immagine (stand alti = venduti, giallo = selezionato), pulsanti per ruotare, pianta cliccabile e scheda dello stand con "Nuovo contratto qui" o "Vai ai contratti" |
+| Disponibilità sull'edizione (RF-16) | `scrNuovo` (05), passo Servizi | all'apertura `colUsati` somma le quantità già vendute di ogni voce con disponibilità, nei contratti non annullati dell'edizione; ogni extra mostra "restano N" e il "+" non va oltre |
+| Report Power BI | `scrReport` (10) | pulsante "Apri il report" e una riga per ognuna delle 7 pagine, che apre quella pagina; il link del report è in `nfReportUrl` (App → Formulas) |
+
+Le tre funzioni sono state scritte nei sorgenti, importate con `pac solution import` e verificate in Studio (0 errori, 8 avvisi di delega previsti), poi salvate e pubblicate.
+
 ## Come è fatta
 
 - Un solo file sorgente: `power-platform/canvas-src/genera_schermate.py`. Scrive le schermate in `backoffice_src/Src/*.pa.yaml`.

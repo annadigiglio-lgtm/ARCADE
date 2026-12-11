@@ -67,9 +67,9 @@ Stato: ✅ fatto · 🟡 fatto, da provare · ⬜ da fare.
 | # | Requisito | Stato |
 |---|---|---|
 | RF-01 | Elenco e ricerca degli espositori | ✅ |
-| RF-02 | Nuovo espositore e modifica; ID `ESP` + numero progressivo; partita IVA di 11 cifre | 🟡 |
+| RF-02 | Nuovo espositore e modifica; ID `ESP` + numero progressivo; partita IVA di 11 cifre | ✅ (ID assegnato da Dataverse) |
 | RF-03 | Stand per edizione con padiglione, mq, posizione e stato libero/venduto | ✅ |
-| RF-04 | Listino per categoria; modifica di prezzo e disponibilità | 🟡 |
+| RF-04 | Listino per categoria; modifica di prezzo e disponibilità | ✅ |
 | RF-05 | Nuovo contratto in 4 passi: espositore, stand libero, servizi, sconto e riepilogo | ✅ |
 | RF-06 | Solo stand liberi; al salvataggio si ricontrolla che nessuno l'abbia venduto nel frattempo | ✅ |
 | RF-07 | Righe e importi calcolati con le regole del §6 | ✅ |
@@ -81,7 +81,9 @@ Stato: ✅ fatto · 🟡 fatto, da provare · ⬜ da fare.
 | RF-13 | Rinnovi: espositori dell'edizione precedente con lo stand storico e "Prepara preventivo" | ✅ |
 | RF-14 | Indice di rinnovo 0–3 per ordinare chi ricontattare (proposta, A13) | ✅ |
 | RF-15 | Controlli sui dati in tempo reale | ✅ |
-| RF-16 | Disponibilità di sponsor ed extra controllata su tutta l'edizione, non solo sul contratto | ⬜ |
+| RF-16 | Disponibilità di sponsor ed extra controllata su tutta l'edizione, non solo sul contratto | ✅ (2026-12-11) |
+| RF-17 | Planimetria con vista 3D del padiglione, pianta cliccabile e scheda dello stand | ✅ (2026-12-10) |
+| RF-18 | Schermata Report con il collegamento alle 7 pagine del report Power BI | ✅ (2026-12-11) |
 
 Schermate e funzionamento: [power-platform.md](power-platform.md#app-back-office), [guida-app-backoffice.md](guida-app-backoffice.md).
 

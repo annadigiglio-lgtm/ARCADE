@@ -7,6 +7,31 @@ confermare nel gruppo. Le correzioni iniziali sono nella [verifica del 9/11](ver
 
 Il lavoro rimasto è assegnato ad Alessandro; a fine settimana si spiega al resto del team cosa è stato fatto.
 
+## Stato alla consegna (2026-12-11)
+
+| Area | Stato | Dove |
+|---|---|---|
+| Soluzione Dataverse | ARCADE BAD 1.0.0.15, 8 tabelle, 9 flussi, 3 app | [inventario](inventario-dataverse.md) |
+| Back-office | pubblicato: correzioni di BID, numeri assegnati da Dataverse, pulsanti FL-03 e FL-06, planimetria 3D, disponibilità degli sponsor sull'edizione (RF-16), schermata **10 Report Power BI** | [guida](guida-app-backoffice.md) |
+| App di scansione | **Scansione Stand** pubblicata: scelta dello stand (QR o elenco), +1 visita, riepilogo; 3 visite di prova | [scheda](../../power-platform/app-scansione/README.md) |
+| Flussi | 9 attivi; FL-05 esporta anche `scansione_stand.csv` | [FL-05](../../power-platform/power-automate/FL-05.md) |
+| Power BI | report ARCADE-direzione pubblicato nell'area di lavoro personale; PB-04 filtrata sul 2026 mostra C2026-0200 con 10.838 € | [report](../../power-platform/powerbi/README.md) |
+| Integrazione con BID | C2026-0200 su Supabase dal 2026-11-30; nuovi CSV (contratti 0201 e 0204, 3 scansioni) in `/ARCADE/Export` | [import scansioni](import-scansioni.md) |
+
+Prove della consegna:
+
+| Data | Prova | Esito |
+|---|---|---|
+| 2026-12-10 | contratto C2026-0204 creato dall'app (Alba Tech, P1-A13, 5 righe) | numero assegnato da Dataverse, righe = listino (21.510 €), firma e scadenze corrette |
+| 2026-12-11 | RF-16: nuovo contratto fino al passo Servizi, senza salvare | "restano" uguale ai conteggi della Web API; il "+" si ferma a 0 sugli sponsor esauriti |
+| 2026-12-11 | app di scansione: 3 visite | 3 righe in Dataverse con GUID, edizione, stand, ora UTC, origine `app` |
+| 2026-12-11 | FL-05 avviato a mano | riuscito, 9 file |
+| 2026-12-11 | report pubblicato, pagina PB-04 filtrata sul 2026 | C2026-0200, P1-A03, firmato, 10.838 €, saldo registrato |
+
+Restano fuori dalla consegna: "Annulla ultima", modalità senza rete e PDF dei QR nell'app di scansione; ruolo di sicurezza ARCADE Scansione; riquadri Power BI dentro il back-office (serve un dashboard nel servizio).
+
+Sotto c'è il piano dei giorni precedenti, lasciato come storico.
+
 ## Obiettivo del 4 dicembre
 
 - App back-office con le correzioni di BID e una funzione in più per schermata ([idee](idee-miglioramento.md))
