@@ -1,32 +1,38 @@
 table 'Picco fiera'
+	lineageTag: 0f5e3e78-f978-4772-8ae3-bb24a83d62f4
 
 	measure 'Picco della fiera' = MAX('Picco fiera'[presenti])
 		formatString: #,0
+		lineageTag: 62cb2b08-8b2a-4a1d-9e17-cb01ea1eff88
 
 	column edizione
 		dataType: string
+		lineageTag: ee087c29-53d6-40ea-bd13-889db080ca39
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column istante
 		dataType: dateTime
 		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 5da0a0c8-b3c1-4168-8cc9-457c136dfb90
 		summarizeBy: none
 		sourceColumn: istante
 
 	column presenti
 		dataType: double
+		lineageTag: 397850ee-e175-445b-9a76-765757805e63
 		summarizeBy: none
 		sourceColumn: presenti
 
 	partition 'Picco fiera' = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_picco_fiera"]}[Data],
-			    Righe = Table.TransformColumns(Vista, {{"istante", each if _ = null then null else if Value.Is(_, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 1)) else DateTime.From(_) + #duration(0, 1, 0, 0), type datetime}}),
-			    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"istante", type datetime}, {"presenti", type number}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "istante", "presenti"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_picco_fiera"]}[Data],
+				    Righe = Table.TransformColumns(Vista, {{"istante", each if _ = null then null else if Value.Is(_, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 1)) else DateTime.From(_) + #duration(0, 1, 0, 0), type datetime}}),
+				    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"istante", type datetime}, {"presenti", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "istante", "presenti"})
+				in
+				    Colonne
+

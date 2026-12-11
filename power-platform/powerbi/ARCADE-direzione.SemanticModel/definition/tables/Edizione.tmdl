@@ -1,67 +1,82 @@
 table Edizione
+	lineageTag: 0087f313-3bfa-48ea-a1f9-0fce0d9299ad
 
 	measure 'Tasso di rinnovo' = MAX(Edizione[tasso_rinnovo])
 		formatString: 0.0%
+		lineageTag: cfa00402-f91a-4bc7-af8f-22b0aa3b8c0b
 
 	measure 'Espositori rinnovati' = SUM(Edizione[espositori_rinnovati])
 		formatString: #,0
+		lineageTag: 73ce2ae0-8e66-453d-9f4a-3279dce36436
 
 	measure 'Espositori persi' = SUM(Edizione[espositori_persi])
 		formatString: #,0
+		lineageTag: a4950dfa-cc33-4e7e-8fc0-3704746029e2
 
 	measure 'Espositori nuovi' = SUM(Edizione[espositori_nuovi])
 		formatString: #,0
+		lineageTag: 8b72631e-0301-4383-a58f-0e99c6371670
 
 	measure 'Espositori attuali' = SUM(Edizione[espositori_attuali])
 		formatString: #,0
+		lineageTag: 66acc2f2-acbd-486e-a1f4-6aa82f8d98ac
 
 	column edizione
 		dataType: string
+		lineageTag: a5689590-d3bd-45af-9e62-5bdca1111578
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column edizione_precedente
 		dataType: string
+		lineageTag: ebec8452-ff6b-4255-945e-60b52d07b73a
 		summarizeBy: none
 		sourceColumn: edizione_precedente
 
 	column espositori_precedenti
 		dataType: int64
+		lineageTag: 0983e78b-5a6f-4b68-a78d-6c1ae97b89c9
 		summarizeBy: none
 		sourceColumn: espositori_precedenti
 
 	column espositori_attuali
 		dataType: int64
+		lineageTag: a77786f0-5020-47a4-8bd9-f8453caebf40
 		summarizeBy: none
 		sourceColumn: espositori_attuali
 
 	column espositori_rinnovati
 		dataType: int64
+		lineageTag: 1c20c92a-3b3a-4247-844e-4d1876f2108d
 		summarizeBy: none
 		sourceColumn: espositori_rinnovati
 
 	column espositori_persi
 		dataType: int64
+		lineageTag: 326f158c-3cfe-4dc2-bf9d-10d93c7ec879
 		summarizeBy: none
 		sourceColumn: espositori_persi
 
 	column espositori_nuovi
 		dataType: int64
+		lineageTag: 716bce7b-6ada-4069-9ba9-1def4209124c
 		summarizeBy: none
 		sourceColumn: espositori_nuovi
 
 	column tasso_rinnovo
 		dataType: double
+		lineageTag: 1872cd37-4406-4594-9695-4810d2d7390a
 		summarizeBy: none
 		sourceColumn: tasso_rinnovo
 
 	partition Edizione = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_rinnovo"]}[Data],
-			    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"edizione_precedente", type text}, {"espositori_precedenti", Int64.Type}, {"espositori_attuali", Int64.Type}, {"espositori_rinnovati", Int64.Type}, {"espositori_persi", Int64.Type}, {"espositori_nuovi", Int64.Type}, {"tasso_rinnovo", type number}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "edizione_precedente", "espositori_precedenti", "espositori_attuali", "espositori_rinnovati", "espositori_persi", "espositori_nuovi", "tasso_rinnovo"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_rinnovo"]}[Data],
+				    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"edizione_precedente", type text}, {"espositori_precedenti", Int64.Type}, {"espositori_attuali", Int64.Type}, {"espositori_rinnovati", Int64.Type}, {"espositori_persi", Int64.Type}, {"espositori_nuovi", Int64.Type}, {"tasso_rinnovo", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "edizione_precedente", "espositori_precedenti", "espositori_attuali", "espositori_rinnovati", "espositori_persi", "espositori_nuovi", "tasso_rinnovo"})
+				in
+				    Colonne
+

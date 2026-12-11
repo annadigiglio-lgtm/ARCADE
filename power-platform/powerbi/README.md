@@ -32,6 +32,7 @@ Il report che la direzione usa per rispondere alle sei domande del brief e legge
 | File | `ARCADE-direzione.pbip`, generato da [`genera_report.py`](genera_report.py): 16 tabelle, 32 misure, 7 pagine |
 | Dati | aggiornati l'11/12 da Supabase con `bad_powerbi` |
 | Pubblicazione | servizio Power BI, area di lavoro personale, report *ARCADE-direzione* |
+| Grafica | tema **ARCADE** (`StaticResources/RegisteredResources/ARCADE.json`): sfondo crema, riquadri con bordo nero e ombra, titoli in Courier New, testi in Verdana, serie gialle, nere, rosse e blu; fascia nera con il titolo su ogni pagina; su PB-04 riquadri Contratti firmati, Preventivi aperti, Imponibile dei firmati |
 | Dal back-office | schermata **10 Report Power BI**: pulsante "Apri il report" e una riga per pagina; il link sta nella formula `nfReportUrl` (App → Formulas) |
 
 | Verifica (2026-12-11) | Esito |

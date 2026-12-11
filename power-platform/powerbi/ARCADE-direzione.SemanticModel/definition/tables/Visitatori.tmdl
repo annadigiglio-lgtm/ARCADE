@@ -1,41 +1,50 @@
 table Visitatori
+	lineageTag: 504f3752-4f0a-4baa-9b49-471c412744ef
 
 	measure 'Visitatori giornalieri' = SUM(Visitatori[visitatori_giornalieri])
 		formatString: #,0
+		lineageTag: b830e3ca-07f7-477c-9b09-4fb5070929e3
 
 	measure 'Ingressi ai padiglioni' = SUM(Visitatori[ingressi_padiglioni])
 		formatString: #,0
+		lineageTag: 52ea7d3e-8860-4301-badc-90aaf35284e2
 
 	measure 'Visitatori unici' = SUM(Visitatori[visitatori_unici])
 		formatString: #,0
+		lineageTag: eb802c41-b8a3-4e1f-b006-e173826499f8
 
 	column edizione
 		dataType: string
+		lineageTag: 827d61b8-8469-40a5-a2f2-95af9bd90bd4
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column ingressi_padiglioni
 		dataType: int64
+		lineageTag: e37337f8-cb60-486e-99cd-b7fcf7d47cb2
 		summarizeBy: none
 		sourceColumn: ingressi_padiglioni
 
 	column visitatori_giornalieri
 		dataType: double
+		lineageTag: 0a49069a-6439-4961-98bb-3f10c8dec06b
 		summarizeBy: none
 		sourceColumn: visitatori_giornalieri
 
 	column visitatori_unici
 		dataType: double
+		lineageTag: 814745eb-5b7b-42b2-875f-2cc7d2fab8af
 		summarizeBy: none
 		sourceColumn: visitatori_unici
 
 	partition Visitatori = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_visitatori"]}[Data],
-			    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"ingressi_padiglioni", Int64.Type}, {"visitatori_giornalieri", type number}, {"visitatori_unici", type number}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "ingressi_padiglioni", "visitatori_giornalieri", "visitatori_unici"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_visitatori"]}[Data],
+				    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"ingressi_padiglioni", Int64.Type}, {"visitatori_giornalieri", type number}, {"visitatori_unici", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "ingressi_padiglioni", "visitatori_giornalieri", "visitatori_unici"})
+				in
+				    Colonne
+

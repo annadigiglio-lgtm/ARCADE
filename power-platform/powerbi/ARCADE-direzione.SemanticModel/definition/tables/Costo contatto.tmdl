@@ -1,54 +1,65 @@
 table 'Costo contatto'
+	lineageTag: 0088f109-2c22-42da-af7a-11ff74a7c605
 
 	measure 'Contatti raccolti' = SUM('Costo contatto'[contatti])
 		formatString: #,0
+		lineageTag: cc63956f-1ba4-47af-8d05-d5fb17585ca2
 
 	measure 'Costo per contatto dello stand' = MAX('Costo contatto'[costo_per_contatto])
 		formatString: #,0 €
+		lineageTag: a9b953a7-5b5e-4a41-ab22-126582dc003a
 
 	column edizione
 		dataType: string
+		lineageTag: 039a031d-1928-4ed7-8033-33142d461dd7
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column id_espositore
 		dataType: string
+		lineageTag: 1f762dbf-f50f-42b7-a668-570c32504623
 		summarizeBy: none
 		sourceColumn: id_espositore
 
 	column codice_stand
 		dataType: string
+		lineageTag: deb8e2a6-ab0f-46da-94e1-926dde8b0f9e
 		summarizeBy: none
 		sourceColumn: codice_stand
 
 	column imponibile
 		dataType: double
+		lineageTag: 8889761e-e55f-4ba2-bdb7-b6f2d9aecc39
 		summarizeBy: none
 		sourceColumn: imponibile
 
 	column contatti
 		dataType: int64
+		lineageTag: 765769d0-ae43-4782-bc14-8af07754379a
 		summarizeBy: none
 		sourceColumn: contatti
 
 	column costo_per_contatto
 		dataType: double
+		lineageTag: cec41ff4-4881-47ae-8a41-6a549780a84b
 		summarizeBy: none
 		sourceColumn: costo_per_contatto
 
 	column padiglione
 		dataType: string
+		lineageTag: b22cf994-278d-4e1a-a373-412c8bdccd72
 		summarizeBy: none
 		sourceColumn: padiglione
 
 	partition 'Costo contatto' = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_costo_contatto"]}[Data],
-			    Righe = Table.AddColumn(Vista, "padiglione", each Text.Start([codice_stand], 2), type text),
-			    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"id_espositore", type text}, {"codice_stand", type text}, {"imponibile", type number}, {"contatti", Int64.Type}, {"costo_per_contatto", type number}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "id_espositore", "codice_stand", "imponibile", "contatti", "costo_per_contatto", "padiglione"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_costo_contatto"]}[Data],
+				    Righe = Table.AddColumn(Vista, "padiglione", each Text.Start([codice_stand], 2), type text),
+				    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"id_espositore", type text}, {"codice_stand", type text}, {"imponibile", type number}, {"contatti", Int64.Type}, {"costo_per_contatto", type number}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "id_espositore", "codice_stand", "imponibile", "contatti", "costo_per_contatto", "padiglione"})
+				in
+				    Colonne
+

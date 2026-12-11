@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>g5_scansionestand_a9f2c</Name>
-  <AppVersion>2026-12-11T10:16:22Z</AppVersion>
+  <AppVersion>2026-12-11T11:08:57Z</AppVersion>
   <Status>Ready</Status>
   <CreatedByClientVersion>3.26121.6.0</CreatedByClientVersion>
   <MinClientVersion>3.26121.6.0</MinClientVersion>
@@ -10,8 +10,8 @@
   <GalleryItemId xsi:nil="true"></GalleryItemId>
   <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
   <DisplayName>Scansione Stand</DisplayName>
-  <Description></Description>
-  <CommitMessage></CommitMessage>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
   <Publisher></Publisher>
   <AuthorizationReferences>[]</AuthorizationReferences>
   <ConnectionReferences>{}</ConnectionReferences>
@@ -24,7 +24,7 @@
   <AdminControlBypassConsent>0</AdminControlBypassConsent>
   <EmbeddedApp xsi:nil="true"></EmbeddedApp>
   <IntroducedVersion>1.0</IntroducedVersion>
-  <CdsDependencies>{"cdsdependencies":[{"componenttype":1,"logicalname":"g5_contratto"},{"componenttype":1,"logicalname":"g5_espositore"},{"componenttype":1,"logicalname":"g5_stand"},{"componenttype":1,"logicalname":"g5_padiglione"},{"componenttype":1,"logicalname":"g5_edizione"},{"componenttype":1,"logicalname":"g5_scansione_stand"}]}</CdsDependencies>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"g5_contratto","componenttype":1},{"logicalname":"g5_espositore","componenttype":1},{"logicalname":"g5_stand","componenttype":1},{"logicalname":"g5_padiglione","componenttype":1},{"logicalname":"g5_edizione","componenttype":1},{"logicalname":"g5_scansione_stand","componenttype":1}]}</CdsDependencies>
   <IsCustomizable>1</IsCustomizable>
   <BackgroundImageUri>/CanvasApps/g5_scansionestand_a9f2c_BackgroundImageUri</BackgroundImageUri>
   <DocumentUri>/CanvasApps/g5_scansionestand_a9f2c_DocumentUri.msapp</DocumentUri>

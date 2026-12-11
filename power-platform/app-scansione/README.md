@@ -18,7 +18,7 @@ Stato: **fatta e provata il 2026-12-11** (versione ridotta). Sotto, prima lo sta
 | `scrHome` | visite registrate, stand con contratto firmato, pulsanti Scansiona QR, Scegli lo stand, Riepilogo, Aggiorna dati |
 | `scrScan` | lettore di codici QR; in alternativa si scrive il codice dello stand (es. `P1-A13`) o del contratto |
 | `scrStand` | elenco con ricerca degli stand con contratto **firmato** nell'edizione, con le visite di ognuno |
-| `scrVisita` | espositore e contratto, contatore delle visite, ora dell'ultima, pulsante **+1 VISITA** |
+| `scrVisita` | espositore e contratto, contatore delle visite, ora dell'ultima, pulsante **+1 VISITA** e **Annulla ultima** (solo entro 30 secondi) |
 | `scrRiepilogo` | totale, visite di oggi, stand visitati, classifica degli stand con barra |
 
 **+1 VISITA** crea una riga di `g5_scansione_stand` con `g5_id_scansione = GUID()`, edizione e stand del contratto, `g5_rilevato_il = Now()`, quantità 1, origine `app`. Uno stand senza contratto firmato non si può scegliere.
@@ -30,7 +30,7 @@ Stato: **fatta e provata il 2026-12-11** (versione ridotta). Sotto, prima lo sta
 | Riepilogo | 3 visite, 2 stand visitati |
 | FL-05 avviato a mano | riuscito; `scansione_stand.csv` scritto in `/ARCADE/Export` |
 
-Rispetto all'analisi mancano "Annulla ultima", la modalità senza rete, il PDF con i QR dei 130 stand (il QR contiene solo il codice dello stand) e il ruolo di sicurezza ARCADE Scansione.
+Prova di "Annulla ultima" (2026-12-11 12:09): +1 su P1-A13 e annullo, contatore da 3 a 2, riga eliminata da Dataverse. Rispetto all'analisi mancano la modalità senza rete, il PDF con i QR dei 130 stand (il QR contiene solo il codice dello stand) e il ruolo di sicurezza ARCADE Scansione.
 
 **Modifiche fuori da Studio.** Dopo `pac canvas pack` e l'import della soluzione il lettore di codici a barre perde la sua definizione e `OnScan` risulta in errore. Si risolve aprendo l'app in Studio, selezionando il lettore in `scrScan` (gli errori spariscono), poi Salva e Pubblica.
 

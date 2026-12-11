@@ -192,22 +192,26 @@ Screens:
             HoverColor: =nfInchiostro
             HoverFill: =ColorFade(nfGiallo, -10%)
             OnSelect: |-
-              =IfError(
-                  Patch(
-                      'Scansioni stand',
-                      Defaults('Scansioni stand'),
-                      {
-                          'ID scansione': Text(GUID()),
-                          Edizione: varFirm.Edizione,
-                          Stand: varFirm.Stand,
-                          'Rilevato il': Now(),
-                          Quantità: 1,
-                          Origine: "app"
-                      }
-                  );
-                  Collect(colVisite, {CodStand: varCod, Ora: Now()});
-                  Notify("Visita registrata", NotificationType.Success),
-                  Notify("Visita non salvata: " & FirstError.Message, NotificationType.Error)
+              =With({t: Now()},
+                  IfError(
+                      Set(varUltima, Patch(
+                          'Scansioni stand',
+                          Defaults('Scansioni stand'),
+                          {
+                              'ID scansione': Text(GUID()),
+                              Edizione: varFirm.Edizione,
+                              Stand: varFirm.Stand,
+                              'Rilevato il': t,
+                              Quantità: 1,
+                              Origine: "app"
+                          }
+                      ));
+                      Set(varUltimaOra, t);
+                      Set(varUltimaCod, varCod);
+                      Collect(colVisite, {CodStand: varCod, Ora: t});
+                      Notify("Visita registrata", NotificationType.Success),
+                      Notify("Visita non salvata: " & FirstError.Message, NotificationType.Error)
+                  )
               )
             PressedBorderColor: =nfInchiostro
             PressedFill: =ColorFade(nfGiallo, -20%)
@@ -220,6 +224,44 @@ Screens:
             Width: =592
             X: =24
             Y: =660
+      - vi_btnAnnulla:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfInchiostro
+            BorderThickness: =3
+            Color: =Color.White
+            Fill: =nfRosso
+            Font: =nfFontTitolo
+            FontWeight: =FontWeight.Bold
+            Height: =60
+            HoverBorderColor: =nfInchiostro
+            HoverColor: =Color.White
+            HoverFill: =ColorFade(nfRosso, -10%)
+            OnSelect: |-
+              =If(
+                  DateDiff(varUltimaOra, Now(), TimeUnit.Seconds) > 30,
+                  Notify("Sono passati più di 30 secondi: per correggere chiedi allo staff", NotificationType.Warning);
+                  Set(varUltima, Blank()),
+                  IfError(
+                      Remove('Scansioni stand', varUltima);
+                      RemoveIf(colVisite, CodStand = varUltimaCod && Ora = varUltimaOra);
+                      Set(varUltima, Blank());
+                      Notify("Ultima visita annullata", NotificationType.Information),
+                      Notify("Visita non annullata: " & FirstError.Message, NotificationType.Error)
+                  )
+              )
+            PressedBorderColor: =nfInchiostro
+            PressedFill: =ColorFade(nfRosso, -20%)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =13
+            Text: ="ANNULLA ULTIMA (ENTRO 30 SECONDI)"
+            Visible: =!IsBlank(varUltima) && varUltimaCod = varCod
+            Width: =592
+            X: =24
+            Y: =878
       - vi_btnAltro:
           Control: Classic/Button@2.2.0
           Properties:
@@ -229,7 +271,7 @@ Screens:
             Fill: =nfCard
             Font: =nfFontTitolo
             FontWeight: =FontWeight.Bold
-            Height: =80
+            Height: =60
             HoverBorderColor: =nfInchiostro
             HoverColor: =nfInchiostro
             HoverFill: =ColorFade(nfCard, -10%)
@@ -244,7 +286,7 @@ Screens:
             Text: ="SCANSIONA UN ALTRO STAND"
             Width: =592
             X: =24
-            Y: =890
+            Y: =955
       - vi_recMenu:
           Control: Rectangle@2.3.0
           Properties:

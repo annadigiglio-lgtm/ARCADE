@@ -1,36 +1,43 @@
 table 'Visitatori giorno'
+	lineageTag: 059dba2a-5a14-486d-b75c-b8afa4bbd3b4
 
 	measure 'Visitatori del giorno' = SUM('Visitatori giorno'[visitatori])
 		formatString: #,0
+		lineageTag: 94fcab19-64bc-48d4-a6a0-e910a4a4203e
 
 	column edizione
 		dataType: string
+		lineageTag: c664e657-0560-4e1c-9f86-725f6835c47e
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column giorno
 		dataType: dateTime
 		formatString: dd/mm/yyyy
+		lineageTag: b6c46f51-a411-4296-a3ba-a0f3c3f4b679
 		summarizeBy: none
 		sourceColumn: giorno
 
 	column visitatori
 		dataType: double
+		lineageTag: 5e362914-5a9e-4d82-a691-a62002da35de
 		summarizeBy: none
 		sourceColumn: visitatori
 
 	column biglietti
 		dataType: int64
+		lineageTag: 4e7e2b10-6ce6-4b53-b973-cbfc5c47fac8
 		summarizeBy: none
 		sourceColumn: biglietti
 
 	partition 'Visitatori giorno' = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_kpi_visitatori_giorno"]}[Data],
-			    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"giorno", type date}, {"visitatori", type number}, {"biglietti", Int64.Type}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "giorno", "visitatori", "biglietti"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_kpi_visitatori_giorno"]}[Data],
+				    Tipi = Table.TransformColumnTypes(Vista, {{"edizione", type text}, {"giorno", type date}, {"visitatori", type number}, {"biglietti", Int64.Type}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "giorno", "visitatori", "biglietti"})
+				in
+				    Colonne
+

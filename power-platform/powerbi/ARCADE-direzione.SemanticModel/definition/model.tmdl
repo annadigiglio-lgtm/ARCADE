@@ -6,6 +6,10 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
+annotation PBI_QueryOrder = ["Edizione","Visitatori","Visitatori giorno","Presenze","Picco padiglione","Picco fiera","Saturazione fiera","Saturazione padiglione","Ricavo fiera","Ricavo padiglione","Costo contatto","Costo contatto fiera","Visite stand","Contratti","Vendite biglietti","Conversione","Server","Database"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table Edizione
 ref table Visitatori
 ref table 'Visitatori giorno'
@@ -22,3 +26,4 @@ ref table 'Visite stand'
 ref table Contratti
 ref table 'Vendite biglietti'
 ref table Conversione
+

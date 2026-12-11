@@ -1,48 +1,57 @@
 table 'Visite stand'
+	lineageTag: ed155c45-e8bd-44f4-8616-a32c0a34f91f
 
 	measure 'Visite agli stand' = SUM('Visite stand'[scansioni])
 		formatString: #,0
+		lineageTag: 33eca7b4-ab8c-4f15-89d9-b983eb194115
 
 	column edizione
 		dataType: string
+		lineageTag: 2c4c3526-97e9-4543-ad8a-053e1b10f7cb
 		summarizeBy: none
 		sourceColumn: edizione
 
 	column codice_stand
 		dataType: string
+		lineageTag: df78975a-d572-4e1b-9608-8ab83a8ade48
 		summarizeBy: none
 		sourceColumn: codice_stand
 
 	column ora
 		dataType: dateTime
 		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 89f03a5e-4734-4ce6-9e3e-c0ff9946a963
 		summarizeBy: none
 		sourceColumn: ora
 
 	column scansioni
 		dataType: int64
+		lineageTag: 007651b1-5f80-47ed-ba98-81a0e9900a4d
 		summarizeBy: none
 		sourceColumn: scansioni
 
 	column padiglione
 		dataType: string
+		lineageTag: be18fceb-46ae-4f50-a3ae-2f80a5a46588
 		summarizeBy: none
 		sourceColumn: padiglione
 
 	column ora_del_giorno
 		dataType: int64
+		lineageTag: fbf76807-ab8c-471c-82ac-a0f9d582d66c
 		summarizeBy: none
 		sourceColumn: ora_del_giorno
 
 	partition 'Visite stand' = m
 		mode: import
 		source =
-			let
-			    Origine = PostgreSQL.Database(Server, Database),
-			    Vista = Origine{[Schema="arcade", Item="v_visite_stand_ora"]}[Data],
-			    Righe = Table.AddColumn(Vista, "padiglione", each Text.Start([codice_stand], 2), type text),
-			    Ore = Table.AddColumn(Righe, "ora_del_giorno", each Time.Hour([ora]), Int64.Type),
-			    Tipi = Table.TransformColumnTypes(Ore, {{"edizione", type text}, {"codice_stand", type text}, {"ora", type datetime}, {"scansioni", Int64.Type}}),
-			    Colonne = Table.SelectColumns(Tipi, {"edizione", "codice_stand", "ora", "scansioni", "padiglione", "ora_del_giorno"})
-			in
-			    Colonne
+				let
+				    Origine = PostgreSQL.Database(Server, Database),
+				    Vista = Origine{[Schema="arcade", Item="v_visite_stand_ora"]}[Data],
+				    Righe = Table.AddColumn(Vista, "padiglione", each Text.Start([codice_stand], 2), type text),
+				    Ore = Table.AddColumn(Righe, "ora_del_giorno", each Time.Hour([ora]), Int64.Type),
+				    Tipi = Table.TransformColumnTypes(Ore, {{"edizione", type text}, {"codice_stand", type text}, {"ora", type datetime}, {"scansioni", Int64.Type}}),
+				    Colonne = Table.SelectColumns(Tipi, {"edizione", "codice_stand", "ora", "scansioni", "padiglione", "ora_del_giorno"})
+				in
+				    Colonne
+
