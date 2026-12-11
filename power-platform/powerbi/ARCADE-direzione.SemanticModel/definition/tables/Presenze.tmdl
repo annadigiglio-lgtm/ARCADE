@@ -30,7 +30,7 @@ table Presenze
 			let
 			    Origine = PostgreSQL.Database(Server, Database),
 			    Vista = Origine{[Schema="arcade", Item="v_presenze_stimate"]}[Data],
-			    Righe = Table.TransformColumns(Vista, {{"istante", each DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 1)), type datetime}}),
+			    Righe = Table.TransformColumns(Vista, {{"istante", each if _ = null then null else if Value.Is(_, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 1)) else DateTime.From(_) + #duration(0, 1, 0, 0), type datetime}}),
 			    Tipi = Table.TransformColumnTypes(Righe, {{"edizione", type text}, {"istante", type datetime}, {"padiglione", type text}, {"presenti", type number}}),
 			    Colonne = Table.SelectColumns(Tipi, {"edizione", "istante", "padiglione", "presenti"})
 			in

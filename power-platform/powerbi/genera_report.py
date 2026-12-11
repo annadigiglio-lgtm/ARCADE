@@ -37,8 +37,11 @@ def tabella(nome, vista, colonne, misure=(), passi=(), nascoste=()):
 # Passi Power Query aggiuntivi (righe M), applicati dopo la lettura della vista
 SOLO_FIERA = 'Righe = Table.SelectRows(Vista, each [padiglione] = null)'
 SOLO_PAD = 'Righe = Table.SelectRows(Vista, each [padiglione] <> null)'
-ORA_ROMA = ('Righe = Table.TransformColumns(Vista, {{"istante", each DateTimeZone.RemoveZone('
-            'DateTimeZone.SwitchZone(_, 1)), type datetime}})')  # dicembre: Roma = UTC+1
+# dicembre: Roma = UTC+1. Il connettore può restituire l'istante con o senza fuso: si gestiscono
+# entrambi i casi, altrimenti ogni cella va in errore e viene caricata vuota.
+ORA_ROMA = ('Righe = Table.TransformColumns(Vista, {{"istante", each if _ = null then null '
+            'else if Value.Is(_, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 1)) '
+            'else DateTime.From(_) + #duration(0, 1, 0, 0), type datetime}})')
 PAD_DA_STAND = 'Righe = Table.AddColumn(Vista, "padiglione", each Text.Start([codice_stand], 2), type text)'
 
 TABELLE = [
