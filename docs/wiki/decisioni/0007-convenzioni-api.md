@@ -12,14 +12,14 @@ Prima del SAL 1 (2026-10-30) va congelato il contratto API. Servono regole comun
 
 | Tema | Regola |
 |---|---|
-| Fonte dei numeri | L'API legge solo le viste e le funzioni di `db/viste_api.sql` e `db/viste_kpi.sql`, senza ricalcolare ([viste-api.md](../viste-api.md)) |
+| Fonte dei numeri | KPI condivisi in `db/viste_api.sql` e `db/viste_kpi.sql`. Le query per varchi e filtri leggono le fonti elencate nella [mappa SQL](../viste-api.md). |
 | JSON | Nomi in `camelCase`; date in ISO 8601 con fuso (`2025-12-20T11:55:00+01:00`); importi come numeri; percentuali come frazione (`0.708`). La formattazione la fa il web |
 | Autenticazione | Login con JWT (Spring Security); il token contiene `ruolo` e `idEspositore`; password salvate in BCrypt |
 | Isolamento espositori | L'`idEspositore` si prende **sempre dal token**; gli URL usano `/espositore/me/...`, mai un id |
-| Tempo reale | Il cruscotto chiede i dati **ogni 30 secondi** (polling) |
-| Demo | L'"ora attuale" la decide l'API con un'impostazione (es. `arcade.demo.inizio=2025-12-20T10:00` e una velocità); le funzioni del cruscotto ricevono l'istante come parametro |
-| Paginazione | Solo dove serve (contatti), con i parametri standard di Spring `?page=0&size=50` |
-| JPA | Le tabelle si creano solo con gli script SQL: `spring.jpa.hibernate.ddl-auto=validate`; le viste sono entità di sola lettura (`@Immutable`); le funzioni si chiamano con query native |
+| Tempo reale | In modalità **Oggi**, il cruscotto chiede i dati **ogni 30 secondi**. |
+| Demo | `ARCADE_DEMO_ISTANTE` configura il riferimento iniziale. Il cruscotto può passare un istante esplicito scelto nello storico oppure leggere l'ora reale da `/affluenza/adesso`. |
+| Paginazione | Contatti con `?page=0&size=50` e totali. Dettaglio passaggi con `?page=0` e un risultato aggiuntivo se esiste una pagina seguente. |
+| Accesso ai dati | Spring JDBC con parametri bindati. Gli script SQL in `db/` gestiscono schema, migrazioni e viste. |
 | Database per lo sviluppo API | Supabase con l'utente `bid_app` (l'API legge soltanto); il database locale è facoltativo |
 
 ## Perché

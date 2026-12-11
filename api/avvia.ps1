@@ -37,7 +37,8 @@ try {
     if ($PreparaDemo) {
         & $java -jar $jar '--spring.main.web-application-type=none' '--arcade.provision-demo=true'
     } else {
-        Write-Host 'Aprire http://localhost:8080. Demo ferma al 20/12/2025 11:55 (modificabile con ARCADE_DEMO_ISTANTE).'
+        $porta = if ($env:PORT) { $env:PORT } else { '8080' }
+        Write-Host "Aprire http://localhost:$porta. Nel portale staff scegliere Oggi oppure una giornata storica."
         & $java -jar $jar
     }
     if ($LASTEXITCODE -ne 0) { throw 'Avvio non riuscito.' }

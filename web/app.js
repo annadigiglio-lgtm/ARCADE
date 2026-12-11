@@ -908,6 +908,7 @@ $('login-form').addEventListener('submit',async event=>{
 $('logout').addEventListener('click',logout);
 const sectionMenu=$('section-menu');
 const portalHeading=$('page-title').closest('.page-heading');
+// Observe the heading because the sticky menu stays in view while the page scrolls.
 const sectionMenuObserver=new IntersectionObserver(([entry])=>{
   sectionMenu.classList.toggle('section-menu-compact',entry.boundingClientRect.bottom<=18);
 },{rootMargin:'-18px 0px 0px'});

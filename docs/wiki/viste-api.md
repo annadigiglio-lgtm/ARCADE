@@ -1,16 +1,16 @@
 # Viste lette dalle API
 
-Stato: **concordato** tra DB e API il 2026-10-23 ([decisione 0007](decisioni/0007-convenzioni-api.md)). Da verificare con i wireframe di Daniel: se manca un numero si aggiunge qui.
+Le specifiche iniziali risalgono al 2026-10-23. Questa pagina descrive le fonti usate dagli endpoint attuali.
 
-SQL in [`db/viste_api.sql`](../../db/viste_api.sql). Le API non calcolano numeri: leggono queste viste e funzioni e le restituiscono ([decisione 0003](decisioni/0003-kpi-in-viste-sql.md)).
+I KPI condivisi sono definiti in [`db/viste_api.sql`](../../db/viste_api.sql) e [`db/viste_kpi.sql`](../../db/viste_kpi.sql). I raggruppamenti per varco e i filtri di dettaglio usano le query SQL del controller. [Decisione sui KPI](decisioni/0003-kpi-in-viste-sql.md).
 
-La specifica HTTP è in [`api/openapi.yaml`](../../api/openapi.yaml). Endpoint, ruoli, parametri e campi delle risposte sono allineati a questa pagina. L'URL locale è indicato nella specifica; l'URL di deploy si aggiungerà quando sarà disponibile.
+La [specifica OpenAPI](../../api/openapi.yaml) contiene URL, ruoli, parametri e campi JSON. Le tabelle qui sotto indicano i nomi delle colonne SQL.
 
 ## Regole
 
-- **Cruscotto: funzioni con l'istante come parametro** (`..._al(istante)`). In fiera l'istante è "adesso", nella demo è l'ora simulata decisa dall'API. Nessun numero guarda oltre quell'istante.
+- **Cruscotto: funzioni con l'istante come parametro** (`..._al(istante)`). Il web invia lo stesso istante a tutte le richieste. Può essere l'ora corrente del server o un orario selezionato nello storico. Nessun numero guarda oltre quell'istante.
 - **Portale: viste `v_espositore_*` con la colonna `id_espositore`**. L'API filtra sempre con `WHERE id_espositore = <id preso dal token>`, mai da un parametro dell'URL.
-- **Nessun dato personale**: niente nomi né dati di singoli visitatori; le email solo tramite `v_contatti_espositore` (con consenso e solo maggiorenni).
+- **Accesso ai dettagli**: lo Staff vede il codice del biglietto nel dettaglio delle letture. Gli espositori vedono le email dei soli contatti utilizzabili di loro competenza, tramite `v_contatti_espositore`. Gli altri contatti sono restituiti come aggregati.
 - Nel DB i nomi sono in `snake_case`, l'API li restituisce in `camelCase`.
 
 ## Endpoint e fonti
@@ -19,6 +19,10 @@ La specifica HTTP è in [`api/openapi.yaml`](../../api/openapi.yaml). Endpoint, 
 
 | Endpoint | Fonte | Colonne | Mostra |
 |---|---|---|---|
+| `GET /affluenza/calendario` | `v_ingresso`, `edizione` | Giornate, orari e offset | Date storiche selezionabili e riferimento iniziale |
+| `GET /affluenza/adesso` | Orologio del server | `istante` | Ora reale nel fuso Europe/Rome |
+| `GET /affluenza/ingressi-varchi` | `varco`, `v_ingresso` | `ora`, `padiglione`, `codice_varco`, `ingressi`, `persone` | Passaggi orari o a intervalli di cinque minuti per varco |
+| `GET /affluenza/passaggi` | `v_ingresso` | `rilevato_il`, `codice_varco`, `codice_biglietto`, `persone` | Letture valide per fascia, con filtri opzionali per varco o padiglione |
 | `GET /affluenza/padiglioni` | `presenze_al(istante)` | `padiglione`, `nome_padiglione`, `presenti`, `istante` | Persone presenti ora in ogni padiglione |
 | `GET /affluenza/andamento` | `andamento_al(istante)` | `istante`, `padiglione`, `presenti` | Curva della giornata ogni 5 minuti, dall'apertura a ora |
 | `GET /affluenza/ingressi` | `ingressi_al(istante)` | `ora`, `padiglione`, `ingressi`, `persone` | Ingressi per ora e padiglione fino a ora |
@@ -31,6 +35,9 @@ Esempio: `SELECT * FROM presenze_al('2025-12-20 11:55+01')` → P1 11.307, P2 3.
 | Endpoint | Fonte | Colonne | Mostra |
 |---|---|---|---|
 | `GET /espositore/me/riepilogo?edizione=` | `v_espositore_riepilogo` | `id_espositore`, `edizione`, `ragione_sociale`, `codice_stand`, `padiglione`, `nome_padiglione`, `mq`, `posizione`, `imponibile`, `visite`, `contatti`, `contatti_con_consenso`, `costo_per_contatto`, `ora_di_punta`, `media_visite_padiglione` | Riepilogo di fine fiera, con la media del padiglione come termine di paragone |
+| `GET /espositore/me/riepiloghi?edizione=` | `v_espositore_riepilogo` | Come il riepilogo singolo | Stesso riepilogo per tutti gli stand dell'espositore |
+| `GET /espositore/me/contatti/filtri?edizione=` | `v_contatti_espositore`, `edizione` | `codice_stand`, `tipo`, `valore` | Giorni dell'edizione e opzioni di filtro dei contatti autorizzati |
+| `GET /espositore/me/contatti/non-utilizzabili?edizione=` | `contatto_stand`, `fascia_eta`, contratti firmati | `codice_stand`, `motivo`, `totale` | Conteggi per motivo, senza dettagli personali |
 | `GET /espositore/me/visite?edizione=&giorno=&codiceStand=` | `v_espositore_visite_ora` | `id_espositore`, `edizione`, `codice_stand`, `giorno`, `ora`, `scansioni` | Visite al proprio stand per giorno e ora, con filtri opzionali per giorno e stand |
 | `GET /espositore/me/contatti?edizione=&page=&size=` | `v_contatti_espositore` | `id_contatto`, `id_espositore`, `edizione`, `codice_stand`, `raccolto_il`, `email`, `fascia_eta`, `provincia`, `interesse` | Contatti raccolti (paginati) |
 | `GET /espositore/me/confronto` | `v_espositore_confronto` | `id_espositore`, `edizione`, `codice_stand`, `padiglione`, `mq`, `imponibile`, `visite`, `contatti`, `ingressi_padiglione` | Confronto tra edizioni |

@@ -13,7 +13,7 @@ non un CSV grezzo del portale con intestazioni localizzate, GUID o Choice numeri
 I lookup devono diventare codici di business e lo sconto una frazione.
 Le anagrafiche non vengono importate dallo script e devono già esistere.
 
-Prossimo SAL: **4 dicembre 2026**. Stato e criticità nella
+SAL pianificato per il **4 dicembre 2026**. Stato e criticità nella
 [verifica BAD](verifica-bad-2026-11-09.md).
 
 ---

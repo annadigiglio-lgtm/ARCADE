@@ -54,32 +54,16 @@ Variabili facoltative:
 | `PORT` | `8080` | Porta HTTP |
 | `SERVER_ADDRESS` | `127.0.0.1` | Interfaccia di ascolto locale |
 
-In demo i dati sono storici reali riferiti all'istante configurato. Il polling
-ogni 30 secondi rilegge i dati, ma **non fa avanzare l'orologio**. Non ci sono
-ancora una simulazione in movimento o avvisi di capienza.
+**Oggi** usa l'ora di Roma restituita dal server e aggiorna i dati ogni 30 secondi. Nello storico, l'utente sceglie una giornata con ingressi registrati e un orario. La simulazione avanza di 15 minuti per passo e si arresta a fine giornata. `ARCADE_DEMO_ISTANTE` imposta il punto di partenza quando la data è disponibile nello storico.
 
 ## Endpoint implementati
 
-- `POST /auth/login`
-- `GET /affluenza/padiglioni` (STAFF)
-- `GET /affluenza/andamento` (STAFF)
-- `GET /affluenza/ingressi` (STAFF)
-- `GET /affluenza/giornata` (STAFF)
-- `GET /espositore/me/visite?edizione=2025&giorno=2025-12-20&codiceStand=P1-C01` (ESPOSITORE)
-- `GET /espositore/me/riepilogo?edizione=2025` (ESPOSITORE)
+[Specifica OpenAPI](openapi.yaml) e [fonti SQL](../docs/wiki/viste-api.md).
 
-La pagina staff mostra presenze, visitatori, ingressi, picco, grafico andamento
-e ingressi orari. Il grafico ha anche una tabella testuale espandibile. Il portale mostra
-le visite per giorno e ora e permette di scegliere l'edizione. Nel 2024 le
-visite non erano rilevate: l'assenza di righe non significa zero visite.
+- **Staff**: calendario e ora corrente, presenze per padiglione, andamento, ingressi orari per padiglione e per varco, riepilogo della giornata e dettaglio paginato dei passaggi.
+- **Espositore**: riepilogo singolo e multi-stand, confronto tra edizioni, visite con filtri, contatti utilizzabili paginati e opzioni di filtro, aggregati di contatti non utilizzabili, stima di rinnovo.
 
-L'identificativo espositore viene ricavato dal JWT firmato; un parametro URL
-`idEspositore` non modifica il filtro. `giorno` e `codiceStand` sono filtri
-facoltativi e combinabili sulle visite: un giorno malformato o di un'altra
-edizione e uno stand vuoto o oltre 10 caratteri rispondono 400, mentre un filtro
-valido senza righe risponde 200 con array vuoto. Nessun endpoint implementato restituisce
-nomi o email dei visitatori. Gli errori usano `{status, message}`; un problema
-di accesso al database risponde 503 senza dettagli SQL.
+Il JWT determina l'identità espositore. Le visite e i contatti del 2024 non erano rilevati. Le email sono disponibili solo nella vista dei contatti utilizzabili, con consenso, maggiore età ed email presente. I contatti non utilizzabili sono restituiti come aggregati per stand e motivo. Lo staff vede il codice del biglietto nella singola lettura. Gli errori usano `{status, message}` e un problema di connessione al database risponde 503.
 
 ## Verifica
 
@@ -103,38 +87,13 @@ i ruoli e il tentativo di cambiare espositore tramite URL. Non scrive nel databa
 Per riavviare senza ricompilare un pacchetto già aggiornato, aggiungere
 `-SenzaCompilare` al comando di avvio.
 
-## Da completare
+## Verifica web e pubblicazione
 
-- Conferma con il team del contratto OpenAPI, ancora indicato come bozza.
-- Confronto implementato: `GET /espositore/me/confronto`, riservato a ESPOSITORE;
-  identità dal JWT, array ordinato per edizione/stand (vuoto se nessun contratto).
-  La pagina mostra mq, imponibile, visite, contatti e ingressi al padiglione.
-  Valori non rilevati distinti da zero. Verifica visiva e deploy ancora da fare.
-- Contatti e rinnovo implementati: `/espositore/me/contatti?edizione=2025&page=0&size=20`
-  e `/espositore/me/rinnovo`, entrambi ESPOSITORE con identità dal JWT.
-  Contatti limitati alla vista privacy e paginati (size da 1 a 200); rinnovo indicativo
-  solo per l'edizione successiva all'ultimo contratto firmato, senza prenotazioni.
-- Export reale da Dataverse e caricamento del contratto commerciale 2026.
-- Confronto dei numeri con Power BI e capienze confermate dal cliente.
-- Simulazione storica implementata con avanzamento, pausa e reset in sola lettura. L'ambiente condiviso è già pubblicato su Render
-  con Supabase; dettagli in [render.md](../docs/wiki/render.md).
+```powershell
+node web/app.test.cjs
+node api/verifica-condiviso.mjs http://127.0.0.1:8082
+```
 
-Riferimenti tecnici: [Spring Boot](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
-e [Spring Security JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html).
+Il primo comando usa un DOM simulato. Il secondo verifica l'istanza in esecuzione con gli account demo locali, senza scritture sul database. Indicare l'URL effettivo dell'istanza e usare credenziali valide per quell'ambiente.
 
-
-## Verifica della nuova versione (16 novembre)
-
-Revisione successiva: `GET /espositore/me/riepiloghi?edizione=2025` restituisce
-tutti gli stand. `riepilogo` conserva l'oggetto singolo; con più stand serve
-`codiceStand`, altrimenti 409. Portale aggiornato e 12 test Java superati.
-Password limitata a 72 byte UTF-8. Riepilogo correzioni e limiti nella
-[revisione tecnica](../docs/wiki/revisione-bid-2026-11-16.md).
-
-Nove test Java superati; test del filtro privacy su PostgreSQL locale con
-cinque contatti sintetici; prova HTTP dell'app locale collegata a Supabase,
-con tre login, paginazione, ruoli, isolamento e simulazione, senza scritture DB.
-Frontend: `node web/app.test.cjs` (DOM simulato; non sostituisce controllo visivo).
-Prova HTTP: `node api/verifica-condiviso.mjs http://127.0.0.1:8082` oppure URL
-Render dopo il deploy. Non stampa credenziali, token o contatti personali.
-Guida operativa: [demo BID](../docs/wiki/demo-bid.md).
+[Guida alla demo](../docs/wiki/demo-bid.md) e [pubblicazione su Render](../docs/wiki/render.md).

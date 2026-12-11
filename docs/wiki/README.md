@@ -53,7 +53,7 @@ Wiki interna del progetto. Qui teniamo tutto quello che serve per lavorare: cosa
 
 ## Come si usa questa wiki
 
-**La wiki si aggiorna da sola e in automatico ogni volta che il progetto va avanti**: a ogni passo (codice scritto, decisione presa, anomalia trovata, risposta del cliente, attività completata) si aggiornano subito le pagine interessate, senza aspettare che qualcuno lo chieda. In particolare vanno sempre tenuti allineati [avanzamento.md](avanzamento.md), [todo.md](todo.md) e, quando serve, [decisioni/](decisioni/README.md).
+Aggiornare le pagine interessate quando cambiano codice, configurazione o decisioni. Tenere allineati [avanzamento.md](avanzamento.md), [todo.md](todo.md) e il [registro delle decisioni](decisioni/README.md). I documenti e gli screenshot datati conservano lo stato della revisione che descrivono.
 
 1. **Prima di iniziare a lavorare** leggi [avanzamento.md](avanzamento.md) e [todo.md](todo.md).
 2. **Quando finisci una sessione** aggiungi una voce in [avanzamento.md](avanzamento.md) e aggiorna [todo.md](todo.md).

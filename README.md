@@ -30,10 +30,7 @@ Il flusso commerciale da concordare con BAD è descritto in
 Il repository include `Dockerfile`, `compose.yaml` e un file ambiente di esempio.
 Istruzioni per avvio sul PC, accesso del gruppo e database:
 [`docs/wiki/docker.md`](docs/wiki/docker.md).
-Build Docker e cinque test Java superati. Il container di prova usa Supabase ed
-è disponibile su **http://localhost:8081**. Viste API pubblicate su Supabase;
-verificati i tre login, tutti i quattro endpoint staff, visite e riepilogo
-espositori, ruoli e isolamento tra i due account.
+La porta di Docker dipende da `APP_PORT`. La configurazione locale descritta nella guida usa **http://localhost:8081**. Per Java la porta predefinita è **8080**.
 
 Per avviare o controllare Docker dalla cartella `ARCADE`:
 
@@ -42,10 +39,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File avvia-docker.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File avvia-docker.ps1 -Azione stato
 ```
 
-Accesso del gruppo da casa: **https://arcade-milano.onrender.com**, su Render
-**Free** e database Supabase. Verifica HTTPS completata: tre login, quattro
-endpoint staff, visite e riepilogo espositori, ruoli e isolamento degli account.
-Configurazione e aggiornamenti in [`docs/wiki/render.md`](docs/wiki/render.md).
+Ambiente condiviso su Render e Supabase: **https://arcade-milano.onrender.com**. La pubblicazione su Render è manuale e segue il push su GitHub. [Guida di pubblicazione](docs/wiki/render.md).
+
+## Portali Staff ed Espositore
+
+Il portale Staff offre **Oggi**, storico per data e ora, simulazione a passi di 15 minuti e dettaglio dei passaggi per varco. Il portale Espositore mostra i risultati dei propri stand, con confronto tra edizioni e filtri per visite e contatti. Entrambi usano il menu **Vai alla sezione** e il tema scuro **Retro Cabinet**. [Guida alla demo](docs/wiki/demo-bid.md).
 
 ## Team
 
@@ -57,10 +55,7 @@ invariato. Riepilogo e confronto API verificati localmente sui dati condivisi;
 smoke test Render superato. Refresh/controllo numeri in Power BI e prove app
 in Studio restano aperti. Stato operativo in [Power Platform](docs/wiki/power-platform.md).
 
-Prossimo SAL: **4 dicembre 2026**, aggiornamento ricevuto il 9/11.
-[Programma](docs/wiki/programma.md), [verifica BAD](docs/wiki/verifica-bad-2026-11-09.md)
-e [import commerciale](power-platform/README.md).
-I materiali della presentazione del 6 novembre vanno ripristinati nella copia locale.
+Il SAL del **4 dicembre 2026** appartiene al [calendario di progetto](docs/wiki/programma.md). Lo stato e le verifiche pendenti sono nella [checklist operativa](docs/wiki/todo.md).
 
 - BID: Anna Digiglio, Daniel Quattrone, Yassin En Naour
 - BAD: Alessandro Terlingo, Cristian Provenzano, Lorenzo Musto, Adam Nekkouss, Durand Yenje Boum

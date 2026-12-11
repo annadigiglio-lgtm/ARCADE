@@ -1,7 +1,7 @@
 # Power Platform (BAD)
 
 Stato della parte BAD: ambiente, soluzione, dati, app, flussi e report.
-Aggiornato al **30 novembre 2026**, prossimo SAL 4 dicembre ([piano](piano-bad.md)).
+Aggiornato al **30 novembre 2026**, SAL pianificato per il 4 dicembre ([piano](piano-bad.md)).
 
 ## In breve
 

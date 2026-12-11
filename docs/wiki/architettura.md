@@ -47,17 +47,15 @@ Senza licenze premium Power Automate non può chiamare le API BID (azione HTTP) 
 | **A. Lettura automatica dalle API Dataverse** | BID | Un job in Spring Boot legge ogni pochi minuti i record nuovi o modificati tramite la Web API di Dataverse e li scrive in PostgreSQL | Automatica, quasi in tempo reale | Serve una registrazione dell'applicazione in Microsoft Entra ID e un utente applicativo nell'ambiente: la scuola potrebbe bloccarla |
 | **B. Esportazione e caricamento** | BAD esporta, BID carica | Export da Dataverse in CSV/Excel, poi lo script di caricamento BID lo importa | Nessun permesso speciale, stesso codice del caricamento storico | Manuale, dati aggiornati solo quando si esporta |
 
-Proposta: scrivere il caricamento dei dati commerciali in modo che legga **lo stesso formato** sia dall'export (B) sia dall'API Dataverse (A). Si parte con B, che funziona sicuramente; se la registrazione dell'applicazione è possibile si passa ad A senza cambiare il resto.
-
-Il pacchetto BAD propone export CSV per SAL 2 e contiene la mappatura, ma i due CSV hanno zero record. La mappatura va validata sulla versione 1.0.0.4. Lo [script CSV](../../db/caricamento/importa_commerciale.py) è disponibile: modalità predefinita senza DB e scrittura transazionale con `--applica`; prova su export reale ancora aperta. Il flusso scansioni via Dataverse resta da concordare e realizzare.
+Il flusso operativo usa l'opzione B. Il 30 novembre C2026-0200 e quattro righe sono stati importati e reimportati su Supabase. L'[importatore commerciale](../../db/caricamento/importa_commerciale.py) valida il formato senza DB e scrive in transazione con `--applica`. Il primo export reale delle scansioni con UUID sorgente resta da verificare. L'opzione A richiederebbe autorizzazioni Entra ID e non è implementata.
 
 ## Punti aperti
 
 - [x] Dove ospitare PostgreSQL: **Supabase**, piano gratuito ([decisione 0006](decisioni/0006-supabase.md), [guida](guida-supabase.md))
-- [ ] Sincronizzazione Dataverse → PostgreSQL: scegliere tra A e B (sopra); verificare con il tutor se si può registrare un'applicazione in Entra ID
-- [x] Mappatura documentale ricevuta da BAD; validazione su export reale ancora aperta.
+- [x] Import commerciale pilota via CSV. Restano export completo e verifica del report Power BI.
+- [x] Mappatura commerciale validata su C2026-0200.
 - [ ] Formato e endpoint per le scansioni dell'app di BAD: l'app non può chiamare le API BID senza connettori premium, va ripensato (es. scansioni salvate in Dataverse e sincronizzate)
-- [ ] Tempo reale per il cruscotto: polling periodico o Server-Sent Events
+- [x] Cruscotto Staff con polling ogni 30 secondi in modalità Oggi e riproduzione dello storico. Il polling legge gli eventi già acquisiti nel DB.
 - [x] API BID: login, ruoli e isolamento verificati il 2/11; accessi BAD da verificare separatamente.
 - [ ] I file del cliente contengono dati personali: decidere se versionarli su Git o tenerli fuori (`.gitignore`)
 

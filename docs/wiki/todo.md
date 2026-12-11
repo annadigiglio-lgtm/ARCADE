@@ -1,5 +1,12 @@
 # Cose da fare
 
+## Stato portali al 10 dicembre
+
+- [x] Storico Staff con selezione della data e dell'ora, simulazione e dettaglio dei passaggi.
+- [x] Filtri dei contatti espositore e menu delle sezioni per entrambi i ruoli.
+- [x] Tema Retro Cabinet scuro su main.
+- [ ] Verificare su Render il commit effettivamente distribuito e ripetere la prova HTTPS.
+
 ## Aggiornamento 9 dicembre — portale espositori e API visite
 
 - [x] API `GET /espositore/me/visite`: filtri `giorno` e `codiceStand`, identità sempre dal token, 400 sui parametri non validi; 13 test Java superati.
@@ -74,7 +81,7 @@ Riscontro: [avvio-power-bi.md](avvio-power-bi.md).
 
 - [x] Verificare in sola lettura ruolo BAD e permessi sulle 17 viste presenti.
 - [ ] Fornire in privato la password dedicata BAD e provare il login Power BI.
-- [ ] Ricevere CSV con record: entrambe le copie locali sono ancora vuote; C2026-0200 assente da Supabase.
+- [x] Ricevere i record e importare C2026-0200. Completato nella verifica del 30 novembre.
 - [x] Implementare le quattro viste Power BI e provarle su PostgreSQL locale con dati sintetici (13/11); definizioni proposte in `kpi.md`.
 - [ ] Confermare le formule, pubblicare le quattro viste su Supabase e confrontare lo storico con Power BI. Per gli incassi mancano gli importi effettivamente versati: la vista espone solo lo stato e importo NULL.
 - [x] Aggiungere UUID sorgente e import idempotente: migrazione pubblicata e verificata il 16/11; prima prova con export reale ancora aperta.
@@ -109,12 +116,12 @@ Materiali: la cartella `docs/presentazioni/stato-2026-11-06/` non è presente ne
 
 Piano giorno per giorno fino al SAL del 4/12: [piano-bad.md](piano-bad.md). Stato: [power-platform.md](power-platform.md).
 
-- [ ] Branch BAD allineato al main, push e pull request (Alessandro) — 2026-11-17
+- [x] Branch BAD integrato in main (completato il 30 novembre) — 2026-11-17
 - [ ] Aggiungere Anna, Yassin e Daniel all'ambiente con i ruoli ARCADE Lettura e ARCADE Commerciale ([guida](guida-ambiente-power-platform.md)) (Alessandro) — 2026-11-17
-- [ ] CSV con i record di C2026-0200 e delle sue righe per l'importatore di BID (Alessandro + Anna) — 2026-11-17
+- [x] CSV con i record di C2026-0200 e delle sue righe ricevuto e importato — 2026-11-17
 - [ ] Password `bad_powerbi` a Cristian e Yenje e collegamento da Power BI Desktop (Anna, Cristian, Yenje) — 2026-11-17
 - [ ] Correzioni chieste da BID nella [verifica del 9/11](verifica-bad-2026-11-09.md) (Lorenzo) — 2026-11-20
-- [ ] C2026-0200 in PostgreSQL e nella pagina Vendite 2026 di Power BI (Alessandro, Anna, Cristian, Yenje) — 2026-11-20
+- [ ] Verificare C2026-0200 nella pagina Vendite 2026 di Power BI dopo l’import PostgreSQL già completato (Alessandro, Anna, Cristian, Yenje) — 2026-11-20
 - [ ] App di scansione con QR e scansioni importate senza duplicati ([analisi](../../power-platform/app-scansione/README.md)) (Alessandro, Lorenzo) — 2026-11-23
 - [ ] Flussi FL-01…FL-08 provati nella soluzione ([elenco](../../power-platform/power-automate/README.md)) (Adam) — 2026-11-25
 - [ ] Report Power BI con le 7 pagine, pubblicato e collegato al back-office ([pagine](../../power-platform/powerbi/README.md)) (Cristian, Yenje) — 2026-11-25

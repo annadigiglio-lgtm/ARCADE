@@ -1,5 +1,9 @@
 # Avanzamento
 
+## 10 dicembre 2026 — aggiornamento portali
+
+Menu delle sezioni per entrambi i ruoli e tema Retro Cabinet scuro integrati in main. Lo Staff sceglie tra oggi e lo storico e può consultare i passaggi per varco. Le istruzioni correnti sono nella [guida demo](demo-bid.md). Lo stato del deploy Render va verificato separatamente.
+
 ## 2026-11-30 — Merge BAD e integrazione del contratto reale
 
 Branch `bad/aggiornato-16-novembre` integrato in main con fast-forward fino

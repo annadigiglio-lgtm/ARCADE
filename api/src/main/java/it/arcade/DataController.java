@@ -2,6 +2,7 @@ package it.arcade;
 
 import java.sql.*;
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,10 +39,11 @@ class DataController {
                 return Map.of("giorno",day,"apertura",opening.toString(),"chiusura",closing.toString(),
                     "offset",day.atTime(opening).atZone(ROME).getOffset().getId());
             });
-        return Map.of("giornate",days,"riferimento",demoInstant==null ? now().toString() : demoInstant.toString());
+        var reference=demoInstant==null ? now() : demoInstant;
+        return Map.of("giornate",days,"riferimento",reference.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
     }
     @GetMapping("/affluenza/adesso")
-    Map<String,String> adesso() { return Map.of("istante",now().toString()); }
+    Map<String,String> adesso() { return Map.of("istante",now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)); }
 
     private static OffsetDateTime now() { return OffsetDateTime.now(ROME); }
 
@@ -88,6 +90,7 @@ class DataController {
             sql+=" AND codice_varco = ?";
             parameters.add(varco);
         }
+        // The extra row tells the client whether it can offer a next page.
         parameters.add(50L*page);
         return db.query(sql+" ORDER BY rilevato_il, id LIMIT 51 OFFSET ?",ROW,parameters.toArray());
     }
@@ -244,7 +247,7 @@ class DataController {
     private static void checkEdition(int edition) {
         if(edition<2024 || edition>2026) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Edizione non valida");
     }
-    /** Optional day filter: ISO date belonging to the requested edition. */
+    /** Optional ISO date in the requested edition's year. Actual event dates come from the data. */
     private static LocalDate checkGiorno(String giorno,int edizione) {
         if(giorno==null) return null;
         try {

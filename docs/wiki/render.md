@@ -1,6 +1,10 @@
 # Pubblicazione gratuita: Docker su Render + Supabase
 
-## Stato
+## Aggiornamenti del portale
+
+Il deploy del servizio è manuale. Dopo il push di una revisione, verificare su Render il commit in esecuzione e ripetere i controlli HTTP. Lo stato dell'ultima revisione distribuita va letto nel servizio.
+
+## Verifica iniziale del 2 novembre 2026
 
 - Immagine Docker compilata e cinque test Java superati dentro il container Linux.
 - Container locale avviato con limite 512 MB su `http://localhost:8081`.

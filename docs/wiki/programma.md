@@ -1,10 +1,6 @@
 # Programma
 
-**Aggiornamento ricevuto il 2026-11-09: il prossimo SAL è il 2026-12-04.**
-Il precedente riferimento al 13 novembre è superato. Il programma iniziale
-prevedeva già una presentazione finale il 4 dicembre: contenuti e presenza del
-cliente di quell'evento restano da riconfermare alla luce del nuovo calendario.
-Non sono stati comunicati un nuovo orario o altri incontri.
+Calendario storico del progetto. Il 4 dicembre 2026 era la data comunicata per il SAL. L’esito dell’incontro e nuove date non sono documentati. Per le attività ancora aperte consultare la [checklist operativa](todo.md).
 
 ## Milestone
 
@@ -12,8 +8,8 @@ Non sono stati comunicati un nuovo orario o altri incontri.
 |---|---|---|---|
 | ven 2026-10-16 | **Kickoff** | presente | Raccolta requisiti, consegna dati, formazione team ✅ |
 | ven 2026-10-30 | **SAL 1** | presente | Analisi, processo, **schema dati** e **contratto API**. Schema e contratto vengono **congelati** |
-| 2026-11-09 → 2026-12-03 | Preparazione del prossimo SAL | — | Integrazione commerciale, correzioni BAD, confronto KPI e prove demo |
-| ven 2026-12-04 | **Prossimo SAL — nuova data confermata dall'utente** | da riconfermare | Due edizioni caricate, contratto 2026 end-to-end; preparare anche la demo prima/durante/dopo già prevista dal piano iniziale |
+| 2026-11-09 → 2026-12-03 | Preparazione del SAL di dicembre | — | Integrazione commerciale, correzioni BAD, confronto KPI e prove demo |
+| ven 2026-12-04 | **SAL di dicembre — nuova data confermata dall'utente** | da riconfermare | Due edizioni caricate, contratto 2026 end-to-end; preparare anche la demo prima/durante/dopo già prevista dal piano iniziale |
 
 ## Piano per fasi
 
@@ -25,7 +21,7 @@ Non sono stati comunicati un nuovo orario o altri incontri.
 - Accordo con BAD su integrazione dati commerciali e app di scansione
 - DB raggiungibile da tutti
 
-### Fase 2: costruzione e integrazione (prossimo SAL, 2026-12-04)
+### Fase 2: costruzione e integrazione (SAL di dicembre, 2026-12-04)
 - Script di caricamento per 2024 e 2025
 - Viste KPI nel DB
 - API principali funzionanti

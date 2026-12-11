@@ -1,4 +1,4 @@
-// HTTP checks for Docker/Supabase or the Render URL. No SQL writes or secret output.
+// HTTP checks against a running ARCADE instance. No SQL writes or secret output.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -33,9 +33,9 @@ for(const account of [first,second]) {
   assert.equal((await request('/espositore/me/visite?edizione=2030',account.accessToken)).status,400);
 }
 assert.equal((await request('/auth/login',null,{method:'POST',body:JSON.stringify({username:'staff.demo',password:'incorrect'})})).status,401);
-console.log('OK: container/pagina e asset, 3 login Supabase, ruoli e rifiuto di token/password non validi.');
+console.log('OK: pagina e asset, 3 login, ruoli e rifiuto di token/password non validi.');
 if(loginOnly) {
-  console.log('Verifica dati omessa: completare prima la pubblicazione delle viste API su Supabase.');
+  console.log('Verifica dati omessa per --solo-login.');
 } else {
   for(const path of ['padiglioni','giornata','andamento','ingressi']) {
     const result=await request(`/affluenza/${path}`,staff.accessToken);
@@ -58,8 +58,29 @@ if(loginOnly) {
 }
 
 if(!loginOnly) {
+  const calendar=await request('/affluenza/calendario',staff.accessToken);
+  assert.equal(calendar.status,200);
+  assert.ok(calendar.body.giornate.some(day=>day.giorno==='2025-12-20'));
+  const clock=await request('/affluenza/adesso',staff.accessToken);
+  assert.equal(clock.status,200);
+  assert.ok(Math.abs(Date.parse(clock.body.istante)-Date.now())<60000);
+  const instant='2025-12-20T11:55:00+01:00';
+  const gateQuery=new URLSearchParams({istante:instant,cinqueMinuti:'true'});
+  const gates=await request('/affluenza/ingressi-varchi?'+gateQuery,staff.accessToken);
+  assert.equal(gates.status,200);
+  assert.ok(gates.body.some(row=>row.codiceVarco==='P1-Nord' && row.ingressi>0));
+  const passageQuery=new URLSearchParams({ora:'2025-12-20T11:00:00+01:00',istante:instant,varco:'P1-Nord'});
+  const detailPath='/affluenza/passaggi?'+passageQuery;
+  const passages=await request(detailPath,staff.accessToken);
+  assert.equal(passages.status,200);
+  assert.ok(passages.body.length>0 && passages.body.length<=51);
+  assert.ok(passages.body.every(row=>row.codiceVarco==='P1-Nord' && row.codiceBiglietto
+    && Date.parse(row.rilevatoIl)<=Date.parse(instant)));
+  assert.equal((await request(detailPath,first.accessToken)).status,403);
   for(const account of [first,second]) {
-    for(const path of ['/espositore/me/riepiloghi?edizione=2025','/espositore/me/confronto','/espositore/me/rinnovo','/espositore/me/contatti?edizione=2025&size=1']) {
+    for(const path of ['/espositore/me/riepiloghi?edizione=2025','/espositore/me/confronto','/espositore/me/rinnovo',
+      '/espositore/me/contatti?edizione=2025&size=1','/espositore/me/contatti/filtri?edizione=2025',
+      '/espositore/me/contatti/non-utilizzabili?edizione=2025&giorni=2025-12-20']) {
       const result=await request(path,account.accessToken);
       assert.equal(result.status,200,`Nuovo endpoint: ${path}`);
       const spoof=await request(path+(path.includes('?')?'&':'?')+'idEspositore='+ (account===first?second.idEspositore:first.idEspositore),account.accessToken);
@@ -68,11 +89,12 @@ if(!loginOnly) {
       assert.equal((await request(path)).status,401);
       const rows=Array.isArray(result.body)?result.body:result.body.content;
       assert.ok(rows.every(row=>!Object.hasOwn(row,'idEspositore')));
-      if(path.includes('contatti')) {
+      if(path.startsWith('/espositore/me/contatti?')) {
         assert.ok(rows.length<=1);
         assert.ok(rows.every(row=>row.email && row.fasciaEta && !['0-7','8-13','14-17'].includes(row.fasciaEta)));
         assert.equal((await request('/espositore/me/contatti?edizione=2025&size=201',account.accessToken)).status,400);
       }
+      if(path.includes('/contatti/')) assert.ok(rows.every(row=>!Object.hasOwn(row,'email')));
     }
   }
   let earlier;
@@ -87,5 +109,5 @@ if(!loginOnly) {
     assert.ok(presence.body.every(row=>Date.parse(row.istante)===Date.parse('2025-12-20T'+time+':00+01:00')));
   }
   assert.equal((await request('/affluenza/padiglioni?istante=invalid',staff.accessToken)).status,400);
-  console.log('OK: confronto, rinnovo, contatti paginati, isolamento e simulazione storica. Nessuna scrittura DB.');
+  console.log('OK: calendario, ora corrente, varchi e passaggi, confronto, rinnovo, contatti e filtri. Nessuna scrittura DB.');
 }

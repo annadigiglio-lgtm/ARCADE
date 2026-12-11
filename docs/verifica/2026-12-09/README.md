@@ -1,5 +1,7 @@
 # Verifica portale espositori — 9 dicembre 2026
 
+Queste schermate conservano la verifica del 9 dicembre. Per il portale corrente consultare la [guida demo](../../wiki/demo-bid.md).
+
 Verifica eseguita in locale contro il database Supabase reale, con login reale
 dei tre account demo e l'utente applicativo `bid_app`. Lo storico non è stato
 modificato.

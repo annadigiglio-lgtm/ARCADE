@@ -1,7 +1,7 @@
 # Piano BAD fino al SAL del 4 dicembre
 
 Aggiornamento integrazione al **30/11/2026**; attività e prove Power Platform
-riportate da BAD al 23/11. Prossimo SAL: **4 dicembre 2026** ([programma](programma.md)).
+riportate da BAD al 23/11. SAL pianificato per il **4 dicembre 2026** ([programma](programma.md)).
 La prova generale dell'1/12 e il calendario sotto sono il piano BAD, da
 confermare nel gruppo. Le correzioni iniziali sono nella [verifica del 9/11](verifica-bad-2026-11-09.md).
 
