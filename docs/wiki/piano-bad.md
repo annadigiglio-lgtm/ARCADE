@@ -11,11 +11,11 @@ Il lavoro rimasto è assegnato ad Alessandro; a fine settimana si spiega al rest
 
 | Area | Stato | Dove |
 |---|---|---|
-| Soluzione Dataverse | ARCADE BAD 1.0.0.15, 8 tabelle, 9 flussi, 3 app | [inventario](inventario-dataverse.md) |
+| Soluzione Dataverse | ARCADE BAD 1.0.0.16, 8 tabelle, 9 flussi, 3 app | [inventario](inventario-dataverse.md) |
 | Back-office | pubblicato: correzioni di BID, numeri assegnati da Dataverse, pulsanti FL-03 e FL-06, planimetria 3D, disponibilità degli sponsor sull'edizione (RF-16), schermata **10 Report Power BI** | [guida](guida-app-backoffice.md) |
-| App di scansione | **Scansione Stand** pubblicata: scelta dello stand (QR o elenco), +1 visita, riepilogo; 3 visite di prova | [scheda](../../power-platform/app-scansione/README.md) |
+| App di scansione | **Scansione Stand** pubblicata: scelta dello stand (QR o elenco), +1 visita, annulla ultima (30 secondi), riepilogo; 3 visite di prova | [scheda](../../power-platform/app-scansione/README.md) |
 | Flussi | 9 attivi; FL-05 esporta anche `scansione_stand.csv` | [FL-05](../../power-platform/power-automate/FL-05.md) |
-| Power BI | report ARCADE-direzione pubblicato nell'area di lavoro personale; PB-04 filtrata sul 2026 mostra C2026-0200 con 10.838 € | [report](../../power-platform/powerbi/README.md) |
+| Power BI | report ARCADE-direzione pubblicato nell'area di lavoro personale, con il tema grafico delle app e i riquadri KPI su PB-04; PB-04 filtrata sul 2026 mostra C2026-0200 con 10.838 € | [report](../../power-platform/powerbi/README.md) |
 | Integrazione con BID | C2026-0200 su Supabase dal 2026-11-30; nuovi CSV (contratti 0201 e 0204, 3 scansioni) in `/ARCADE/Export` | [import scansioni](import-scansioni.md) |
 
 Prove della consegna:
@@ -28,7 +28,7 @@ Prove della consegna:
 | 2026-12-11 | FL-05 avviato a mano | riuscito, 9 file |
 | 2026-12-11 | report pubblicato, pagina PB-04 filtrata sul 2026 | C2026-0200, P1-A03, firmato, 10.838 €, saldo registrato |
 
-Restano fuori dalla consegna: "Annulla ultima", modalità senza rete e PDF dei QR nell'app di scansione; ruolo di sicurezza ARCADE Scansione; riquadri Power BI dentro il back-office (serve un dashboard nel servizio).
+Restano fuori dalla consegna: modalità senza rete e PDF dei QR nell'app di scansione; ruolo di sicurezza ARCADE Scansione; riquadri Power BI dentro il back-office (serve un dashboard nel servizio).
 
 Sotto c'è il piano dei giorni precedenti, lasciato come storico.
 

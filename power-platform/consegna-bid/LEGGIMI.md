@@ -12,7 +12,7 @@ Aggiornato al 2026-12-11. Referente BAD: Alessandro Terlingo. Risponde alle tre 
 | `power-bi/PB-04_C2026-0200.png` | pagina PB-04 del report pubblicato, filtrata sul 2026: C2026-0200 con 10.838 € |
 | `documenti/FL-05.md` | il flusso di export, ora anche con `scansione_stand.csv` |
 | `documenti/power-bi.md` | stato del report e verifiche |
-| `documenti/inventario-dataverse.md` | tabelle, colonne, chiavi e flussi della soluzione ARCADE BAD 1.0.0.15 |
+| `documenti/inventario-dataverse.md` | tabelle, colonne, chiavi e flussi della soluzione ARCADE BAD 1.0.0.16 |
 | `documenti/app-scansione.md` | l'app di scansione: schermate, prove e cosa scrive in Dataverse |
 | `documenti/piano-bad.md` | stato alla consegna |
 
